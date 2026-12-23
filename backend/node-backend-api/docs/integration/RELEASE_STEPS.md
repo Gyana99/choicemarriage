@@ -104,8 +104,8 @@ Nothing here has been run on the live server.
    ```
 8. **Restart both** Node.js apps in cPanel.
 9. **Angular:** check `src/environments/environment.prod.ts` in all four projects, because each website needs its own addresses. Build with `npx ng build --configuration production` and upload the content of `dist`, with the hidden `.htaccess`.
-10. **Smoke test** with one authorized test profile: register with the sharing box ticked, approve it, find it on ChoiceMarriage, change one field, approve a photo, unpublish and publish it, approve and reject a document, a success story and an e-mail change, then delete it with a delete request.
+10. **Smoke test** with one authorized test profile: register, approve it, find it on ChoiceMarriage, change one field, approve a photo, unpublish and publish it, approve and reject a document, a success story and an e-mail change, then delete it with a delete request.
 11. **Check the logs:** in the PataraBibaha API folder `node scripts/central-sync.js status` and `failed`, in the ChoiceMarriage API folder `node scripts/central-sync-site.js failed patarabibaha`. No failed event is listed. The admin panels show nothing about the synchronization.
 12. **Going back:** set `CENTRAL_SYNC_ENABLED=false` on PataraBibaha and restart; nothing more is sent and the website works on. Set `INTEGRATION_API_ENABLED=false` on ChoiceMarriage to close the API. The earlier code also runs with the updated databases. Remove the tables with the `_rollback.sql` files, newest first, only if the integration is given up.
 
-Before step 7, update the privacy policy. It must say that a profile is shared with ChoiceMarriage when the member agrees.
+Before step 7, check the Privacy Policy page of PataraBibaha. It shows a section about the sharing when the synchronization is on, because accepting the policy at the registration is the consent.
