@@ -171,6 +171,10 @@ const config = {
     maxRegistrationPhotos: Math.max(1, int('INTEGRATION_MAX_REGISTRATION_PHOTOS', 6)),
     /** Events in one POST /events/batch. */
     maxBatchEvents: Math.max(1, int('INTEGRATION_MAX_BATCH_EVENTS', 50)),
+    /** Raw ID proofs, salary slips and horoscope files. Off: only their verification status is taken. */
+    acceptDocuments: bool('INTEGRATION_ACCEPT_DOCUMENTS', false),
+    /** Password hashes. Off: a synchronized member sets a password here through "Forgot password". */
+    acceptPasswords: bool('INTEGRATION_ACCEPT_PASSWORDS', false),
   },
 
 

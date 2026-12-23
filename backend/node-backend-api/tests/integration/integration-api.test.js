@@ -11,6 +11,9 @@ process.env.INTEGRATION_API_ENABLED = 'true';
 process.env.INTEGRATION_REQUIRE_HTTPS = 'true';
 process.env.INTEGRATION_RATE_PER_MINUTE = '5';
 process.env.INTEGRATION_FAILED_AUTH_PER_MINUTE = '3';
+// the optional parts are tested switched on; "what is closed by default" tests them switched off
+process.env.INTEGRATION_ACCEPT_DOCUMENTS = 'true';
+process.env.INTEGRATION_ACCEPT_PASSWORDS = 'true';
 
 const fs = require('fs');
 const crypto = require('crypto');
@@ -122,7 +125,7 @@ describe('access', () => {
     for (const v of ['0', '-1', 'x', '1.5']) expect((await call('put', '/users/X/profile', { v }).send(body)).body.error.code).toBe('INVALID_RECORD_VERSION');
   });
   test('all endpoints exist; other methods get 405, other paths 404', async () => {
-    expect(INTEGRATION).toHaveLength(16);
+    expect(INTEGRATION).toHaveLength(17);
     for (const [method, path] of INTEGRATION) {
       const p = path.replace(':userId', 'nobody1').replace(':photoId', '1');
       expect((await call(method, p).send({})).body.error.code).not.toBe('UNKNOWN_ENDPOINT');
@@ -555,6 +558,50 @@ describe('13. password update and login', () => {
   });
 });
 
+describe('verification status, defaults and health', () => {
+  const states = (idProof, salarySlip, horoscope) => ({ idProof, salarySlip, horoscope });
+  test('only the status is stored; order, validation and ownership are kept', async () => {
+    const m = await register('V1');
+    const send = (body, o) => call('patch', `/users/${m.id}/verification`, o).send(body);
+    const stored = () => one('SELECT id_proof_status AS i, salary_slip_status AS s, horoscope_status AS h FROM sync_member_map WHERE central_member_id = ?', [m.central]);
+    const v = (version += 10);
+    expect((await send(states('approved', 'pending', 'none'), { v })).body).toMatchObject({ result: 'applied', verification: states('approved', 'pending', 'none') });
+    expect(await stored()).toEqual({ i: 'approved', s: 'pending', h: 'none' });
+    expect((await send(states('none', 'none', 'none'), { v: v - 5 })).body.error.code).toBe('STALE_VERSION');
+    expect((await send(states('approved', 'pending', 'none'))).body.result).toBe('unchanged');
+    for (const bad of [{}, { idProof: 'approved' }, states('yes', 'none', 'none'), { ...states('none', 'none', 'none'), file: 'x' }]) expect((await send(bad)).body.error.code).toBe('VALIDATION_FAILED');
+    expect((await send(states('none', 'none', 'none'), { site: 'b' })).body.error.code).toBe('USER_NOT_REGISTERED');
+    expect(await stored()).toEqual({ i: 'approved', s: 'pending', h: 'none' });
+    for (const t of ['use_id_upload', 'use_payment_slip_upload', 'use_horoscope_upload']) expect(await db.query(`SELECT 1 FROM ${t} WHERE user_ID = ?`, [m.central])).toEqual([]);
+    expect((await call('get', `/users/${m.id}`)).body.user.verification).toEqual(states('approved', 'pending', 'none'));
+    const list = await admin('/admin/integration/members', { search: m.id, status: 'pending', caste: 'Patara' });
+    expect(list.rows).toEqual([expect.objectContaining({ caste: 'Patara', visibility: 'active', approvals: expect.objectContaining({ idProof: 'approved', salarySlip: 'pending', horoscope: null }) })]);
+    expect((await admin('/admin/integration/members', { search: m.id, status: 'approved' })).total).toBe(0);
+    expect((await admin('/admin/integration/members', { search: m.id, caste: 'Other' })).total).toBe(0);
+    expect((await admin('/admin/integration/sites')).castes).toContain('Patara');
+  });
+  test('what is closed by default: raw documents and password hashes', async () => {
+    const before = { ...config.integration };
+    Object.assign(config.integration, { acceptDocuments: false, acceptPasswords: false });
+    try {
+      const r = registration('V2');
+      const res = await call('post', '/users/register').send(r);
+      expect(res.body).toMatchObject({ result: 'applied', passwordStatus: 'reset_required' });
+      expect((await one('SELECT auth_password AS p FROM auth_user WHERE auth_ID = ?', [res.body.choiceMarriageUserId])).p).not.toBe(r.auth_user.auth_password);
+      for (const path of ['id-proof', 'salary-slip', 'horoscope']) {
+        expect((await call('post', `/users/${r.userId}/${path}`).field('documentId', '1').attach('file', PDF, 'a.pdf')).body.error.code).toBe('ACTIVITY_NOT_ALLOWED');
+      }
+      expect((await call('patch', `/users/${r.userId}/credentials`).send({ auth_password: md5('x') })).body.error.code).toBe('ACTIVITY_NOT_ALLOWED');
+    } finally {
+      Object.assign(config.integration, before);
+    }
+  });
+  test('health needs the key and says what is accepted', async () => {
+    expect((await call('get', '/health')).body).toMatchObject({ success: true, status: 'ok', website: SITE.a, accepts: { registrations: true, documents: true, passwords: true } });
+    expect((await call('get', '/health', { key: 'wrong' })).status).toBe(401);
+  });
+});
+
 describe('search', () => {
   test('pending and rejected members are never in a search; approved ones are', async () => {
     const viewer = await register('S1', { user_info: { ...registration('S1').user_info, user_gender: 'Male' } });
@@ -573,6 +620,20 @@ describe('search', () => {
       checked += 1;
     }
     expect(checked).toBe(7);
+
+    // deactivated by the website: gone from every list, also from the filled-up online list and the spotlight
+    await db.query('UPDATE user_info SET spotlight = 1, user_all_table_complited = 1 WHERE user_id = ?', [approved.central]);
+    const listed = async () => {
+      const out = [];
+      for (const url of ['/matches', '/RecentlyJoinedMatches', '/byCastmatchesforindivisual', '/getOnlinedata', '/spotlight', '/byCastFreeMatches']) {
+        const res = await request(app).post(url).set('Authorization', `Bearer ${memberToken(viewer.central)}`).send({ id: viewer.central, user_id: viewer.central });
+        if (JSON.stringify(res.body && res.body.ct ? cryptoJsAes.decrypt(res.body) : res.body).includes(`"${approved.central}"`)) out.push(url);
+      }
+      return out;
+    };
+    expect(await listed()).toEqual(expect.arrayContaining(['/RecentlyJoinedMatches', '/getOnlinedata', '/spotlight']));
+    await call('patch', `/users/${approved.id}/status`).send({ status: 'inactive' });
+    expect(await listed()).toEqual([]);
   });
 });
 

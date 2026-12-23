@@ -20,6 +20,7 @@
  */
 const crypto = require('crypto');
 const path = require('path');
+const config = require('../../config/environment');
 const db = require('../../config/database');
 const logger = require('../../utils/logger');
 const php = require('../../utils/php');
@@ -47,6 +48,7 @@ const ACTIVITIES = {
   SALARY_SLIP_APPROVAL: 'Salary slip approval',
   HOROSCOPE_UPLOAD: 'Horoscope upload',
   HOROSCOPE_APPROVAL: 'Horoscope approval',
+  VERIFICATION_UPDATE: 'Verification status',
   ACCOUNT_UPDATE: 'Account update',
   CREDENTIAL_UPDATE: 'Password update',
   PHOTO_DELETE: 'Photo deletion',
@@ -59,6 +61,10 @@ const DOCUMENTS = {
   salaryslip: { table: 'use_payment_slip_upload', folder: 'paymentslip', name: 'Salary slip' },
   horoscope: { table: 'use_horoscope_upload', folder: 'horoscope', name: 'Horoscope' },
 };
+
+/** Activities that carry raw documents or password hashes: closed unless this server accepts them. */
+const OPTIONAL = { CREDENTIAL_UPDATE: 'acceptPasswords' };
+for (const kind of ['ID_PROOF', 'SALARY_SLIP', 'HOROSCOPE']) for (const step of ['UPLOAD', 'APPROVAL']) OPTIONAL[`${kind}_${step}`] = 'acceptDocuments';
 
 /** A refusal: HTTP status, stable code, message for the child website and, optionally, one for our own log. */
 class Refusal extends Error {
@@ -351,6 +357,7 @@ async function prepareRegister(ctx, body, files) {
 
   const auth = plain(body.auth_user) ? { ...body.auth_user } : {};
   if (!plain(body.auth_user)) errors.auth_user = 'is required';
+  if (!config.integration.acceptPasswords) delete auth.auth_password; // never read, never stored
   const hash = blank(auth.auth_password) ? null : checkHash(auth.auth_password, errors, 'auth_user.auth_password');
   delete auth.auth_password;
   const { user_gender: gender, country_code: cc, user_whatsapp_no: wa, whats_app_c_code: wacc, ...infoBody } = plain(body.user_info) ? body.user_info : {};
@@ -604,6 +611,29 @@ function prepareDocumentApproval(kind, ctx, body) {
   };
 }
 
+const VERIFICATION = { idProof: 'id_proof_status', salarySlip: 'salary_slip_status', horoscope: 'horoscope_status' };
+const VERIFICATION_STATES = ['none', 'pending', 'approved', 'rejected'];
+
+/**
+ * PATCH /users/:userId/verification
+ * What the website found out about the member's documents, without the documents. All three states come
+ * together, so one record version orders them. Kept in sync_member_map, apart from documents uploaded here.
+ */
+function prepareVerification(ctx, body) {
+  const errors = {};
+  for (const k of Object.keys(body)) if (!VERIFICATION[k]) errors[k] = 'is not accepted by this endpoint';
+  for (const k of Object.keys(VERIFICATION)) if (!VERIFICATION_STATES.includes(body[k])) errors[k] = `must be one of ${VERIFICATION_STATES.join(', ')}`;
+  fail(errors);
+  return async (tx) => {
+    const m = await member(tx, ctx);
+    await takeVersion(tx, ctx, 'verification');
+    const data = { verification: Object.fromEntries(Object.keys(VERIFICATION).map((k) => [k, body[k]])) };
+    if (Object.entries(VERIFICATION).every(([k, column]) => m.map[column] === body[k])) return { result: 'unchanged', data };
+    await update(tx, 'sync_member_map', 'id', m.map.id, Object.fromEntries(Object.entries(VERIFICATION).map(([k, column]) => [column, body[k]])));
+    return { data };
+  };
+}
+
 /** PATCH /users/:userId/account */
 function prepareAccount(ctx, body) {
   const errors = {};
@@ -731,6 +761,7 @@ const PREPARE = {
   SALARY_SLIP_APPROVAL: (...a) => prepareDocumentApproval('salaryslip', ...a),
   HOROSCOPE_UPLOAD: (...a) => prepareDocument('horoscope', ...a),
   HOROSCOPE_APPROVAL: (...a) => prepareDocumentApproval('horoscope', ...a),
+  VERIFICATION_UPDATE: prepareVerification,
   ACCOUNT_UPDATE: prepareAccount,
   CREDENTIAL_UPDATE: prepareCredentials,
 };
@@ -825,7 +856,7 @@ async function handle({ site, activity, eventId, version, userId, recordId = nul
     if (activity !== 'USER_REGISTER' && !USER_ID.test(String(userId))) throw invalid({ userId: 'is not a valid user id' });
     if (activity === 'USER_REGISTER' && typeof body.userId === 'string') ctx.userId = body.userId.slice(0, 100); // for the history
     const allowed = String(site.allowed_events || '').split(',').map((s) => s.trim()).filter((s) => ACTIVITIES[s]);
-    if (!Number(site.sync_enabled) || (allowed.length && !allowed.includes(activity))) throw new Refusal(403, 'ACTIVITY_NOT_ALLOWED', 'This activity is switched off for your website.');
+    if (!Number(site.sync_enabled) || (allowed.length && !allowed.includes(activity)) || (OPTIONAL[activity] && !config.integration[OPTIONAL[activity]])) throw new Refusal(403, 'ACTIVITY_NOT_ALLOWED', 'This activity is switched off for your website.');
     if (activity === 'INITIAL_APPROVAL') ctx.plan = await activation.defaultPlan();
     const work = await PREPARE[activity](ctx, body, files);
 

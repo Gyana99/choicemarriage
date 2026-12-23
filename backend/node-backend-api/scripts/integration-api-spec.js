@@ -82,7 +82,7 @@ const E = {
       consent: ['required', '`profileSharing` must be `true`; `documentSharing` allows the document uploads; `acceptedAt` is when the member agreed (ISO 8601).'],
       'auth_user.auth_email': ['required', 'Unique on ChoiceMarriage, at most 45 characters.'],
       'auth_user.auth_phone_no': ['required', 'Unique, 6 to 10 digits without country code. `+91` in front of 10 digits is removed.'],
-      'auth_user.auth_password': ['optional', 'The stored 32-character MD5 value. Never the password itself. Leave it out if your website uses another hash.'],
+      'auth_user.auth_password': ['optional', 'The stored 32-character MD5 value. Never the password itself. Ignored unless ChoiceMarriage accepts password hashes (`INTEGRATION_ACCEPT_PASSWORDS`, off by default); the answer is then `reset_required` and the member uses **Forgot password** once.'],
       'user_info.user_fname, user_lname, user_gender, user_dob, user_marital_status': ['required', '`user_gender`: Male or Female. `user_dob`: YYYY-MM-DD, age 18 to 100. The age is calculated.'],
       'user_info.country_code, user_whatsapp_no, whats_app_c_code': ['optional', 'Country codes without +.'],
       'user_religion.user_religion, user_caste': ['required', ''],
@@ -135,6 +135,14 @@ const E = {
   SALARY_SLIP_APPROVAL: documentApproval('9. Salary slip approval or rejection', 'use_payment_slip_upload', '401'),
   HOROSCOPE_UPLOAD: documentUpload('10. Horoscope upload', 'use_horoscope_upload', 'horoscope', '601'),
   HOROSCOPE_APPROVAL: documentApproval('11. Horoscope approval or rejection', 'use_horoscope_upload', '601'),
+  VERIFICATION_UPDATE: {
+    title: '17. Verification status', table: 'sync_member_map', columns: ['id_proof_status', 'salary_slip_status', 'horoscope_status'],
+    what: 'Tells ChoiceMarriage which documents your website has verified, **without sending the documents**. This is the normal way; the document uploads 6 to 11 are closed unless ChoiceMarriage opens them (`INTEGRATION_ACCEPT_DOCUMENTS`). Always send all three states.',
+    fields: Object.fromEntries(['idProof', 'salarySlip', 'horoscope'].map((k) => [k, ['required', '`none`, `pending`, `approved` or `rejected`.']])),
+    json: { idProof: 'approved', salarySlip: 'pending', horoscope: 'none' },
+    response: { verification: { idProof: 'approved', salarySlip: 'pending', horoscope: 'none' } },
+    mapping: 'Stored as sent. Shown to the ChoiceMarriage admin under Child Websites → Synchronized members.', errors: ['ACTIVITY_NOT_ALLOWED'],
+  },
   ACCOUNT_UPDATE: {
     title: '12. Account information update', table: 'auth_user, user_info', columns: ['auth_user.auth_email = user_info.user_email', 'auth_user.auth_phone_no = user_info.user_phone_no', 'user_info.country_code', 'user_info.user_whatsapp_no', 'user_info.whats_app_c_code', 'user_info.user_gender'],
     what: 'Changes login and contact details. Send it after your website has accepted the change. Send only what changed.',
@@ -147,7 +155,8 @@ const E = {
   },
   CREDENTIAL_UPDATE: {
     title: '13. Password update', table: 'auth_user', columns: ['auth_password'],
-    what: 'Replaces the stored password hash after the member changed the password on your website. A password the member set on ChoiceMarriage is never replaced.',
+    what: 'Closed unless ChoiceMarriage accepts password hashes (`INTEGRATION_ACCEPT_PASSWORDS`). '
+      + 'Replaces the stored password hash after the member changed the password on your website. A password the member set on ChoiceMarriage is never replaced.',
     fields: { auth_password: ['required', 'The new stored 32-character MD5 value from `auth_user.auth_password`. Never the password itself.'] },
     json: { auth_password: '7c6a180b36896a0a8c02787eeafb0e4c' }, response: { passwordStatus: 'synced' }, mapping: 'No status changes.',
     errors: ['PLAINTEXT_PASSWORD_REFUSED', 'PASSWORD_CHANGED_ON_CHOICEMARRIAGE'],
@@ -172,10 +181,14 @@ const E = {
   },
 };
 
-const SAMPLE_USER = { userId: USER, choiceMarriageUserId: USER, userStatus: 'approved', accountStatus: 'active', public: true, passwordStatus: 'synced', documentConsent: true, lastSyncAt: '2026-12-23T10:15:00Z' };
+const SAMPLE_USER = { userId: USER, choiceMarriageUserId: USER, userStatus: 'approved', accountStatus: 'active', public: true, passwordStatus: 'synced', documentConsent: true, verification: { idProof: 'approved', salarySlip: 'none', horoscope: 'none' }, lastSyncAt: '2026-12-23T10:15:00Z' };
 const SAMPLE_EVENT = { eventId: '6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01', activity: 'PROFILE_UPDATE', version: 1201, userId: USER, recordId: null, result: 'applied', errorCode: null, retry: false, attempts: 1, updatedAt: '2026-12-23T10:15:00Z' };
 /** Bulk and reading. No event headers; only the website's own members and events. */
 const S = {
+  '/health': {
+    title: 'Connection check', what: 'Answers when the address, the database and your key work, and says what this server accepts. Changes nothing.',
+    response: { success: true, status: 'ok', website: 'gopalabibaha', time: '2026-12-23T10:15:00.000Z', accepts: { registrations: true, documents: false, passwords: false } },
+  },
   '/events/batch': {
     title: 'Bulk events', what: 'Up to 50 events without files in one request, applied in the given order. Each has its own event ID, version and result, as if it had been sent alone. '
       + 'The HTTP status is 200 when the request itself was valid; check `http` and `success` of every result. For larger numbers send page after page.',

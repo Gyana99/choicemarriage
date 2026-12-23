@@ -1,0 +1,111 @@
+# PataraBibaha and ChoiceMarriage together
+
+How the two websites are connected, how to start them on one computer, and the order for going online. Details are in [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) for ChoiceMarriage and in the `patrabibaha` repository, `node-backend-api/docs/central-integration/README.md`, for the child website.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph P[PataraBibaha]
+    PW[Website] --> PB[Node backend]
+    PA[Admin panel] --> PB
+    PB -->|same transaction| PD[(Database + central_sync_outbox)]
+    PD --> WK[Sync worker]
+  end
+  subgraph C[ChoiceMarriage]
+    API["/v1/integration"] --> CD[(Database + sync tables)]
+    CB[Node backend] --> CD
+    CW[Website] --> CB
+    CA[Admin panel] --> CB
+  end
+  WK -->|HTTPS, website key, event ID, version| API
+  API -->|result, central ID| WK
+```
+
+- PataraBibaha never opens the ChoiceMarriage database. Browsers never see the key.
+- ChoiceMarriage finds the website from the verified key. A member is always website + original ID (`sync_member_map`).
+- The original ID is kept as the ChoiceMarriage ID if it is free there. Otherwise the member gets a new one.
+- Nothing goes back from ChoiceMarriage, so there is no circle.
+
+## Start on one computer
+
+| Part | Folder | Port |
+|---|---|---|
+| ChoiceMarriage backend | `choicemarriage/backend/node-backend-api` | 3000 |
+| ChoiceMarriage admin | `choicemarriage/backend/Patarabibaha-Admin` | 52502 |
+| ChoiceMarriage website | `choicemarriage/fontend` | 4200 |
+| PataraBibaha backend | `ptrabibaha/node-backend-api` | 3001 |
+| PataraBibaha admin | `ptrabibaha/Patarabibaha-Admin` | 52503 (it was 52502, the port of the other admin) |
+| PataraBibaha website | `ptrabibaha/Patarabibaha` | 50218 |
+
+1. Back up both databases, then run the migrations. The names are those of the local working databases:
+
+   | Database | Files |
+   |---|---|
+   | ChoiceMarriage, `choicemarriage_migrated_test_c` | `20261226_integration_api.sql`, `20261228_integration_verification.sql` |
+   | PataraBibaha, `choicemarriage_migrated` | `20261223_central_sync_outbox.sql`, `20261227_central_sync_members.sql` |
+
+2. In the `.env` of ChoiceMarriage, and restart:
+
+   ```ini
+   INTEGRATION_API_ENABLED=true
+   INTEGRATION_REQUIRE_HTTPS=false   # only on a local computer
+   ```
+
+3. In the ChoiceMarriage admin, **Settings → Child Websites → Add website**, code `patarabibaha`. Copy the key.
+4. In the `.env` of PataraBibaha, and restart:
+
+   ```ini
+   FRONTEND_URL=http://localhost:50218
+   CENTRAL_SYNC_ENABLED=true
+   CENTRAL_SYNC_PROTOCOL=integration
+   CENTRAL_SYNC_SITE_ID=patarabibaha
+   CENTRAL_API_BASE_URL=http://localhost:3000/
+   CENTRAL_API_KEY=          # the key from step 3
+   ```
+
+   Add `http://localhost:52503` to `CORS_ORIGINS` if `CORS_ALLOW_LOCALHOST` is not `true`.
+5. Start each part with `npm run dev` (backends), `npm start` (ChoiceMarriage website and both admins) or `npx ng serve --port 50218` (PataraBibaha website, which has no fixed port). In the PataraBibaha admin, **Settings → Central Synchronization → Test connection**.
+
+**Existing members:** the two local databases are copies of each other. If an existing member agrees to share, ChoiceMarriage reports that the e-mail address already belongs to an account. That is intended, because accounts are never merged by e-mail alone. Test with a new registration.
+
+## Go online, in this order
+
+Nothing here has been run on the live server.
+
+1. **Back up** both databases, both storage folders and both API folders. Check that each SQL file ends with `-- Dump completed`.
+2. **ChoiceMarriage backend:** upload it and add `INTEGRATION_API_ENABLED=true`, `INTEGRATION_REQUIRE_HTTPS=true`, `INTEGRATION_ACCEPT_DOCUMENTS=false` and `INTEGRATION_ACCEPT_PASSWORDS=false` to its `.env`. Do not restart yet.
+3. **Migrations** in phpMyAdmin, each database its own files:
+
+   | Server | MariaDB | MySQL 8 |
+   |---|---|---|
+   | ChoiceMarriage | `20261221_approval_review.sql`, `20261226_integration_api.sql`, `20261228_integration_verification.sql` | the `_mysql8` files of the last two |
+   | PataraBibaha | `20261221_approval_review.sql`, `20261223_central_sync_outbox.sql`, `20261227_central_sync_members.sql` | the `_mysql8` file of the last one |
+
+   Leave out what was run before. Then restart ChoiceMarriage: **cPanel → Setup Node.js App → Restart**.
+4. **Key:** ChoiceMarriage admin → **Child Websites → Add website**. The key is shown once; ChoiceMarriage keeps only a checksum. Put it only in the `.env` of the PataraBibaha API, with permissions 600.
+5. **Test the receiving API** before PataraBibaha uses it:
+
+   ```bash
+   API=https://www.choicemarriage.com/node-api/v1/integration
+   curl -s -i $API/health                                   # 401
+   curl -s $API/health -H 'X-Sync-Site: patarabibaha' -H "Authorization: Bearer $KEY"   # "status":"ok"
+   ```
+6. **PataraBibaha backend:** upload it. Leave `CENTRAL_SYNC_ENABLED=false` for now.
+7. **Address and switch** in its `.env`:
+
+   ```ini
+   CENTRAL_SYNC_ENABLED=true
+   CENTRAL_SYNC_PROTOCOL=integration
+   CENTRAL_SYNC_SITE_ID=patarabibaha
+   CENTRAL_API_BASE_URL=https://www.choicemarriage.com/node-api/
+   CENTRAL_RECEIVER_ENABLED=false
+   MEMBER_SYNC_ENABLED=false     # the older copy sends plain passwords; it must be off
+   ```
+8. **Restart both** Node.js apps in cPanel.
+9. **Angular:** check `src/environments/environment.prod.ts` in all four projects, because each website needs its own addresses. Build with `npx ng build --configuration production` and upload the content of `dist`, with the hidden `.htaccess`.
+10. **Smoke test** with one authorized test profile: register with the sharing box ticked, approve it, find it on ChoiceMarriage, change one field, approve a photo, unpublish and publish it, then delete it with a delete request.
+11. **Check the logs:** PataraBibaha admin → **Central Synchronization**, ChoiceMarriage admin → **Child Websites → Sync history**. Both show the test member and no failed event.
+12. **Going back:** set `CENTRAL_SYNC_ENABLED=false` on PataraBibaha and restart; nothing more is sent and the website works on. Set `INTEGRATION_API_ENABLED=false` on ChoiceMarriage to close the API. The earlier code also runs with the updated databases. Remove the tables with the `_rollback.sql` files, newest first, only if the integration is given up.
+
+Before step 7, update the privacy policy. It must say that a profile is shared with ChoiceMarriage when the member agrees.

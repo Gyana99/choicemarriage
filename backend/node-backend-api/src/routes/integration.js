@@ -20,6 +20,7 @@ const INTEGRATION = [
   ['patch', '/users/:userId/salary-slip/approval', 'SALARY_SLIP_APPROVAL', 'json'],
   ['post', '/users/:userId/horoscope', 'HOROSCOPE_UPLOAD', 'upload', one],
   ['patch', '/users/:userId/horoscope/approval', 'HOROSCOPE_APPROVAL', 'json'],
+  ['patch', '/users/:userId/verification', 'VERIFICATION_UPDATE', 'json'],
   ['patch', '/users/:userId/account', 'ACCOUNT_UPDATE', 'json'],
   ['patch', '/users/:userId/credentials', 'CREDENTIAL_UPDATE', 'json'],
   ['delete', '/users/:userId/photos/:photoId', 'PHOTO_DELETE', 'none'],
@@ -29,6 +30,7 @@ const INTEGRATION = [
 
 /** Bulk and reading: [method, path, handler]. Only the website's own members and events. */
 const SUPPORT = [
+  ['get', '/health', c.health],
   ['post', '/events/batch', c.batch],
   ['get', '/users/:userId', c.lookupUser],
   ['get', '/users', c.listUsers],

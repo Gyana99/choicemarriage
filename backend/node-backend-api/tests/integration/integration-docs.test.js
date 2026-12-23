@@ -7,6 +7,8 @@
  */
 process.env.DB_DATABASE = 'choicemarriage_integration_test';
 process.env.INTEGRATION_API_ENABLED = 'true';
+process.env.INTEGRATION_ACCEPT_DOCUMENTS = 'true';
+process.env.INTEGRATION_ACCEPT_PASSWORDS = 'true';
 
 const fs = require('fs');
 const path = require('path');

@@ -56,6 +56,19 @@
           <option value="">All websites</option>
           <option *ngFor="let s of sites" [value]="s.siteId">{{ s.name }}</option>
         </select>
+        <ng-container *ngIf="tab === 'members'">
+          <select class="cw-select" [(ngModel)]="caste" (change)="reload()" aria-label="Caste">
+            <option value="">All castes</option>
+            <option *ngFor="let c of castes" [value]="c">{{ c }}</option>
+          </select>
+          <select class="cw-select" [(ngModel)]="status" (change)="reload()" aria-label="Approval status">
+            <option value="">All profiles</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="deleted">Deleted</option>
+          </select>
+        </ng-container>
         <ng-container *ngIf="tab === 'history'">
           <select class="cw-select" [(ngModel)]="activity" (change)="reload()" aria-label="Activity">
             <option value="">All activities</option>
@@ -111,7 +124,7 @@
     <!-- Members -->
     <div class="ap-table-wrap" *ngIf="tab === 'members' && rows.length && !loadError" [attr.aria-busy]="loading">
       <table class="ap-table">
-        <thead><tr><th>Member</th><th>Website</th><th>Original ID</th><th>Sync</th><th>Profile</th><th>Photos</th><th>ID proof</th><th>Salary slip</th><th>Horoscope</th></tr></thead>
+        <thead><tr><th>Member</th><th>Caste</th><th>Website</th><th>Original ID</th><th>Sync</th><th>Profile</th><th>Photos</th><th>ID proof</th><th>Salary slip</th><th>Horoscope</th><th class="col-actions">Action</th></tr></thead>
         <tbody>
           <tr *ngFor="let r of rows">
             <td data-label="Member">
@@ -119,17 +132,19 @@
               <button type="button" class="ap-id" *ngIf="r.exists; else plain" (click)="openMember(r.userId)" title="Open the member profile">{{ r.userId }}</button>
               <ng-template #plain><span class="ap-id is-plain">{{ r.userId }}</span></ng-template>
             </td>
+            <td data-label="Caste">{{ r.caste || '—' }}</td>
             <td data-label="Website">{{ r.siteName }}</td>
             <td data-label="Original ID">{{ r.originalUserId }}</td>
             <td data-label="Sync">
               <span class="ap-badge" [ngClass]="r.syncState === 'synced' ? 'is-approved' : 'is-rejected'" [title]="r.syncMessage || ''">{{ r.syncState === 'synced' ? 'Synchronized' : 'Last update refused' }}</span><br />
               <small class="ap-muted" *ngIf="r.lastSyncAt">{{ r.lastSyncAt.replace(' ', 'T') + 'Z' | date: 'd MMM y, h:mm a' }}</small>
             </td>
-            <td data-label="Profile"><span class="ap-badge" [ngClass]="badge(r.approvals.member)">{{ label(r.approvals.member) }}</span></td>
+            <td data-label="Profile"><span class="ap-badge" [ngClass]="badge(r.approvals.member)">{{ label(r.approvals.member) }}</span><ng-container *ngIf="r.visibility === 'inactive' || r.visibility === 'suspended'"><br /><small class="ap-muted">{{ r.visibility === 'inactive' ? 'Hidden by the website' : 'Suspended here' }}</small></ng-container></td>
             <td data-label="Photos">{{ photoSummary(r.approvals.photos) }}</td>
             <ng-container *ngFor="let d of [['ID proof', r.approvals.idProof], ['Salary slip', r.approvals.salarySlip], ['Horoscope', r.approvals.horoscope]]">
               <td [attr.data-label]="d[0]"><span *ngIf="d[1]; else none" class="ap-badge" [ngClass]="badge(d[1])">{{ label(d[1]) }}</span><ng-template #none><span class="ap-muted">None</span></ng-template></td>
             </ng-container>
+            <td data-label="Action" class="col-actions"><button type="button" class="ap-btn ap-btn--sm ap-btn--ghost" (click)="memberHistory(r)">History</button></td>
           </tr>
         </tbody>
       </table>

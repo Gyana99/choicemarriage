@@ -17,7 +17,7 @@ const queries = require('../services/integration/queries');
 
 /** Activities a batch may contain: everything that needs no file. */
 const BATCH = new Set(['USER_REGISTER', 'PROFILE_UPDATE', 'INITIAL_APPROVAL', 'PHOTO_APPROVAL', 'PHOTO_DELETE', 'ID_PROOF_APPROVAL', 'SALARY_SLIP_APPROVAL', 'HOROSCOPE_APPROVAL',
-  'ACCOUNT_UPDATE', 'CREDENTIAL_UPDATE', 'ACCOUNT_STATUS', 'USER_DELETE']);
+  'VERIFICATION_UPDATE', 'ACCOUNT_UPDATE', 'CREDENTIAL_UPDATE', 'ACCOUNT_STATUS', 'USER_DELETE']);
 
 const problem = (res, http, code, message, extra = {}) => send(res, { success: false, result: 'refused', error: { code, message }, ...extra }, http);
 const skip = () => config.isTest && process.env.RATE_LIMIT_IN_TESTS !== 'true';
@@ -148,6 +148,13 @@ async function batch(req, res) {
   return send(res, { success: true, total: results.length, failed: results.filter((r) => !r.success).length, results });
 }
 
+/** GET /health: the address answers, the database works and the key is accepted (all checked before this runs). */
+const health = (req, res) =>
+  send(res, {
+    success: true, status: 'ok', website: req.childSite.site_id, time: new Date().toISOString(),
+    accepts: { registrations: Number(req.childSite.allow_create) === 1, documents: config.integration.acceptDocuments, passwords: config.integration.acceptPasswords },
+  });
+
 const listing = (fn) => async (req, res) => {
   const out = await fn(req.childSite, req.params, req.query || {});
   if (out) return send(res, { success: true, ...out });
@@ -156,4 +163,4 @@ const listing = (fn) => async (req, res) => {
     : problem(res, 404, 'USER_NOT_REGISTERED', 'This user was not registered by your website. Send the registration first.');
 };
 
-module.exports = { batch, lookupUser: listing(queries.user), listUsers: listing(queries.users), eventStatus: listing(queries.event), listEvents: listing(queries.events), gate, failedAuthLimiter, authenticate, siteLimiter, files, endpoint, problem };
+module.exports = { batch, health, lookupUser: listing(queries.user), listUsers: listing(queries.users), eventStatus: listing(queries.event), listEvents: listing(queries.events), gate, failedAuthLimiter, authenticate, siteLimiter, files, endpoint, problem };

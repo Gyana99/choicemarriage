@@ -59,13 +59,15 @@ Auto-increment ids are always the ones ChoiceMarriage creates.
 | | `approved` | `status` = 1, `review_status` = `approved` |
 | | `rejected` | `status` = 0, `review_status` = `rejected` |
 
+The raw files arrive only with `INTEGRATION_ACCEPT_DOCUMENTS=true`. Normally only the status of each document is stored: `sync_member_map.id_proof_status`, `salary_slip_status` and `horoscope_status`, each `none`, `pending`, `approved` or `rejected`.
+
 `Rejected` is a new value in the existing column `user_info.user_status`. Every search needs `Approved`, so pending and rejected members are never shown. A rejected member cannot sign in.
 
 `reviewed_by` is `site:<website code>` for a decision of the child website and the admin's user ID for a decision on ChoiceMarriage.
 
 ## New tables
 
-All are created or extended by `20261226_integration_api.sql`.
+All are created or extended by `20261226_integration_api.sql`; `20261228_integration_verification.sql` adds the three document states to `sync_member_map`.
 
 | Table | Purpose |
 |---|---|

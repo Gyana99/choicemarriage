@@ -50,6 +50,9 @@ export class ChildWebsitesComponent implements OnInit, OnDestroy {
   total = 0;
   page = 1;
   site = '';
+  status = '';
+  caste = '';
+  castes: string[] = [];
   search = '';
   result = '';
   activity = '';
@@ -85,6 +88,8 @@ export class ChildWebsitesComponent implements OnInit, OnDestroy {
     this.search = '';
     this.result = '';
     this.activity = '';
+    this.status = '';
+    this.caste = '';
     this.form = null;
     this.reload();
   }
@@ -123,7 +128,7 @@ export class ChildWebsitesComponent implements OnInit, OnDestroy {
       this.tab === 'sites'
         ? this.api.integration('sites')
         : this.tab === 'members'
-        ? this.api.integration('members', { ...list, search: this.search.trim() })
+        ? this.api.integration('members', { ...list, search: this.search.trim(), status: this.status, caste: this.caste })
         : this.api.integration('history', { ...list, member: this.search.trim(), result: this.result, activity: this.activity });
     this.listSub = request.subscribe({
       next: (res: any) => {
@@ -135,6 +140,7 @@ export class ChildWebsitesComponent implements OnInit, OnDestroy {
         if (this.tab === 'sites') {
           this.sites = res.sites || [];
           this.activities = res.activities || [];
+          this.castes = res.castes || [];
           this.installed = res.installed;
           this.enabled = res.enabled;
           this.canManage = !!res.canManage;
@@ -220,6 +226,18 @@ export class ChildWebsitesComponent implements OnInit, OnDestroy {
   }
 
   // ------------------------------------------------------------------ lists
+
+  /** Everything this website sent for one member. */
+  memberHistory(r: any): void {
+    this.site = r.siteId;
+    this.tab = 'history';
+    this.rows = [];
+    this.total = 0;
+    this.result = '';
+    this.activity = '';
+    this.search = r.originalUserId;
+    this.reload();
+  }
 
   openMember(id: string): void {
     this.router.navigate(['/user', id]);

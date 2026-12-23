@@ -9,7 +9,7 @@
  *   POST /admin/integration/sites/save     { siteId, name, domain, allowCreate, isNew }  new: returns the API key once
  *   POST /admin/integration/sites/key      { siteId }          new API key, the old one stops at once
  *   POST /admin/integration/sites/status   { siteId, active }
- *   POST /admin/integration/members        { site?, search?, page?, pageSize? }
+ *   POST /admin/integration/members        { site?, status?, caste?, search?, page?, pageSize? }
  *   POST /admin/integration/history        { site?, result?, activity?, member?, page?, pageSize? }
  *   POST /admin/integration/lookup         { ids: [ChoiceMarriage user ids] }  origin of members
  */
@@ -26,8 +26,8 @@ const { ACTIVITIES } = require('../services/integration/service');
 
 const ok = (res, extra = {}) => send(res, { status: true, success: true, ...extra });
 const fail = (res, message, http = 200) => send(res, { status: false, success: false, message }, http);
-const installed = () => columnsExist('sync_member_map', ['credential_ref']);
-const NOT_INSTALLED = 'Run the database update 20261226_integration_api.sql first.';
+const installed = () => columnsExist('sync_member_map', ['credential_ref', 'id_proof_status']);
+const NOT_INSTALLED = 'Run the database updates 20261226_integration_api.sql and 20261228_integration_verification.sql first.';
 const DOMAIN = /^(?=.{4,190}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/;
 const like = (v) => `%${String(v).replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
@@ -41,10 +41,11 @@ const STATE = { applied: 'synced', unchanged: 'synced', stale: 'synced', refused
 
 async function sites(req, res) {
   if (!(await installed())) return ok(res, { installed: false, enabled: config.integration.enabled, message: NOT_INSTALLED, sites: [] });
-  const [rows, members, events] = await Promise.all([
+  const [rows, members, events, castes] = await Promise.all([
     db.query('SELECT site_id, name, domain, status, sync_enabled, allow_create, key_hint, last_used_at, created_at FROM sync_site ORDER BY name'),
     db.query('SELECT site_id, COUNT(*) AS n FROM sync_member_map GROUP BY site_id'),
     db.query("SELECT site_id, MAX(COALESCE(updated_at, received_at)) AS last_event, SUM(result NOT IN ('applied', 'unchanged', 'stale')) AS failed FROM sync_inbox GROUP BY site_id"),
+    db.query("SELECT DISTINCT r.user_caste AS caste FROM sync_member_map m JOIN user_religion r ON r.user_ID = m.central_member_id WHERE r.user_caste <> '' ORDER BY 1 LIMIT 500"),
   ]);
   const by = (list) => new Map(list.map((r) => [r.site_id, r]));
   const m = by(members);
@@ -54,6 +55,7 @@ async function sites(req, res) {
     enabled: config.integration.enabled,
     canManage: isSuperAdmin(req),
     activities: Object.entries(ACTIVITIES).map(([key, label]) => ({ key, label })),
+    castes: castes.map((r) => r.caste),
     sites: rows.map((r) => ({
       siteId: r.site_id, name: r.name, domain: r.domain, active: r.status === 'active' && Number(r.sync_enabled) === 1, allowCreate: Number(r.allow_create) === 1,
       keyHint: r.key_hint, lastUsedAt: r.last_used_at, createdAt: r.created_at,
@@ -121,6 +123,9 @@ async function siteStatus(req, res) {
   return ok(res, { message: active ? 'Website enabled.' : 'Website disabled. Its requests are refused.' });
 }
 
+const reported = (s) => (s && s !== 'none' ? s : null);
+const MEMBER_STATUS = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected', deleted: 'Deleted' };
+
 /** Origin, sync state and approval states of the members in `where`. */
 async function memberRows(where, params, tail = '', tailParams = []) {
   const doc = (table) =>
@@ -128,9 +133,11 @@ async function memberRows(where, params, tail = '', tailParams = []) {
   const photos = (status) => `(SELECT COUNT(*) FROM user_profile_images p WHERE p.user_ID = m.central_member_id AND p.status = '${status}')`;
   const rows = await db.query(
     `SELECT m.site_id, s.name AS site_name, m.source_member_id, m.central_member_id, m.created_at, m.last_sync_at, m.credential_state, m.consent_documents,
-        u.user_id, u.user_full_name AS name, u.user_status,
-        (SELECT i.result FROM sync_inbox i WHERE i.site_id = m.site_id AND i.source_member_id = m.source_member_id ORDER BY COALESCE(i.updated_at, i.received_at) DESC LIMIT 1) AS last_result,
-        (SELECT i.message FROM sync_inbox i WHERE i.site_id = m.site_id AND i.source_member_id = m.source_member_id ORDER BY COALESCE(i.updated_at, i.received_at) DESC LIMIT 1) AS last_message,
+        m.site_status, m.id_proof_status, m.salary_slip_status, m.horoscope_status,
+        u.user_id, u.user_full_name AS name, u.user_status, CAST(u.status AS UNSIGNED) AS published,
+        (SELECT r.user_caste FROM user_religion r WHERE r.user_ID = m.central_member_id LIMIT 1) AS caste,
+        (SELECT i.result FROM sync_inbox i WHERE i.site_id = m.site_id AND i.source_member_id = m.source_member_id ORDER BY COALESCE(i.updated_at, i.received_at) DESC, i.version DESC LIMIT 1) AS last_result,
+        (SELECT i.message FROM sync_inbox i WHERE i.site_id = m.site_id AND i.source_member_id = m.source_member_id ORDER BY COALESCE(i.updated_at, i.received_at) DESC, i.version DESC LIMIT 1) AS last_message,
         ${photos('approved')} AS photos_approved, ${photos('pending')} AS photos_pending, ${photos('reject')} AS photos_rejected,
         ${doc('use_id_upload')} AS id_proof, ${doc('use_payment_slip_upload')} AS salary_slip, ${doc('use_horoscope_upload')} AS horoscope
        FROM sync_member_map m JOIN sync_site s ON s.site_id = m.site_id LEFT JOIN user_info u ON u.user_id = m.central_member_id
@@ -138,14 +145,16 @@ async function memberRows(where, params, tail = '', tailParams = []) {
     [...params, ...tailParams]
   );
   return rows.map((r) => ({
-    siteId: r.site_id, siteName: r.site_name, originalUserId: r.source_member_id, userId: r.central_member_id, name: r.name,
+    siteId: r.site_id, siteName: r.site_name, originalUserId: r.source_member_id, userId: r.central_member_id, name: r.name, caste: r.caste || null,
+    visibility: r.site_status === 'deleted' ? 'deleted' : r.site_status === 'inactive' ? 'inactive' : Number(r.published) === 1 ? 'active' : 'suspended',
     exists: r.user_id !== null, registeredAt: r.created_at, lastSyncAt: r.last_sync_at,
     syncState: STATE[r.last_result] || 'synced', syncMessage: STATE[r.last_result] === 'failed' ? r.last_message : null,
     password: r.credential_state, documentConsent: Number(r.consent_documents) === 1,
     approvals: {
       member: r.user_status ? String(r.user_status).toLowerCase() : null,
       photos: { approved: Number(r.photos_approved), pending: Number(r.photos_pending), rejected: Number(r.photos_rejected) },
-      idProof: r.id_proof, salarySlip: r.salary_slip, horoscope: r.horoscope,
+      // a document that is here counts; otherwise what the website reported
+      idProof: r.id_proof || reported(r.id_proof_status), salarySlip: r.salary_slip || reported(r.salary_slip_status), horoscope: r.horoscope || reported(r.horoscope_status),
     },
   }));
 }
@@ -159,6 +168,16 @@ async function members(req, res) {
   if (site) {
     where.push('m.site_id = ?');
     params.push(site);
+  }
+  const status = String(opt(req.input, 'status', '') || '');
+  if (Object.prototype.hasOwnProperty.call(MEMBER_STATUS, status)) {
+    where.push('u.user_status = ?');
+    params.push(MEMBER_STATUS[status]);
+  }
+  const caste = String(opt(req.input, 'caste', '') || '').slice(0, 100);
+  if (caste) {
+    where.push('EXISTS (SELECT 1 FROM user_religion r WHERE r.user_ID = m.central_member_id AND r.user_caste = ?)');
+    params.push(caste);
   }
   const search = String(opt(req.input, 'search', '') || '').trim().slice(0, 100);
   if (search) {

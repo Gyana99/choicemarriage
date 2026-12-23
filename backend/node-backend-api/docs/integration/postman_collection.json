@@ -440,6 +440,42 @@
       "response": []
     },
     {
+      "name": "17. Verification status",
+      "request": {
+        "method": "PATCH",
+        "description": "Tells ChoiceMarriage which documents your website has verified, **without sending the documents**. This is the normal way; the document uploads 6 to 11 are closed unless ChoiceMarriage opens them (`INTEGRATION_ACCEPT_DOCUMENTS`). Always send all three states.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/verification",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idProof\": \"approved\",\n  \"salarySlip\": \"pending\",\n  \"horoscope\": \"none\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
       "name": "12. Account information update",
       "request": {
         "method": "PATCH",
@@ -479,7 +515,7 @@
       "name": "13. Password update",
       "request": {
         "method": "PATCH",
-        "description": "Replaces the stored password hash after the member changed the password on your website. A password the member set on ChoiceMarriage is never replaced.",
+        "description": "Closed unless ChoiceMarriage accepts password hashes (`INTEGRATION_ACCEPT_PASSWORDS`). Replaces the stored password hash after the member changed the password on your website. A password the member set on ChoiceMarriage is never replaced.",
         "header": [
           {
             "key": "X-Sync-Site",
@@ -598,6 +634,21 @@
           }
         ],
         "url": "{{baseUrl}}/users/{{userId}}"
+      },
+      "response": []
+    },
+    {
+      "name": "Connection check",
+      "request": {
+        "method": "GET",
+        "description": "Answers when the address, the database and your key work, and says what this server accepts. Changes nothing.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/health"
       },
       "response": []
     },

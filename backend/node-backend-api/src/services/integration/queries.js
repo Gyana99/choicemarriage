@@ -23,10 +23,11 @@ function userView(r) {
     public: userStatus === 'approved' && visible,
     passwordStatus: r.credential_state,
     documentConsent: Number(r.consent_documents) === 1,
+    verification: { idProof: r.id_proof_status || 'none', salarySlip: r.salary_slip_status || 'none', horoscope: r.horoscope_status || 'none' },
     lastSyncAt: iso(r.last_sync_at),
   };
 }
-const USERS = `SELECT m.id, m.source_member_id, m.central_member_id, m.site_status, m.credential_state, m.consent_documents,
+const USERS = `SELECT m.id, m.source_member_id, m.central_member_id, m.site_status, m.credential_state, m.consent_documents, m.id_proof_status, m.salary_slip_status, m.horoscope_status,
     CAST(m.last_sync_at AS CHAR) AS last_sync_at, u.user_id, u.user_status, CAST(u.status AS UNSIGNED) AS status, CAST(u.deleted AS UNSIGNED) AS deleted, u.user_profile_image
   FROM sync_member_map m LEFT JOIN user_info u ON u.user_id = m.central_member_id WHERE m.site_id = ?`;
 

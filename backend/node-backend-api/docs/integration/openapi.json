@@ -2848,6 +2848,180 @@
         }
       }
     },
+    "/users/{userId}/verification": {
+      "patch": {
+        "operationId": "VERIFICATION_UPDATE",
+        "summary": "Verification status",
+        "description": "Tells ChoiceMarriage which documents your website has verified, **without sending the documents**. This is the normal way; the document uploads 6 to 11 are closed unless ChoiceMarriage opens them (`INTEGRATION_ACCEPT_DOCUMENTS`). Always send all three states.\n\nTables: sync_member_map. Stored as sent. Shown to the ChoiceMarriage admin under Child Websites → Synchronized members.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "documentId",
+                  "status"
+                ],
+                "properties": {
+                  "documentId": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "approved",
+                      "rejected"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              },
+              "example": {
+                "idProof": "approved",
+                "salarySlip": "pending",
+                "horoscope": "none"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "verification": {
+                    "idProof": "approved",
+                    "salarySlip": "pending",
+                    "horoscope": "none"
+                  },
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "VERIFICATION_UPDATE"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACTIVITY_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users/{userId}/account": {
       "patch": {
         "operationId": "ACCOUNT_UPDATE",
@@ -3030,7 +3204,7 @@
       "patch": {
         "operationId": "CREDENTIAL_UPDATE",
         "summary": "Password update",
-        "description": "Replaces the stored password hash after the member changed the password on your website. A password the member set on ChoiceMarriage is never replaced.\n\nTables: auth_user. No status changes.",
+        "description": "Closed unless ChoiceMarriage accepts password hashes (`INTEGRATION_ACCEPT_PASSWORDS`). Replaces the stored password hash after the member changed the password on your website. A password the member set on ChoiceMarriage is never replaced.\n\nTables: auth_user. No status changes.",
         "parameters": [
           {
             "$ref": "#/components/parameters/EventId"
@@ -3618,6 +3792,11 @@
                     "public": true,
                     "passwordStatus": "synced",
                     "documentConsent": true,
+                    "verification": {
+                      "idProof": "approved",
+                      "salarySlip": "none",
+                      "horoscope": "none"
+                    },
                     "lastSyncAt": "2026-12-23T10:15:00Z",
                     "photos": [
                       {
@@ -3634,6 +3813,46 @@
                       "salarySlip": null,
                       "horoscope": null
                     }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Connection check",
+        "description": "Answers when the address, the database and your key work, and says what this server accepts. Changes nothing.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "success": true,
+                  "status": "ok",
+                  "website": "gopalabibaha",
+                  "time": "2026-12-23T10:15:00.000Z",
+                  "accepts": {
+                    "registrations": true,
+                    "documents": false,
+                    "passwords": false
                   }
                 }
               }
@@ -3767,6 +3986,11 @@
                       "public": true,
                       "passwordStatus": "synced",
                       "documentConsent": true,
+                      "verification": {
+                        "idProof": "approved",
+                        "salarySlip": "none",
+                        "horoscope": "none"
+                      },
                       "lastSyncAt": "2026-12-23T10:15:00Z"
                     }
                   ],

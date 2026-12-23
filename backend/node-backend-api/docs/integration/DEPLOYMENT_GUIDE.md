@@ -1,5 +1,7 @@
 # Putting ChoiceMarriage.com with the integration API online (cPanel)
 
+This is the ChoiceMarriage half. The order for both websites together is in [RELEASE_STEPS.md](RELEASE_STEPS.md).
+
 Nothing in this guide has been run on the live server. Take the backup in step 2 before anything else.
 
 | Part | Source folder | Address |
@@ -11,6 +13,14 @@ Nothing in this guide has been run on the live server. Take the backup in step 2
 The admin address is an assumption. If it is different, change `src/environments/environment.prod.ts` in both Angular projects, build again, and use the right address in `CORS_ORIGINS`.
 
 ## 1. Build
+
+**First check `src/environments/environment.prod.ts` in `fontend`.** Git does not track this file, and on the development computer it still had the addresses of a child website (`gopalabibaha.choicemarriage.com`). Built like that, ChoiceMarriage would show the members of that child website and no synchronized profile. It must say:
+
+```ts
+baseApiURL: 'https://www.choicemarriage.com/node-api/',
+filePath: 'https://www.choicemarriage.com/node-api/storage/',
+application_url: 'https://www.choicemarriage.com/'
+```
 
 On the development computer, in PowerShell:
 
@@ -60,10 +70,11 @@ Run the files from `database/migrations/` in phpMyAdmin (**Import**), in this or
 9. `20261222_membership_payment.sql`
 10. `20261224_not_working_occupation.sql`
 11. `20261226_integration_api.sql`
+12. `20261228_integration_verification.sql`
 
 Do not run `20261220_member_sync_queue.sql` or `20261223_central_sync_outbox.sql` here. They are for websites that send data.
 
-These files use `ADD COLUMN IF NOT EXISTS`, which MariaDB has and MySQL does not. Check the server first with `SELECT VERSION();`. On MySQL 8, use `20261226_integration_api_mysql8.sql` instead of file 11, once; the older files need the words `IF NOT EXISTS` removed from their `ADD COLUMN` and `ADD INDEX` lines.
+These files use `ADD COLUMN IF NOT EXISTS`, which MariaDB has and MySQL does not. Check the server first with `SELECT VERSION();`. On MySQL 8, use `20261226_integration_api_mysql8.sql` and `20261228_integration_verification_mysql8.sql` instead of files 11 and 12, once each; the older files need the words `IF NOT EXISTS` removed from their `ADD COLUMN` and `ADD INDEX` lines.
 
 The database user of the website needs only `SELECT`, `INSERT`, `UPDATE` and `DELETE`.
 
@@ -109,6 +120,8 @@ CORS_ORIGINS=https://www.choicemarriage.com,https://choicemarriage.com,https://a
 INTEGRATION_API_ENABLED=true
 INTEGRATION_REQUIRE_HTTPS=true
 INTEGRATION_RATE_PER_MINUTE=300
+INTEGRATION_ACCEPT_DOCUMENTS=false
+INTEGRATION_ACCEPT_PASSWORDS=false
 
 MEMBER_SYNC_ENABLED=false
 CENTRAL_SYNC_ENABLED=false
@@ -118,7 +131,7 @@ CENTRAL_RECEIVER_ENABLED=false
 - `JWT_SECRET`: a new random value, for example from `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
 - `CRYPTO_PASSPHRASE`: the value both Angular apps use.
 - The three `SYNC` settings stay `false`, so ChoiceMarriage sends nothing to any other website.
-- Add the `MAIL_*` settings of your mail server. **Forgot password** needs them, and members without a synchronized password depend on it.
+- Add the `MAIL_*` settings of your mail server. **Forgot password** needs them, and every synchronized member depends on it: passwords are not sent, so they set one here.
 
 Then click **Run NPM Install** and **Restart**. Over SSH, a restart is:
 
@@ -185,7 +198,7 @@ For a complete test, run the Postman collection with a test website and a test m
 
 **The whole release:** put the earlier `patrabibaha-api` folder and `public_html` back and restart. The earlier code works with the updated database.
 
-**The database update:** run `20261226_integration_api_rollback.sql`. On MySQL 8, remove the words `IF EXISTS` from its `DROP COLUMN` and `DROP INDEX` lines first. ChoiceMarriage then no longer knows which website a member came from, so do this only if the integration is given up.
+**The database update:** run `20261228_integration_verification_rollback.sql`, then `20261226_integration_api_rollback.sql`. On MySQL 8, remove the words `IF EXISTS` from its `DROP COLUMN` and `DROP INDEX` lines first. ChoiceMarriage then no longer knows which website a member came from, so do this only if the integration is given up.
 
 **The full database backup** replaces everything, including members and payments added since. Use it only as the last step:
 
@@ -197,4 +210,4 @@ mysql -u DB_USER -p DB_NAME < ~/backups/choicemarriage_YYYYMMDD_HHMM.sql
 
 - `NODE_ENV=production`, new `JWT_SECRET`, `ADMIN_GATE_*` set, real mail settings with `MAIL_TEST_MODE=false`.
 - Look at **Settings → Child Websites → Sync history** during the first days. The history is never deleted automatically.
-- Passwords are stored as MD5 without a salt, as in the Lumen system. That is why child websites can share them, but it is weak protection if the database leaks. Plan a change to bcrypt for all websites together.
+- Passwords are stored as MD5 without a salt, as in the Lumen system. That is weak protection if the database leaks, and the reason password hashes are not synchronized by default. Plan a change to bcrypt for all websites together.

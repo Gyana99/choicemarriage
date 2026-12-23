@@ -552,7 +552,7 @@ async function getSpotlightdata(userId) {
   const params = [gender, userId];
   const notIn = blockNotIn(blocked, params);
   const rows = await db.query(
-    `SELECT * FROM user_info${FULL_LEFT_JOIN_SQL} WHERE user_info.user_gender = ? AND user_info.user_id <> ? AND user_info.spotlight = 1 AND ${notIn} AND user_info.user_status = 'Approved' AND user_info.deleted = 1`,
+    `SELECT * FROM user_info${FULL_LEFT_JOIN_SQL} WHERE user_info.user_gender = ? AND user_info.user_id <> ? AND user_info.spotlight = 1 AND ${notIn} AND user_info.user_status = 'Approved' AND user_info.deleted = 1 AND user_info.status = 1`,
     params
   );
   return rows.length ? { status: true, success: true, data: rows, message: `${rows.length} records Match` } : { ...NO_MATCH };
@@ -574,7 +574,7 @@ async function getOnlinedata(userId) {
     const notIn2 = blockNotIn(blocked, p2);
     p2.push(userId);
     const others = await db.query(
-      `SELECT * FROM user_info${FULL_LEFT_JOIN_SQL} WHERE user_info.user_gender = ? AND ${notIn2} AND user_info.user_id <> ? AND user_info.online_status = 0 AND user_info.user_status = 'Approved' AND user_info.deleted = 1 AND user_info.user_all_table_complited = 1 ORDER BY RAND() LIMIT 10`,
+      `SELECT * FROM user_info${FULL_LEFT_JOIN_SQL} WHERE user_info.user_gender = ? AND ${notIn2} AND user_info.user_id <> ? AND user_info.online_status = 0 AND user_info.user_status = 'Approved' AND user_info.deleted = 1 AND user_info.status = 1 AND user_info.user_all_table_complited = 1 ORDER BY RAND() LIMIT 10`,
       p2
     );
     return { status: true, success: true, data: [...others, ...online], message: `${online.length + others.length} records Match` };

@@ -276,7 +276,7 @@ export class MemberProfileComponent
         LEFT JOIN user_diet_hobbies ON user_info.user_id = user_diet_hobbies.user_ID
         LEFT JOIN user_education_occupations ON user_info.user_id = user_education_occupations.user_ID
         LEFT JOIN user_horoscope ON user_info.user_id = user_horoscope.user_ID
-        WHERE (user_info.user_status = 'Approved' AND user_info.user_id='${user_id}')`;
+        WHERE (user_info.user_status = 'Approved' AND user_info.status = 1 AND user_info.deleted = 1 AND user_info.user_id='${user_id}')`;
       // Not cached: the cache keeps whatever came back, so a failed request would keep showing
       // the error for minutes after the server recovered.
       this.ApiParameterScript.fetchDataFormQuery(query, false).subscribe((res: any) => {
@@ -286,7 +286,7 @@ export class MemberProfileComponent
         if (res?.success && Array.isArray(res['data']) && res['data'].length > 0) {
           this.member_profile_Data = res['data'][0];
         } else if (res?.success && Array.isArray(res['data'])) {
-          this.notFound = true; // the query ran: the member is not (or no longer) approved
+          this.notFound = true; // the query ran: the member is not (or no longer) approved, or not active
         } else {
           this.loadError = true; // request failed or was refused
         }

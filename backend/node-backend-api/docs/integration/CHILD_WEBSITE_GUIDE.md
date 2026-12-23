@@ -29,7 +29,7 @@ Never put the key into Angular code, a web page or a repository. Every child web
 Ask for two separate agreements and store the time of each:
 
 - **Profile and photos** may be shown on ChoiceMarriage.com. Without it, do not send the member at all.
-- **ID proof, salary slip and horoscope** may be sent to ChoiceMarriage.com. Without it, do not send documents. If the member agrees later, send `documentConsent=true` and `consentAcceptedAt` with the first document.
+- **ID proof, salary slip and horoscope** may be sent to ChoiceMarriage.com. Ask this only if ChoiceMarriage accepts raw documents (`accepts.documents` in `GET /health`); normally it takes only their verification status, which is covered by the first agreement. Without it, do not send documents. If the member agrees later, send `documentConsent=true` and `consentAcceptedAt` with the first document.
 
 ## 3. Add an outbox table
 
@@ -61,14 +61,15 @@ CREATE TABLE choicemarriage_outbox (
 | Photo added or replaced | `POST /users/:userId/photos`, `photoId` = `user_profile_images.id` |
 | Admin approves or rejects the new member | `PATCH /users/:userId/initial-approval` |
 | Admin approves or rejects a photo, or it becomes the main picture | `PATCH /users/:userId/photos/:photoId/approval` |
-| ID proof uploaded | `POST /users/:userId/id-proof`, `documentId` = `use_id_upload.id` |
+| A document was uploaded, verified or rejected (**normal case**) | `PATCH /users/:userId/verification`, the status of all three documents, no file |
+| ID proof uploaded (this and the next five rows only if raw documents are accepted) | `POST /users/:userId/id-proof`, `documentId` = `use_id_upload.id` |
 | ID proof approved or rejected | `PATCH /users/:userId/id-proof/approval` |
 | Salary slip uploaded | `POST /users/:userId/salary-slip`, `documentId` = `use_payment_slip_upload.id` |
 | Salary slip approved or rejected | `PATCH /users/:userId/salary-slip/approval` |
 | Horoscope uploaded | `POST /users/:userId/horoscope`, `documentId` = `use_horoscope_upload.id` |
 | Horoscope approved or rejected | `PATCH /users/:userId/horoscope/approval` |
 | E-mail, mobile, WhatsApp or gender change is accepted | `PATCH /users/:userId/account` |
-| Password changed or reset | `PATCH /users/:userId/credentials`, with the new `auth_password` value |
+| Password changed or reset | `PATCH /users/:userId/credentials`, with the new `auth_password` value. Only if password hashes are accepted |
 | Photo deleted, or an approved photo is rejected | `DELETE /users/:userId/photos/:photoId` |
 | Member unpublished, suspended or published again; consent withdrawn | `PATCH /users/:userId/status`, `inactive` or `active` |
 | Delete request approved | `DELETE /users/:userId`. The profile is hidden and closed on ChoiceMarriage, and the ID cannot be registered again |
@@ -108,6 +109,8 @@ const result = await sendEvent({
 ```
 
 ## 6. Passwords
+
+**By default no password is sent and none is accepted.** The member uses **Forgot password** on ChoiceMarriage once. The rest of this section applies only where both sides switched it on (`INTEGRATION_ACCEPT_PASSWORDS=true` on ChoiceMarriage).
 
 ChoiceMarriage compares `md5(password)` with `auth_user.auth_password`, as the Lumen backend did. If the child website does the same, send the stored value from `auth_password`. The member can then sign in to ChoiceMarriage with the same password and with the user ID, e-mail address or mobile number.
 

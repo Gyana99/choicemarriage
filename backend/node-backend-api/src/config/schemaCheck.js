@@ -56,6 +56,13 @@ const REQUIRED = [
     only: () => require('./environment').integration.enabled,
   },
   {
+    table: 'sync_member_map',
+    column: 'id_proof_status',
+    migration: 'database/migrations/20261228_integration_verification.sql',
+    feature: 'the verification status of the integration API (INTEGRATION_API_ENABLED)',
+    only: () => require('./environment').integration.enabled,
+  },
+  {
     table: 'use_id_upload',
     column: 'review_status',
     migration: 'database/migrations/20261221_approval_review.sql',
