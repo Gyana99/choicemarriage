@@ -1,0 +1,2 @@
+# Not web content: migration inputs/outputs only (old site contains backdoor PHP files).
+Require all denied

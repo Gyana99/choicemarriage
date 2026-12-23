@@ -1,0 +1,9 @@
+<ngx-loading-bar [height]="'3px'" [includeSpinner]="false" color="#bd263c"></ngx-loading-bar>
+<block-ui>
+  <app-nav-bar [sidebarVisible]="sidebarVisible"></app-nav-bar>
+  <main id="main-content" class="pb-main" tabindex="-1">
+    <router-outlet></router-outlet>
+  </main>
+  <app-footer *ngIf="display_fottor()"></app-footer>
+  <app-buttom-navigation-bar (sidebarVisibleOption)="openProfile($event)"></app-buttom-navigation-bar>
+</block-ui>

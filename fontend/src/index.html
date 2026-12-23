@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>Patarabibaha – Find Your Perfect Life Partner</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Patarabibaha is a trusted matrimony platform. Create your profile, search compatible brides and grooms, and connect with your life partner built on trust, tradition and compatibility.">
+  <meta name="theme-color" content="#f1f1f1">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Patarabibaha">
+  <meta property="og:title" content="Patarabibaha – Find Your Perfect Life Partner">
+  <meta property="og:description" content="Begin your journey with Patarabibaha and discover meaningful connections built on trust, tradition and compatibility.">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+  <!--
+    Page preloader styles (.pb-pl). Inline so the preloader below can paint before any other file has
+    arrived; the Angular <pb-preloader> component (src/app/shared/preloader) uses these same styles,
+    so it takes over from this boot copy without a visible change.
+  -->
+  <style id="pb-preloader-css">
+    .pb-pl{--pb-rose:#bd263c;--pb-rosegold:#b7795f;position:fixed;inset:0;z-index:1090;display:grid;place-items:center;padding:24px;overflow:hidden;
+      background:radial-gradient(60% 50% at 12% 8%,#fde1e7 0,rgba(253,225,231,0) 70%),radial-gradient(55% 45% at 92% 92%,#f5d3c3 0,rgba(245,211,195,0) 70%),radial-gradient(40% 35% at 88% 12%,#fff1e4 0,rgba(255,241,228,0) 70%),linear-gradient(160deg,#fffaf5 0%,#fdeef0 52%,#f7e2d8 100%);
+      font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#5b3a41;-webkit-font-smoothing:antialiased;
+      animation:pb-pl-in .6s cubic-bezier(.22,1,.36,1) calc(var(--pb-t,0s) + .4s) both}
+    .pb-pl.is-leaving{animation:pb-pl-out .5s ease both;pointer-events:none}
+    .pb-pl[hidden]{display:none}
+    .pb-pl__bg{position:absolute;inset:0;pointer-events:none}
+    .pb-pl__petal,.pb-pl__glow{position:absolute;left:var(--x);opacity:0;will-change:transform,opacity;background:center/contain no-repeat}
+    .pb-pl__petal{top:-40px;width:calc(16px * var(--s,1));height:calc(20px * var(--s,1));
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffdbe2'/%3E%3Cstop offset='1' stop-color='%23e48a9b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M12 1C4 7 1 15 5 23c1.6 3.2 4.3 5 7 5s5.4-1.8 7-5c4-8 1-16-7-22z'/%3E%3C/svg%3E");
+      animation:pb-pl-fall var(--d,14s) linear calc(var(--pb-t,0s) + var(--w,0s)) infinite}
+    .pb-pl__petal--gold{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fde4d6'/%3E%3Cstop offset='1' stop-color='%23d9977b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M12 1C4 7 1 15 5 23c1.6 3.2 4.3 5 7 5s5.4-1.8 7-5c4-8 1-16-7-22z'/%3E%3C/svg%3E")}
+    .pb-pl__glow{bottom:-30px;width:calc(12px * var(--s,1));height:calc(11px * var(--s,1));filter:drop-shadow(0 0 5px rgba(240,110,135,.75));
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 30'%3E%3Cpath fill='%23f27d90' d='M16 29s-13-8.2-13-17.1C3 6.4 7.1 3 11.2 3c2.6 0 4 1.3 4.8 2.6C16.8 4.3 18.2 3 20.8 3 24.9 3 29 6.4 29 11.9 29 20.8 16 29 16 29z'/%3E%3C/svg%3E");
+      animation:pb-pl-rise var(--d,12s) ease-in calc(var(--pb-t,0s) + var(--w,0s)) infinite}
+    .pb-pl__card{position:relative;width:min(100%,380px);padding:26px 24px 24px;border-radius:28px;text-align:center;
+      background:linear-gradient(160deg,rgba(255,255,255,.84),rgba(255,255,255,.56));border:1px solid rgba(255,255,255,.95);
+      -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+      box-shadow:inset 0 1px 0 #fff,0 24px 60px rgba(140,40,60,.14),0 4px 14px rgba(140,40,60,.06);
+      animation:pb-pl-rise-in .8s cubic-bezier(.22,1,.36,1) calc(var(--pb-t,0s) + .4s) both}
+    .pb-pl__card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 40% at 15% -5%,rgba(255,255,255,.9),rgba(255,255,255,0) 60%)}
+    .pb-pl__tag{display:block;margin:0;font-size:.6875rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--pb-rosegold)}
+    .pb-pl__art{display:block;width:min(210px,62vw);height:auto;margin:6px auto 0;overflow:visible}
+    .pb-pl__art *{transform-box:fill-box;transform-origin:center}
+    .pb-pl__h,.pb-pl__ring,.pb-pl__arc,.pb-pl__spark,.pb-pl__halo{animation:6s cubic-bezier(.45,0,.25,1) calc(var(--pb-t,0s) + .4s) infinite both}
+    .pb-pl__h--l{animation-name:pb-pl-heart-l}
+    .pb-pl__h--r{animation-name:pb-pl-heart-r}
+    .pb-pl__h--m{animation-name:pb-pl-heart-m;filter:drop-shadow(0 6px 10px rgba(189,38,60,.3))}
+    .pb-pl__halo{animation-name:pb-pl-halo}
+    .pb-pl__ring--l{animation-name:pb-pl-ring-l}
+    .pb-pl__ring--r{animation-name:pb-pl-ring-r}
+    .pb-pl__arc{animation-name:pb-pl-arc}
+    .pb-pl__spark{animation-name:pb-pl-spark}
+    .pb-pl__msgs{display:grid;min-height:2.9em;margin:4px 0 0;align-items:center}
+    .pb-pl__msgs>span{grid-area:1/1;opacity:0;font:italic 500 1.0625rem/1.4 Georgia,"Times New Roman",serif;color:#7c3a48;
+      animation:pb-pl-msg 21s ease-in-out calc(var(--pb-t,0s) + var(--i) * 3.5s) infinite}
+    .pb-pl__slow{max-height:0;margin:0;overflow:hidden;opacity:0;font-size:.8125rem;color:#9a5a66;transition:opacity .5s ease,max-height .5s ease,margin .5s ease}
+    .pb-pl.is-slow .pb-pl__slow{max-height:3em;margin-top:6px;opacity:1}
+    .pb-pl__error{display:none;gap:8px;justify-items:center;margin-top:10px}
+    .pb-pl__error-title{margin:0;font-size:1.0625rem;font-weight:800;color:#5b2a34}
+    .pb-pl__error-text{margin:0;font-size:.875rem;line-height:1.45;color:#7a5a60}
+    .pb-pl__e-offline,.pb-pl__e-timeout{display:none}
+    .pb-pl.is-offline .pb-pl__e-offline,.pb-pl.is-timeout .pb-pl__e-timeout{display:inline}
+    .pb-pl.is-offline .pb-pl__e-failed,.pb-pl.is-timeout .pb-pl__e-failed{display:none}
+    .pb-pl .pb-pl__retry{position:relative;margin-top:8px;padding:11px 30px;min-height:44px;border:0;border-radius:50px;cursor:pointer;
+      font:700 .9375rem/1 "DM Sans",system-ui,sans-serif;color:#fff;background:radial-gradient(120% 70% at 30% 0,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),linear-gradient(145deg,#d6384b,#a91e34);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px rgba(189,38,60,.28);transition:transform .16s ease,box-shadow .16s ease}
+    .pb-pl .pb-pl__retry:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 14px 26px rgba(189,38,60,.32)}
+    .pb-pl .pb-pl__retry:focus-visible{outline:3px solid #405f9c;outline-offset:3px}
+    .pb-pl.is-error .pb-pl__error{display:grid}
+    .pb-pl.is-error .pb-pl__msgs,.pb-pl.is-error .pb-pl__slow{display:none}
+    .pb-pl.is-error .pb-pl__art{opacity:.75;filter:saturate(.8)}
+    .pb-pl.is-error .pb-pl__h--l,.pb-pl.is-error .pb-pl__h--r,.pb-pl.is-error .pb-pl__spark{animation:none;opacity:0}
+    .pb-pl.is-error .pb-pl__h--m,.pb-pl.is-error .pb-pl__ring,.pb-pl.is-error .pb-pl__arc,.pb-pl.is-error .pb-pl__halo{animation:none;opacity:1;transform:none}
+    .pb-pl.is-error .pb-pl__halo{opacity:.4}
+    .pb-pl__sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    @keyframes pb-pl-in{from{opacity:0}to{opacity:1}}
+    @keyframes pb-pl-out{from{opacity:1}to{opacity:0;visibility:hidden}}
+    @keyframes pb-pl-rise-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+    @keyframes pb-pl-fall{0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}10%{opacity:.85}85%{opacity:.75}100%{opacity:0;transform:translate3d(var(--dx,60px),110vh,0) rotate(var(--r,420deg))}}
+    @keyframes pb-pl-rise{0%{opacity:0;transform:translate3d(0,0,0) scale(.7)}15%{opacity:.85}70%{opacity:.6}100%{opacity:0;transform:translate3d(var(--dx,20px),-105vh,0) scale(1.1)}}
+    @keyframes pb-pl-heart-l{0%{opacity:0;transform:translateX(-38px) rotate(-14deg)}12%{opacity:1}44%{opacity:1;transform:translateX(0) rotate(-6deg)}54%,100%{opacity:0;transform:translateX(0) rotate(-6deg)}}
+    @keyframes pb-pl-heart-r{0%{opacity:0;transform:translateX(38px) rotate(14deg)}12%{opacity:1}44%{opacity:1;transform:translateX(0) rotate(6deg)}54%,100%{opacity:0;transform:translateX(0) rotate(6deg)}}
+    @keyframes pb-pl-heart-m{0%,42%{opacity:0;transform:scale(.82)}52%{opacity:1;transform:scale(1)}58%{transform:scale(1.1)}63%{transform:scale(1)}68%{transform:scale(1.1)}74%,88%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(.96)}}
+    @keyframes pb-pl-halo{0%,46%{opacity:0;transform:scale(.6)}58%{opacity:.75;transform:scale(1.05)}68%{opacity:.5;transform:scale(1.18)}88%{opacity:.35;transform:scale(1.1)}100%{opacity:0;transform:scale(1)}}
+    @keyframes pb-pl-ring-l{0%,14%{opacity:0;transform:translateX(-24px)}26%{opacity:1}50%,90%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(0)}}
+    @keyframes pb-pl-ring-r{0%,14%{opacity:0;transform:translateX(24px)}26%{opacity:1}50%,90%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(0)}}
+    @keyframes pb-pl-arc{0%,49%{opacity:0}52%,90%{opacity:1}100%{opacity:0}}
+    @keyframes pb-pl-spark{0%,52%{opacity:0;transform:scale(0) rotate(0)}60%{opacity:1;transform:scale(1) rotate(45deg)}72%,100%{opacity:0;transform:scale(.4) rotate(90deg)}}
+    @keyframes pb-pl-msg{0%{opacity:0;transform:translateY(8px)}3%,14%{opacity:1;transform:none}16.6%,100%{opacity:0;transform:translateY(-6px)}}
+    @keyframes pb-pl-msg-fade{0%{opacity:0}3%,14%{opacity:1}16.6%,100%{opacity:0}}
+    @media (max-width:480px){.pb-pl{padding:16px}.pb-pl__card{padding:22px 18px 20px;border-radius:24px}.pb-pl__msgs>span{font-size:1rem}}
+    @media (max-height:560px){.pb-pl__art{width:min(160px,50vw)}}
+    @media (prefers-reduced-motion:reduce){
+      .pb-pl__petal,.pb-pl__glow,.pb-pl__h--l,.pb-pl__h--r,.pb-pl__spark{display:none}
+      .pb-pl__h--m,.pb-pl__ring,.pb-pl__arc,.pb-pl__halo{animation:none;opacity:1;transform:none}
+      .pb-pl__halo{opacity:.45}
+      .pb-pl__card{animation-name:pb-pl-in}
+      .pb-pl__msgs>span{animation-name:pb-pl-msg-fade}
+      .pb-pl .pb-pl__retry{transition:none}
+    }
+  </style>
+
+  <!-- Fonts: DM Sans (UI) + Noto Sans Oriya (Odia content). All third-party stylesheets load without
+       blocking the first paint (media=print, switched on when loaded); the app itself renders only
+       after its scripts, by which time these have normally arrived. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Oriya:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined" rel="stylesheet" media="print" onload="this.media='all'">
+
+  <!-- Icon fonts (CSS only; no render-blocking icon JS) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.4/font/bootstrap-icons.css" media="print" onload="this.media='all'">
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Oriya:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+  </noscript>
+
+  <link rel="stylesheet" href="assets/css/home.css" />
+  <link rel="stylesheet" href="assets/css/chat.css" />
+</head>
+
+<body>
+  <app-root></app-root>
+
+  <!--
+    Boot preloader for the home page: shows while the app's scripts download (it appears only after
+    0.4 s, so a fast load never sees it). The home page's <pb-preloader> takes over when the app starts;
+    on any other page the script below removes it at once. Keep its markup in step with
+    src/app/shared/preloader/preloader.component.html.
+  -->
+  <div id="pb-boot-loader" class="pb-pl" role="status" aria-live="polite">
+    <div class="pb-pl__bg" aria-hidden="true">
+      <span class="pb-pl__petal" style="--x:6%;--s:1.1;--d:15s;--w:-2s;--dx:70px"></span>
+      <span class="pb-pl__petal pb-pl__petal--gold" style="--x:20%;--s:.8;--d:12s;--w:-7s;--dx:-40px;--r:-380deg"></span>
+      <span class="pb-pl__petal" style="--x:34%;--s:.95;--d:17s;--w:-11s;--dx:50px"></span>
+      <span class="pb-pl__petal pb-pl__petal--gold" style="--x:52%;--s:1.2;--d:14s;--w:-4s;--dx:-60px;--r:-460deg"></span>
+      <span class="pb-pl__petal" style="--x:68%;--s:.85;--d:13s;--w:-9s;--dx:40px"></span>
+      <span class="pb-pl__petal pb-pl__petal--gold" style="--x:82%;--s:1;--d:16s;--w:-1s;--dx:-50px;--r:-400deg"></span>
+      <span class="pb-pl__petal" style="--x:93%;--s:.75;--d:12.5s;--w:-6s;--dx:-30px"></span>
+      <span class="pb-pl__glow" style="--x:12%;--s:1;--d:11s;--w:-3s;--dx:18px"></span>
+      <span class="pb-pl__glow" style="--x:28%;--s:.7;--d:13s;--w:-8s;--dx:-14px"></span>
+      <span class="pb-pl__glow" style="--x:46%;--s:1.2;--d:12s;--w:-5s;--dx:22px"></span>
+      <span class="pb-pl__glow" style="--x:63%;--s:.8;--d:14s;--w:-10s;--dx:-18px"></span>
+      <span class="pb-pl__glow" style="--x:78%;--s:1.1;--d:10.5s;--w:-1s;--dx:16px"></span>
+      <span class="pb-pl__glow" style="--x:90%;--s:.7;--d:12.5s;--w:-6.5s;--dx:-12px"></span>
+    </div>
+    <div class="pb-pl__card">
+      <span class="pb-pl__tag">Trusted Matrimony</span>
+      <svg class="pb-pl__art" viewBox="0 0 200 146" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="pbplHl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0788b"/><stop offset="1" stop-color="#bd263c"/></linearGradient>
+          <linearGradient id="pbplHr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8c1c9"/><stop offset="1" stop-color="#df5a6d"/></linearGradient>
+          <linearGradient id="pbplHm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f58a9b"/><stop offset=".55" stop-color="#d6384b"/><stop offset="1" stop-color="#a91e34"/></linearGradient>
+          <linearGradient id="pbplRg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d0bd"/><stop offset=".5" stop-color="#c98a6c"/><stop offset="1" stop-color="#ecbca4"/></linearGradient>
+          <linearGradient id="pbplGd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8dc98"/><stop offset=".5" stop-color="#d39b3a"/><stop offset="1" stop-color="#f0c46a"/></linearGradient>
+          <radialGradient id="pbplGlow"><stop offset="0" stop-color="#f7a3b0" stop-opacity=".8"/><stop offset="1" stop-color="#f7a3b0" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle class="pb-pl__halo" cx="100" cy="52" r="46" fill="url(#pbplGlow)"/>
+        <g class="pb-pl__h pb-pl__h--l"><g transform="translate(58.6 22) scale(1.9)"><path fill="url(#pbplHl)" d="M16 29s-13-8.2-13-17.1C3 6.4 7.1 3 11.2 3c2.6 0 4 1.3 4.8 2.6C16.8 4.3 18.2 3 20.8 3 24.9 3 29 6.4 29 11.9 29 20.8 16 29 16 29z"/><ellipse cx="10" cy="9.5" rx="3.2" ry="2" fill="#fff" opacity=".45" transform="rotate(-30 10 9.5)"/></g></g>
+        <g class="pb-pl__h pb-pl__h--r"><g transform="translate(80.6 22) scale(1.9)"><path fill="url(#pbplHr)" d="M16 29s-13-8.2-13-17.1C3 6.4 7.1 3 11.2 3c2.6 0 4 1.3 4.8 2.6C16.8 4.3 18.2 3 20.8 3 24.9 3 29 6.4 29 11.9 29 20.8 16 29 16 29z" opacity=".92"/><ellipse cx="10" cy="9.5" rx="3.2" ry="2" fill="#fff" opacity=".5" transform="rotate(-30 10 9.5)"/></g></g>
+        <g class="pb-pl__h pb-pl__h--m"><g transform="translate(64.8 16) scale(2.2)"><path fill="url(#pbplHm)" d="M16 29s-13-8.2-13-17.1C3 6.4 7.1 3 11.2 3c2.6 0 4 1.3 4.8 2.6C16.8 4.3 18.2 3 20.8 3 24.9 3 29 6.4 29 11.9 29 20.8 16 29 16 29z"/><ellipse cx="10" cy="9.5" rx="3.4" ry="2.1" fill="#fff" opacity=".5" transform="rotate(-30 10 9.5)"/></g></g>
+        <circle class="pb-pl__ring pb-pl__ring--l" cx="92" cy="118" r="13" fill="none" stroke="url(#pbplRg)" stroke-width="3.6"/>
+        <circle class="pb-pl__ring pb-pl__ring--r" cx="108" cy="118" r="13" fill="none" stroke="url(#pbplGd)" stroke-width="3.6"/>
+        <path class="pb-pl__arc" d="M102.65 125.46A13 13 0 0 1 96.45 130.22" fill="none" stroke="url(#pbplRg)" stroke-width="3.6" stroke-linecap="round"/>
+        <path class="pb-pl__spark" d="M108 97l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z" fill="#fff6dc" stroke="#e9b45a" stroke-width=".6"/>
+      </svg>
+      <span class="pb-pl__sr">Loading <span data-pb-brand>Patarabibaha</span>…</span>
+      <p class="pb-pl__msgs" aria-hidden="true">
+        <span style="--i:0">Every love story begins with a connection...</span>
+        <span style="--i:1">Finding your perfect life partner...</span>
+        <span style="--i:2">Two hearts, one beautiful journey...</span>
+        <span style="--i:3">Your forever begins here...</span>
+        <span style="--i:4">Bringing hearts and families together...</span>
+        <span style="--i:5">A beautiful relationship is worth waiting for...</span>
+      </p>
+      <p class="pb-pl__slow">Taking a little longer than expected...</p>
+      <div class="pb-pl__error" role="alert">
+        <p class="pb-pl__error-title"><span class="pb-pl__e-failed">We couldn't load <span data-pb-brand>Patarabibaha</span></span><span class="pb-pl__e-offline">You're offline</span><span class="pb-pl__e-timeout">This is taking too long</span></p>
+        <p class="pb-pl__error-text"><span class="pb-pl__e-failed">Something went wrong on our side. Please try again.</span><span class="pb-pl__e-offline">Check your internet connection, then try again.</span><span class="pb-pl__e-timeout">Your connection may be slow. Please try again.</span></p>
+        <button type="button" class="pb-pl__retry" data-pb-retry>Retry</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Website Branding stored by the last visit: name in the tab, the loader and the favicon right
+    // away, so a renamed site never flashes the old name. (The static tags above are the fallback
+    // for first visits and for link previews.)
+    (function () {
+      try {
+        var c = JSON.parse(localStorage.getItem('AppConfig') || 'null');
+        var b = c && c.branding;
+        var name = b && b.general && b.general.websiteName;
+        if (!name) return;
+        document.title = (b.seo && b.seo.title) || (name + ' – ' + (b.general.tagline || ''));
+        var spans = document.querySelectorAll('[data-pb-brand]');
+        for (var i = 0; i < spans.length; i++) spans[i].textContent = name;
+        var fav = b.logos && b.logos.favicon;
+        if (fav && /^[A-Za-z0-9_\/.@-]+$/.test(fav) && b.storageUrl) {
+          var link = document.querySelector('link[rel~="icon"]');
+          if (link) { link.removeAttribute('type'); link.href = b.storageUrl.replace(/\/?$/, '/') + fav + '?v=' + (b.version || 0); }
+        }
+      } catch (e) { /* first visit or storage disabled */ }
+    })();
+    (function () {
+      var el = document.getElementById('pb-boot-loader');
+      if (!el) return;
+      // Home page only: any other address starts without it.
+      if (location.pathname !== '/') { el.parentNode.removeChild(el); return; }
+      var timers = [
+        setTimeout(function () { el.classList.add('is-slow'); }, 10000),
+        setTimeout(function () { fail('is-timeout'); }, 30000)
+      ];
+      function fail(kind) {
+        if (!el.isConnected || el.classList.contains('is-error')) return;
+        el.classList.add('is-error', kind);
+      }
+      function offline() { fail('is-offline'); }
+      if (navigator.onLine === false) offline();
+      addEventListener('offline', offline);
+      el.querySelector('[data-pb-retry]').addEventListener('click', function () { location.reload(); });
+      // Called by the app when its own preloader takes over.
+      window.__pbBootLoader = {
+        el: el,
+        t0: window.performance ? performance.now() : 0,
+        stop: function () {
+          timers.forEach(clearTimeout);
+          removeEventListener('offline', offline);
+        }
+      };
+    })();
+  </script>
+  <noscript>Patarabibaha needs JavaScript enabled to work.</noscript>
+</body>
+
+</html>

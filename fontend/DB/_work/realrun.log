@@ -1,0 +1,210 @@
+
+[32mmigration:masters run #8[39m
++-------------------------+-------+
+|[32m metric                  [39m|[32m count [39m|
++-------------------------+-------+
+| caste:exact             | 3     |
+| caste:parent            | 4     |
+| caste:unmatched         | 193   |
+| caste_sub:exact         | 4     |
+| city:alias              | 17    |
+| city:exact              | 4200  |
+| city:unmatched          | 28040 |
+| country:exact           | 214   |
+| country:unmatched       | 22    |
+| designation:exact       | 6     |
+| designation:unmatched   | 46    |
+| education:exact         | 112   |
+| education:unmatched     | 13    |
+| education_add:exact     | 112   |
+| education_add:unmatched | 13    |
+| moonsign:alias          | 19    |
+| moonsign:unmatched      | 2     |
+| mother_tongue:alias     | 1     |
+| mother_tongue:exact     | 2     |
+| mother_tongue:unmatched | 60    |
+| occupation:exact        | 2     |
+| occupation:unmatched    | 134   |
+| religion:exact          | 3     |
+| religion:unmatched      | 7     |
+| star:alias              | 25    |
+| star:exact              | 2     |
+| star:fuzzy              | 1     |
+| star:unmatched          | 2     |
+| state:alias             | 2     |
+| state:exact             | 830   |
+| state:unmatched         | 3057  |
++-------------------------+-------+
+
+[32mmigration:users run #9[39m
+.......
++--------------------------------------+-------+
+|[32m metric                               [39m|[32m count [39m|
++--------------------------------------+-------+
+| created                              | 1197  |
+| incomplete:missing_birthdate         | 154   |
+| incomplete:missing_or_invalid_mobile | 15    |
+| info:linked_existing_cm_user         | 1     |
+| info:profile_id_changed              | 1     |
+| linked                               | 1     |
+| profile_id_preserved                 | 1196  |
+| profile_id_regenerated               | 1     |
+| skipped:conflict_existing_cm_user    | 3     |
+| skipped:deleted_in_source            | 3355  |
+| skipped:duplicate_in_source          | 18    |
+| unmapped:missing_destination_column  | 2     |
+| user_id_preserved                    | 1189  |
+| user_id_reassigned                   | 8     |
++--------------------------------------+-------+
+
+[32mmigration:profiles run #10[39m
+......
++-------------------------------------+-------+
+|[32m metric                              [39m|[32m count [39m|
++-------------------------------------+-------+
+| incomplete:missing_height           | 235   |
+| inserted:user_about                 | 1197  |
+| inserted:user_diet_hobbies          | 1197  |
+| inserted:user_education_occupations | 1197  |
+| inserted:user_family                | 1197  |
+| inserted:user_horoscope             | 1197  |
+| inserted:user_locations             | 1197  |
+| inserted:user_partnerpreference     | 1012  |
+| inserted:user_physical_details      | 1197  |
+| inserted:user_religion              | 1197  |
+| partner_preference_empty            | 185   |
+| review:master_unmatched:caste       | 2     |
+| review:master_unmatched:city        | 103   |
+| review:master_unmatched:designation | 581   |
+| review:master_unmatched:moonsign    | 3     |
+| review:master_unmatched:occupation  | 958   |
+| review:master_unmatched:star        | 3     |
+| unmapped:family_type_no_cm_option   | 198   |
++-------------------------------------+-------+
+
+[32mmigration:media run #11[39m
+............
++--------------------------------+-------+
+|[32m metric                         [39m|[32m count [39m|
++--------------------------------+-------+
+| horoscopes_copied              | 70    |
+| id_proofs_copied               | 26    |
+| info:media_duplicate_of_photo1 | 4     |
+| info:media_duplicate_of_photo2 | 1     |
+| photos_copied                  | 934   |
+| profiles_fully_complete        | 144   |
++--------------------------------+-------+
+
+[32mmigration:memberships run #12[39m
+......
++------------------------------------------------------+-------+
+|[32m metric                                               [39m|[32m count [39m|
++------------------------------------------------------+-------+
+| default_plan:assigned                                | 646   |
+| default_plan:not_approved_waits_for_admin_activation | 551   |
+| payments:linked_to_migrated_user                     | 828   |
+| payments:user_not_migrated                           | 37    |
+| review:manual_active_paid_plan                       | 1     |
++------------------------------------------------------+-------+
+
+[32mmigration:activities run #13[39m
+  likes
+....
+  shortlist
+...
+  views
+........................................
+  contacts
+...
+  interests
+....
+  messages
+.
+  chat
+.
+  logins
+......
++---------------------------------------+-------+
+|[32m metric                                [39m|[32m count [39m|
++---------------------------------------+-------+
+| chat:migrated                         | 67    |
+| contacts:migrated                     | 990   |
+| contacts:skipped_member_not_migrated  | 89    |
+| interests:Accepted                    | 17    |
+| interests:Pending                     | 1517  |
+| interests:Rejected                    | 12    |
+| interests:migrated                    | 1546  |
+| interests:skipped_member_not_migrated | 96    |
+| likes:migrated                        | 1667  |
+| likes:skipped_member_not_migrated     | 121   |
+| logins:migrated                       | 2815  |
+| logins:skipped_member_not_migrated    | 82    |
+| messages:migrated                     | 86    |
+| messages:skipped_member_not_migrated  | 7     |
+| shortlist:migrated                    | 1201  |
+| shortlist:skipped_member_not_migrated | 88    |
+| unsupported:block_profile             | 158   |
+| unsupported:photoprotect_request      | 50    |
+| views:migrated                        | 18138 |
+| views:skipped_member_not_migrated     | 1411  |
++---------------------------------------+-------+
+
+[32mmigration:validate run #14[39m
++------------------------------------+--------+-------------------------+--------------------------------------+--------+---------+
+|[32m Module                             [39m|[32m Source [39m|[32m Migrated                [39m|[32m Skipped                              [39m|[32m Failed [39m|[32m Pending [39m|
++------------------------------------+--------+-------------------------+--------------------------------------+--------+---------+
+| Users (live)                       | 1219   | 1197 created + 1 linked | 21                                   | 0      | 0       |
+| Users (soft-deleted, not migrated) | 3355   | 0                       | 3355                                 | 0      | 0       |
+| Profiles                           | 1197   | 1197                    | 0                                    | 0      | 0       |
+| Photographs                        | 939    | 934                     | 5                                    | 0      | -       |
+| Horoscope images                   | 70     | 70                      | 0                                    | 0      | -       |
+| ID proofs                          | 26     | 26                      | 0                                    | 0      | -       |
+| Payments (history)                 | 865    | 828                     | 37                                   | 0      | -       |
+| Default plans                      | 1197   | 646                     | (pending users: on admin activation) | 0      | -       |
+| Likes                              | 1788   | 1667                    | -                                    | 0      | -       |
+| Shortlists                         | 1289   | 1201                    | -                                    | -      | -       |
+| Profile views                      | 19549  | 18138                   | -                                    | -      | -       |
+| Contact views                      | 1079   | 990                     | -                                    | -      | -       |
+| Interests                          | 1642   | 1546                    | -                                    | -      | -       |
+| Messages                           | 93     | 86                      | -                                    | -      | -       |
+| Chat (FreiChat)                    | 67     | 67                      | -                                    | -      | -       |
+| Login history                      | 2897   | 2815                    | -                                    | -      | -       |
+| Blocked profiles                   | 158    | 0                       | unsupported                          | 0      | -       |
++------------------------------------+--------+-------------------------+--------------------------------------+--------+---------+
+Activity "Skipped" = records whose sender or receiver was not migrated (deleted / conflict).
++-------------------------------------------------------------------------------------+--------+
+|[32m Check                                                                               [39m|[32m Result [39m|
++-------------------------------------------------------------------------------------+--------+
+| every created user has auth_user                                                    | PASS   |
+| every created user has user_info                                                    | PASS   |
+| every created user has a password hash or is reported                               | PASS   |
+| password hashes are 32-char md5                                                     | PASS   |
+| no duplicate e-mails in auth_user                                                   | PASS   |
+| no duplicate phones in auth_user                                                    | PASS   |
+| no orphan migrated rows in user_religion                                            | PASS   |
+| no orphan migrated rows in user_physical_details                                    | PASS   |
+| no orphan migrated rows in user_education_occupations                               | PASS   |
+| no orphan migrated rows in user_family                                              | PASS   |
+| no orphan migrated rows in user_horoscope                                           | PASS   |
+| no orphan migrated rows in user_locations                                           | PASS   |
+| no orphan migrated rows in user_about                                               | PASS   |
+| no orphan migrated rows in user_diet_hobbies                                        | PASS   |
+| no orphan migrated rows in user_partnerpreference                                   | PASS   |
+| no orphan migrated rows in user_profile_images                                      | PASS   |
+| no orphan migrated rows in user_plan_deatils                                        | PASS   |
+| no orphan migrated rows in user_like                                                | PASS   |
+| no orphan migrated rows in chat_messages                                            | PASS   |
+| no orphan migrated rows in user_activities_for_view_profile                         | PASS   |
+| no orphan migrated rows in user_activities_for_shortlisted_profile                  | PASS   |
+| no orphan migrated rows in notification                                             | PASS   |
+| every migrated chat message has a chat room                                         | PASS   |
+| user_id_mapping has a row for every created user                                    | PASS   |
+| user_id_mapping new user id + profile id match auth_user                            | PASS   |
+| every migrated profile has a profile picture or a pending photo / no photo reported | PASS   |
++-------------------------------------------------------------------------------------+--------+
+[32mReports written to D:\xampp\htdocs\migretedchoesmarrage\backed-api\storage\migration/reports/20261207_181847[39m
++---------------+-------+
+|[32m metric        [39m|[32m count [39m|
++---------------+-------+
+| checks_passed | 26    |
++---------------+-------+

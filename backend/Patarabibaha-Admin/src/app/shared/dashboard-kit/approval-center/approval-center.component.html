@@ -1,0 +1,68 @@
+<section class="pb-ac" aria-labelledby="pb-ac-title">
+  <div class="pb-section-title pb-ac__title">
+    <h2 id="pb-ac-title">Approval Center</h2>
+    <span *ngIf="!loading && !error">{{ ds.n(totalPending) }} request{{ totalPending === 1 ? '' : 's' }} waiting for review</span>
+    <button type="button" class="pb-ac__refresh" (click)="reload()" [disabled]="loading" title="Refresh approval counts" aria-label="Refresh approval counts">
+      <i class="fa-solid fa-rotate-right" [class.fa-spin]="loading"></i>
+    </button>
+  </div>
+
+  <div class="pb-error" *ngIf="error && !loading">
+    <i class="fa-solid fa-triangle-exclamation"></i><span>{{ error }}</span>
+    <button type="button" class="pb-btn" (click)="reload()">Try again</button>
+  </div>
+
+  <ng-container *ngIf="loading && !cards.length">
+    <div class="pb-ac__grid"><div class="pb-skel pb-ac__skel" *ngFor="let i of [1,2,3,4,5,6,7,8]"></div></div>
+  </ng-container>
+
+  <ng-container *ngIf="cards.length">
+    <div class="pb-ac__group" *ngFor="let s of sections" [class.is-refreshing]="loading">
+      <div class="pb-ac__group-head">
+        <h3>{{ s.title }}</h3>
+        <small>{{ s.hint }}</small>
+        <span class="pb-ac__badge" *ngIf="pendingOf(s.key)">{{ ds.n(pendingOf(s.key)) }} pending</span>
+      </div>
+      <div class="pb-ac__grid">
+        <article class="pb-ac__card" *ngFor="let c of cardsOf(s.key); trackBy: trackKey" [ngClass]="'tone-' + c.tone" [class.has-pending]="c.pending > 0">
+          <header>
+            <span class="pb-ac__icon"><i [ngClass]="c.icon"></i></span>
+            <h4>{{ c.title }}</h4>
+          </header>
+          <div class="pb-ac__pending">
+            <b>{{ ds.n(c.pending) }}</b><span>pending</span>
+          </div>
+          <dl class="pb-ac__split">
+            <div><dt>Approved</dt><dd class="is-ok">{{ ds.n(c.approved) }}</dd></div>
+            <div><dt>Rejected</dt><dd class="is-no">{{ c.hasReject ? ds.n(c.rejected) : '—' }}</dd></div>
+          </dl>
+          <a *ngIf="link(c) as route; else noAccess" class="pb-ac__go" [routerLink]="route">View requests <i class="fa-solid fa-arrow-right"></i></a>
+          <ng-template #noAccess><span class="pb-ac__go is-off" title="Your role cannot open this page">No access</span></ng-template>
+        </article>
+      </div>
+    </div>
+
+    <div class="pb-grid">
+      <pb-panel class="pb-span-5" title="Waiting for Review" subtitle="Pending requests by queue" icon="fa-hourglass-half">
+        <pb-ring-chart [items]="pendingItems" emptyText="Nothing is waiting. All caught up."></pb-ring-chart>
+      </pb-panel>
+      <pb-panel class="pb-span-7" title="Recent Approval Activity" subtitle="Latest approvals and rejections by admins" icon="fa-clipboard-check">
+        <ul class="pb-timeline" *ngIf="recent.length; else noRecent">
+          <li *ngFor="let a of recent">
+            <span class="pb-timeline__dot"></span>
+            <div>
+              <div class="pb-timeline__text"><b>{{ a.admin_user_id }}</b> · {{ actionText(a) }}<ng-container *ngIf="a.member_name"> — {{ a.member_name }}</ng-container></div>
+              <div class="pb-timeline__meta">
+                <span *ngIf="a.target_user_id" class="pb-id">{{ a.target_user_id }}</span>
+                <span>{{ a.date | date: 'd MMM, h:mm a' }}</span>
+              </div>
+            </div>
+          </li>
+        </ul>
+        <ng-template #noRecent>
+          <div class="pb-empty pb-empty--small"><i class="fa-solid fa-clipboard-list"></i>Approvals and rejections will show here as they happen.</div>
+        </ng-template>
+      </pb-panel>
+    </div>
+  </ng-container>
+</section>

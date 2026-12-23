@@ -1,0 +1,33 @@
+<pb-activity-page [icon]="iViewed ? 'fa-solid fa-address-book' : 'fa-solid fa-user-shield'"
+  [title]="iViewed ? 'Contacts I Viewed' : 'Who Viewed My Contact'"
+  [lead]="iViewed ? 'Review the member contacts you have previously accessed.' : 'Discover members who have accessed your contact information.'"
+  [state]="state" [count]="rows.length" countNoun="contact"
+  [emptyIcon]="iViewed ? 'fa-solid fa-address-book' : 'fa-solid fa-user-shield'"
+  [emptyTitle]="iViewed ? 'No contacts viewed yet' : 'No contact views yet'"
+  [emptyText]="iViewed ? 'You have not viewed any member contacts yet.' : 'No contact views to display yet.'"
+  emptyLink="/v1/search_match" emptyLinkLabel="Explore matches" (retry)="load()">
+
+  <pb-member-card *ngFor="let r of rows; trackBy: trackById" [memberId]="r.id" [summary]="summaries[r.id]"
+    [imageFile]="r.image" [activity]="r.activity"
+    [activityIcon]="iViewed ? 'fa-solid fa-address-book' : 'fa-solid fa-user-shield'"
+    [statusLabel]="iViewed ? (r.viewedContact ? 'Contact shared' : 'Via admin') : ''"
+    [statusTone]="r.viewedContact ? 'success' : 'muted'"
+    [statusIcon]="r.viewedContact ? 'fa-solid fa-phone' : 'fa-solid fa-headset'">
+    <ng-container pbCardActions>
+      <!-- number shown only when it was shared with this member (masked/withheld otherwise) -->
+      <a *ngIf="r.phone" class="pb-btn pb-btn--secondary pb-act-phone" [href]="'tel:' + r.phone"
+        [attr.aria-label]="'Call ' + r.id + ' on ' + r.phone">
+        <i class="fa-solid fa-phone" aria-hidden="true"></i><span>{{ r.phone }}</span>
+      </a>
+      <button *ngIf="iViewed && !r.phone" type="button" class="pb-btn pb-btn--secondary" (click)="contactAdmin(r.id)"
+        [disabled]="adminBusy">
+        <i class="fa-solid fa-headset" aria-hidden="true"></i><span>Contact admin</span>
+      </button>
+      <button *ngIf="!iViewed" type="button" class="pb-btn pb-btn--secondary pb-btn--icon" (click)="message(r.id)"
+        [attr.aria-label]="'Send message to ' + r.id" title="Send message">
+        <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
+      </button>
+      <a class="pb-btn pb-btn--primary" [routerLink]="'/v1/member-profile/' + r.id">View</a>
+    </ng-container>
+  </pb-member-card>
+</pb-activity-page>

@@ -1,0 +1,22 @@
+<ul class="pb-list" [class.pb-list--stack]="layout === 'stack'" *ngIf="items.length; else empty">
+  <li *ngFor="let r of items; trackBy: trackBy" [class.is-link]="r.id && canOpenMember" (click)="open(r)">
+    <img [src]="r.src" (error)="fallback($event)" alt="" loading="lazy">
+    <div class="pb-list__main">
+      <div class="pb-list__name">{{ r.name || 'Member' }}<span *ngIf="r.partner"> &amp; {{ r.partner }}</span></div>
+      <div class="pb-list__text" *ngIf="r.text">{{ r.text }}</div>
+      <div class="pb-list__meta">
+        <span *ngIf="r.id && !r.text" class="pb-id">{{ r.id }}</span>
+        <span *ngIf="r.gender">{{ r.gender }}</span>
+        <span *ngIf="r.plan">{{ r.plan }} plan</span>
+        <span *ngIf="r.kind">{{ r.kind }}</span>
+      </div>
+    </div>
+    <div class="pb-list__side">
+      <b *ngIf="r.amount !== undefined" class="pb-amount">{{ ds.money(r.amount) }}</b>
+      <span *ngIf="r.date" class="pb-date">{{ r.date | date: (showTime ? 'd MMM, h:mm a' : 'd MMM y') }}</span>
+      <span *ngIf="r.status" class="pb-badge" [ngClass]="statusClass(r.status)">{{ r.status }}</span>
+      <span *ngIf="r.mode" class="pb-badge muted">{{ r.mode }}</span>
+    </div>
+  </li>
+</ul>
+<ng-template #empty><div class="pb-list-empty"><i class="fa-regular fa-folder-open"></i>{{ emptyText }}</div></ng-template>

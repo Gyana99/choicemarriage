@@ -1,0 +1,278 @@
+// =============================================================
+// My Partner Preferences — Water Drop / liquid-glass sections.
+// Same card recipe as Advanced Search and My Profile; PrimeNG
+// controls are restyled here (panels use the global _select.scss).
+// Mobile first: 1 column → 2 (≥640px) → 3 (≥1100px).
+// =============================================================
+
+:host { display: block; min-width: 0; }
+
+// Registration step keeps its compact spacing
+.form-group { margin-bottom: 8px; }
+
+.pp {
+  display: grid;
+  gap: clamp(14px, 2vw, 18px);
+  min-width: 0;
+}
+
+// ---------- page header ----------
+.pp__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: clamp(14px, 2.2vw, 20px) clamp(16px, 2.6vw, 24px);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(70% 120% at 100% 0%, rgba(247, 210, 217, 0.42), rgba(247, 210, 217, 0) 62%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.68));
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 12px 30px rgba(140, 40, 60, 0.07);
+}
+.pp__head-ico {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--primary-gradient);
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.45), 0 8px 18px rgba(189, 38, 60, 0.28);
+  color: #fff;
+  font-size: 1.15rem;
+}
+.pp__head-text { min-width: 0; }
+.pp__title {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+.pp__sub {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+@media (max-width: 480px) {
+  .pp__head { gap: 12px; }
+  .pp__head-ico { flex-basis: 40px; width: 40px; height: 40px; font-size: 1rem; }
+  .pp__sub { font-size: 0.84rem; }
+}
+
+// ---------- section cards ----------
+.pp__form { display: grid; gap: clamp(14px, 2vw, 18px); min-width: 0; }
+.pp__sections { display: grid; gap: clamp(14px, 2vw, 18px); min-width: 0; }
+
+.pp__card {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px 22px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(90% 60% at 100% 0%, rgba(247, 210, 217, 0.26), rgba(247, 210, 217, 0) 65%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.66));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 28px rgba(66, 71, 71, 0.08);
+  @media (max-width: 480px) { padding: 16px 14px 18px; gap: 14px; border-radius: var(--radius-lg); }
+}
+.pp__card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.pp__ico {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0%, var(--primary-tint) 55%, #f6dce1 100%);
+  box-shadow: inset 0 1px 2px #fff, 0 3px 8px rgba(189, 38, 60, 0.14);
+  color: var(--primary);
+  font-size: 0.85rem;
+}
+
+// ---------- field grid ----------
+.pp__grid {
+  display: grid;
+  gap: 14px 20px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  @media (min-width: 640px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 1100px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.pp__field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  .pb-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    i { color: var(--primary); font-size: 0.8rem; opacity: 0.85; }
+  }
+}
+.pp__err { margin: 0; font-size: 0.8rem; }
+
+// min "to" max, side by side even on phones
+.pp__range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.pp__to { font-size: 0.8rem; color: var(--text-secondary); }
+@media (max-width: 340px) {
+  .pp__range { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pp__to { display: none; }
+}
+
+// ---------- PrimeNG controls as recessed water-drop fields ----------
+:host ::ng-deep .pp {
+  .pp-ctl.p-dropdown,
+  .pp-ctl.p-multiselect {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    align-items: center;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--field-gradient);
+    box-shadow: var(--shadow-field);
+    transition: box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease), background-color var(--dur);
+    &:not(.p-disabled):hover { border-color: #b9bfbc; }
+    &:not(.p-disabled).p-focus {
+      border-color: #aeb6b2;
+      background: #fff;
+      box-shadow: var(--shadow-field), 0 0 0 3px rgba(64, 95, 156, 0.22);
+    }
+  }
+  .pp-ctl .p-dropdown-label,
+  .pp-ctl .p-multiselect-label {
+    padding: 0 12px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    background: transparent;
+    border: 0;
+    &.p-placeholder { color: var(--text-secondary); font-weight: 400; }
+  }
+  .pp-ctl .p-dropdown-label { line-height: 46px; }
+  .pp-ctl .p-dropdown-trigger,
+  .pp-ctl .p-multiselect-trigger { width: 34px; color: var(--text-secondary); background: transparent; }
+  .pp-ctl .p-dropdown-clear-icon { right: 32px; color: var(--text-secondary); font-size: 0.8rem; }
+  // range halves are narrow: give the value the room, the clear "x" only needs 18px
+  .pp__range .pp-ctl .p-dropdown-label { padding: 0 22px 0 10px; text-overflow: ellipsis; }
+  .pp__range .pp-ctl .p-dropdown-trigger { width: 28px; }
+  .pp__range .pp-ctl .p-dropdown-clear-icon { right: 26px; }
+
+  // multi-select: chips wrap instead of being cut off
+  .pp-ctl.p-multiselect .p-multiselect-label-container { overflow: visible; }
+  .pp-ctl.p-multiselect-chip .p-multiselect-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 46px;
+    padding: 7px 10px;
+    white-space: normal;
+    &.p-placeholder { padding-left: 12px; }
+  }
+  .pp-ctl .p-multiselect-token {
+    max-width: 100%;
+    margin: 0;
+    padding: 4px 6px 4px 10px;
+    gap: 6px;
+    border: 1px solid rgba(189, 38, 60, 0.18);
+    border-radius: var(--radius-pill);
+    background: linear-gradient(160deg, #fff, var(--primary-tint));
+    box-shadow: inset 0 1px 0 #fff, 0 2px 5px rgba(189, 38, 60, 0.1);
+    color: var(--primary-dark);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.2;
+    animation: pp-chip-in 0.18s var(--ease);
+  }
+  .pp-ctl .p-multiselect-token-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pp-ctl .p-multiselect-token-icon {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--primary);
+    opacity: 0.7;
+    transition: opacity var(--dur);
+    &:hover { opacity: 1; }
+  }
+
+  // invalid
+  .pp__field.is-invalid .pp-ctl.p-dropdown,
+  .pp__field.is-invalid .pp-ctl.p-multiselect {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-field), 0 0 0 1px var(--primary);
+  }
+}
+@keyframes pp-chip-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { :host ::ng-deep .pp .pp-ctl .p-multiselect-token { animation: none; } }
+
+// ---------- save bar ----------
+.pp__actions {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 14px 12px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.74));
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 12px 30px rgba(66, 71, 71, 0.12);
+}
+.pp__hint {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  i { color: var(--primary); opacity: 0.8; }
+}
+.pp__save {
+  gap: 9px;
+  min-width: 210px;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 8px 18px rgba(189, 38, 60, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), filter var(--dur);
+  &:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(189, 38, 60, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28); }
+  &:not(:disabled):active { transform: translateY(1px) scale(0.99); }
+  &:disabled:not(.is-loading) { filter: saturate(0.6); opacity: 0.7; }
+}
+
+// phones: stays clear of the fixed bottom navigation
+@media (max-width: 767.98px) {
+  .pp__actions {
+    bottom: calc(var(--pb-bottom-nav-h) + 10px + env(safe-area-inset-bottom));
+    padding: 10px;
+    border-radius: var(--radius-lg);
+  }
+  .pp__hint { display: none; }
+  .pp__save { flex: 1 1 100%; min-width: 0; }
+}

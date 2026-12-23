@@ -1,0 +1,5 @@
+// filled heart = currently liked; hover hints at "unlike"
+.pb-like-btn {
+  color: var(--primary);
+  &:hover:not(:disabled) i::before { content: "\f7a9"; } // fa-heart-crack
+}

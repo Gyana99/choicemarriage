@@ -1,0 +1,51 @@
+<form class="pb-form pb-login" [formGroup]="loginForm" (ngSubmit)="login()" novalidate>
+  <div>
+    <label class="pb-label" for="login-user">User ID, Email or Mobile</label>
+    <input id="login-user" class="pb-field" type="text" formControlName="userID" autocomplete="username"
+      placeholder="Mail ID / Mobile Number / User ID" [attr.aria-invalid]="showError('userID')"
+      aria-describedby="login-user-error" />
+    <p id="login-user-error" class="pb-error" role="alert" *ngIf="showError('userID')">Please enter your user ID, email or mobile number.</p>
+  </div>
+
+  <div>
+    <label class="pb-label" for="login-password">Password</label>
+    <div class="pb-input-icon">
+      <input id="login-password" class="pb-field" [type]="hide ? 'password' : 'text'" formControlName="password"
+        autocomplete="current-password" placeholder="Password" [attr.aria-invalid]="showError('password')"
+        aria-describedby="login-password-error" />
+      <button type="button" class="pb-input-icon__btn" (click)="hide = !hide"
+        [attr.aria-label]="hide ? 'Show password' : 'Hide password'" [attr.aria-pressed]="!hide">
+        <i class="fa-regular" [ngClass]="hide ? 'fa-eye' : 'fa-eye-slash'" aria-hidden="true"></i>
+      </button>
+    </div>
+    <p id="login-password-error" class="pb-error" role="alert" *ngIf="showError('password')">Please enter your password.</p>
+  </div>
+
+  <div>
+    <label class="pb-label" for="login-captcha">Captcha code</label>
+    <div class="pb-captcha">
+      <div class="pb-captcha__box">
+        <img [src]="imageElement" alt="Captcha code image. Use refresh to get a new code." width="180" height="52" />
+      </div>
+      <button type="button" class="pb-btn pb-btn--secondary pb-btn--icon" (click)="renderCaptcha()" aria-label="Refresh captcha">
+        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+      </button>
+    </div>
+    <input id="login-captcha" class="pb-field mt-3" type="text" inputmode="numeric" maxlength="6" autocomplete="off"
+      formControlName="capcha" placeholder="Enter captcha code" [attr.aria-invalid]="showError('capcha') || captchaError"
+      aria-describedby="login-captcha-error" />
+    <p id="login-captcha-error" class="pb-error" role="alert" *ngIf="showError('capcha') || captchaError">
+      {{ captchaError ? 'Captcha did not match. Please try the new code.' : 'Please enter the captcha code.' }}
+    </p>
+  </div>
+
+  <button type="submit" class="pb-btn pb-btn--primary pb-btn--block" [class.is-loading]="submitting"
+    [disabled]="submitting" [attr.aria-busy]="submitting">
+    Login
+  </button>
+
+  <div class="pb-login__links">
+    <a routerLink="/auth/forgot_password" class="pb-link">Forgot Password?</a>
+    <a routerLink="/auth/register" class="pb-link" *ngIf="showRegisterLink">New here? Register free</a>
+  </div>
+</form>

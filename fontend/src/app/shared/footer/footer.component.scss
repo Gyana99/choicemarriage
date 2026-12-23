@@ -1,0 +1,122 @@
+.pb-footer {
+  margin-top: clamp(32px, 6vw, 64px);
+  padding: clamp(36px, 6vw, 64px) var(--gutter) 0;
+  background: linear-gradient(180deg, #f7eef0 0%, #f1e6e8 100%);
+  border-top: 1px solid #ecdadd;
+  color: var(--text-primary);
+}
+
+.pb-footer__inner {
+  display: grid;
+  gap: 32px 24px;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @media (min-width: 900px) { grid-template-columns: 1.6fr 1fr 1fr 1fr; }
+}
+
+.pb-footer__brand {
+  grid-column: 1 / -1;
+  @media (min-width: 900px) { grid-column: auto; }
+
+  p { margin: 14px 0 18px; max-width: 42ch; color: var(--text-secondary); font-size: 0.9rem; }
+}
+
+.pb-footer__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  span {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 4px 4px 10px #e0cdd1, -4px -4px 10px #fff;
+  }
+  img { width: 42px; height: 42px; object-fit: contain; display: block !important; }
+  strong { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+}
+
+.pb-footer__contact {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 16px;
+  font-style: normal;
+  font-size: 0.875rem;
+  a, span { display: inline-flex; align-items: flex-start; gap: 8px; color: inherit; text-decoration: none; word-break: break-word; }
+  a:hover { color: var(--primary); }
+  i { margin-top: 3px; color: var(--primary); width: 14px; }
+}
+
+.pb-footer__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 4px 4px 10px #e0cdd1, -4px -4px 10px #fff;
+    text-decoration: none;
+    transition: transform 0.2s var(--ease), background 0.2s, color 0.2s;
+    &:hover { transform: translateY(-2px); background: var(--primary-gradient); color: #fff; }
+  }
+}
+
+.pb-footer__col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary-dark);
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 0.9375rem;
+    &:hover { color: var(--primary); }
+  }
+}
+
+.pb-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  max-width: var(--container-max);
+  margin: 36px auto 0;
+  padding: 18px 0 22px;
+  border-top: 1px solid #e6d2d6;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+// Leave room for the member bottom nav on phones
+@media (max-width: 767.98px) {
+  .pb-footer--member .pb-footer__bottom { padding-bottom: 22px; }
+}
+
+// Mobile: the footer is replaced by the bottom navigation (members) and the menu drawer.
+// Tablet and desktop keep the full footer.
+@media (max-width: 767.98px) {
+  :host { display: none; }
+}

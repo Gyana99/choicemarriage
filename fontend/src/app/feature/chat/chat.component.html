@@ -1,0 +1,97 @@
+<div class="pb-chat" [class.has-room]="activeId">
+  <!-- ================= Conversation list ================= -->
+  <aside class="pb-chat__list" aria-label="Conversations">
+    <header class="pb-chat__list-head">
+      <h1>
+        Messages
+        <span class="pb-chat__total" *ngIf="totalUnread > 0" [attr.aria-label]="totalUnread + ' unread'">{{ totalUnread }}</span>
+      </h1>
+      <label class="pb-chat__search">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <span class="pb-sr-only">Search conversations</span>
+        <input type="search" [(ngModel)]="filterText" placeholder="Search by ID, name or city" autocomplete="off" />
+      </label>
+    </header>
+
+    <div class="pb-chat__scroll">
+      <!-- loading -->
+      <ul class="pb-convs" *ngIf="loading" aria-busy="true" aria-label="Loading conversations">
+        <li class="pb-conv pb-conv--skeleton" *ngFor="let s of [1, 2, 3, 4, 5]">
+          <span class="pb-skeleton pb-conv__avatar"></span>
+          <span class="pb-conv__body">
+            <span class="pb-skeleton" style="height: 14px; width: 55%"></span>
+            <span class="pb-skeleton" style="height: 12px; width: 80%; margin-top: 8px"></span>
+          </span>
+        </li>
+      </ul>
+
+      <!-- error -->
+      <div class="pb-chat-state" *ngIf="!loading && loadError">
+        <span class="pb-chat-state__icon" aria-hidden="true"><i class="fa-solid fa-wifi"></i></span>
+        <h2>Couldn't load your conversations</h2>
+        <p>Check your connection and try again.</p>
+        <button type="button" class="pb-btn pb-btn--primary pb-btn--sm" (click)="loadConnections()">Try again</button>
+      </div>
+
+      <!-- empty -->
+      <div class="pb-chat-state" *ngIf="!loading && !loadError && !total_connection.length">
+        <span class="pb-chat-state__icon" aria-hidden="true"><i class="fa-regular fa-comments"></i></span>
+        <h2>No conversations yet</h2>
+        <p>When you message a match, or someone messages you, the conversation appears here.</p>
+        <a class="pb-btn pb-btn--primary pb-btn--sm" routerLink="/v1/search_match">Find matches</a>
+      </div>
+
+      <!-- no search results -->
+      <div class="pb-chat-state pb-chat-state--compact"
+        *ngIf="!loading && total_connection.length && !conversations.length">
+        <span class="pb-chat-state__icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
+        <h2>No matches for "{{ filterText }}"</h2>
+        <button type="button" class="pb-link" (click)="filterText = ''">Clear search</button>
+      </div>
+
+      <ul class="pb-convs" *ngIf="!loading && conversations.length">
+        <li *ngFor="let c of conversations; trackBy: trackByConnection">
+          <a class="pb-conv" [routerLink]="['/chat', c.connection_id]" [class.is-active]="activeId === c.connection_id"
+            [class.is-unread]="summaries[c.connection_id]?.unread" [attr.aria-current]="activeId === c.connection_id ? 'page' : null">
+            <span class="pb-conv__avatar">
+              <img pbFallback="profile" [pbGender]="c.user_gender" [src]="storageUrl + c.user_profile_image"
+                alt="" width="48" height="48" loading="lazy" />
+              <i class="pb-conv__online" *ngIf="c.online_status == 1" title="Online" aria-label="Online"></i>
+            </span>
+            <span class="pb-conv__body">
+              <span class="pb-conv__top">
+                <strong class="pb-conv__name">{{ partnerId(c) }}</strong>
+                <time class="pb-conv__time" *ngIf="summaries[c.connection_id]?.lastAt as lastAt">{{ when(lastAt) }}</time>
+              </span>
+              <span class="pb-conv__bottom">
+                <span class="pb-conv__preview">
+                  <ng-container *ngIf="summaries[c.connection_id] as s; else noMsg">
+                    <span class="pb-conv__you" *ngIf="s.lastFromMe">You: </span>{{ s.lastContent }}
+                  </ng-container>
+                  <ng-template #noMsg>
+                    <span class="pb-conv__meta">
+                      <ng-container *ngIf="c.user_dob">{{ c.user_dob | age }} yrs</ng-container>
+                      <ng-container *ngIf="c.user_dob && (c.user_city || c.user_state)"> · </ng-container>{{ c.user_city || c.user_state }}
+                    </span>
+                  </ng-template>
+                </span>
+                <span class="pb-conv__badge" *ngIf="summaries[c.connection_id]?.unread as n"
+                  [attr.aria-label]="n + ' unread messages'">{{ n > 99 ? '99+' : n }}</span>
+              </span>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- ================= Conversation ================= -->
+  <section class="pb-chat__room" aria-label="Conversation">
+    <router-outlet></router-outlet>
+    <div class="pb-chat-state pb-chat-state--pick" *ngIf="!activeId">
+      <span class="pb-chat-state__icon" aria-hidden="true"><i class="fa-regular fa-comment-dots"></i></span>
+      <h2>Select a conversation</h2>
+      <p>Choose someone from the list to read and send messages.</p>
+    </div>
+  </section>
+</div>

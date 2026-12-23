@@ -1,0 +1,471 @@
+<div class="ap" [ngClass]="'aq-group-' + cfg.group">
+  <!-- Header -->
+  <header class="ap-head">
+    <div class="ap-head__text">
+      <nav class="aq-crumbs" aria-label="Breadcrumb">
+        <a routerLink="/">Home</a><i class="fa-solid fa-chevron-right"></i><span>Approve</span><i class="fa-solid fa-chevron-right"></i><span aria-current="page">{{ cfg.title }}</span>
+      </nav>
+      <h1><span class="aq-title-icon" [ngClass]="'tone-' + cfg.tone"><i [ngClass]="cfg.icon"></i></span>{{ cfg.title }}</h1>
+      <p>{{ cfg.description }}</p>
+    </div>
+    <div class="aq-head-actions">
+      <button type="button" class="ap-btn ap-btn--ghost" *ngIf="cfg.group === 'doc'" (click)="toggleUpload()" [attr.aria-expanded]="uploadOpen">
+        <i class="fa-solid fa-cloud-arrow-up"></i><span>Upload for a member</span>
+      </button>
+      <button type="button" class="ap-btn ap-btn--ghost" (click)="load()" [disabled]="loading" title="Reload the list">
+        <i class="fa-solid fa-rotate-right" [class.fa-spin]="loading"></i><span>Refresh</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Summary: a card filters the list -->
+  <section class="ap-stats" aria-label="Summary">
+    <ng-container *ngIf="summary; else statSkeleton">
+      <button type="button" class="ap-stat tone-slate" [class.is-active]="status === 'all'" (click)="setStatus('all')">
+        <span class="ap-stat__icon"><i class="fa-solid fa-list-ul"></i></span>
+        <span class="ap-stat__body"><b>{{ summary.total | number }}</b><small>Total</small></span>
+      </button>
+      <button type="button" class="ap-stat tone-amber" [class.is-active]="status === 'pending'" (click)="setStatus('pending')">
+        <span class="ap-stat__icon"><i class="fa-solid fa-hourglass-half"></i></span>
+        <span class="ap-stat__body"><b>{{ summary.pending | number }}</b><small>{{ cfg.labels.pending }}</small></span>
+      </button>
+      <button type="button" class="ap-stat tone-green" [class.is-active]="status === 'approved'" (click)="setStatus('approved')">
+        <span class="ap-stat__icon"><i class="fa-solid fa-circle-check"></i></span>
+        <span class="ap-stat__body"><b>{{ summary.approved | number }}</b><small>{{ cfg.labels.approved }}</small></span>
+      </button>
+      <button type="button" class="ap-stat tone-red" [class.is-active]="status === 'rejected'" (click)="setStatus('rejected')" [disabled]="cfg.group === 'user'"
+        [title]="cfg.group === 'user' ? 'Member profiles have no rejected state' : ''">
+        <span class="ap-stat__icon"><i class="fa-solid fa-circle-xmark"></i></span>
+        <span class="ap-stat__body"><b>{{ cfg.group === 'user' ? '—' : (summary.rejected | number) }}</b><small>{{ cfg.labels.rejected }}</small></span>
+      </button>
+    </ng-container>
+    <ng-template #statSkeleton>
+      <div class="ap-stat ap-stat--skeleton" *ngFor="let s of [1, 2, 3, 4]"><span class="ap-sk ap-sk--icon"></span><span class="ap-sk ap-sk--text"></span></div>
+    </ng-template>
+  </section>
+
+  <div class="ap-note" *ngIf="summary && cfg.group !== 'user' && !features.reason">
+    <i class="fa-solid fa-circle-info"></i>
+    <span *ngIf="cfg.group === 'photo'">Photos can be rejected, but a reason is only saved after the database update <code>20261221_approval_review.sql</code>.</span>
+    <span *ngIf="cfg.group === 'change'">Rejecting with a reason is switched off until the database update <code>20261221_approval_review.sql</code> has been run. Approving works as before.</span>
+    <span *ngIf="cfg.group === 'doc'">Rejecting with a reason and the upload-date filter need the database update <code>20261221_approval_review.sql</code>. Verifying works as before.</span>
+  </div>
+
+  <!-- Upload for a member (document queues) -->
+  <section class="ap-card aq-upload" *ngIf="cfg.group === 'doc' && uploadOpen">
+    <h2><i class="fa-solid fa-cloud-arrow-up"></i> Upload {{ cfg.noun }} for a member</h2>
+    <div class="aq-upload__grid">
+      <div class="aq-member-pick">
+        <label for="aq-member">Member</label>
+        <p-dropdown inputId="aq-member" [options]="memberOptions" [(ngModel)]="uploadMember" optionLabel="label" dataKey="user_id"
+          [filter]="true" filterBy="label" [showClear]="true" [virtualScroll]="true" [virtualScrollItemSize]="38" appendTo="body"
+          [placeholder]="membersLoading ? 'Loading members…' : 'Select a member (' + memberOptions.length + ')'" [disabled]="membersLoading"
+          filterPlaceholder="Type ID or name" emptyFilterMessage="No member matches" styleClass="aq-member-dd">
+          <ng-template let-m pTemplate="item">
+            <span class="aq-member-opt"><b>{{ m.user_id }}</b> {{ m.name || 'Name not available' }}
+              <small *ngIf="m.member_status && m.member_status !== 'Approved'">{{ m.member_status }}</small></span>
+          </ng-template>
+        </p-dropdown>
+        <small class="ap-muted" *ngIf="membersError">{{ membersError }} <button type="button" class="ap-btn ap-btn--link" (click)="loadMembers()">Try again</button></small>
+      </div>
+      <div>
+        <label for="aq-file">File (JPG, PNG, GIF, WEBP or PDF, up to 3 MB)</label>
+        <input id="aq-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp,application/pdf" (change)="onUploadFile($event)" />
+      </div>
+      <div class="aq-upload__preview" *ngIf="uploadFile">
+        <img *ngIf="!uploadFile.isPdf" [src]="uploadFile.data" alt="Selected file" />
+        <span *ngIf="uploadFile.isPdf" class="aq-pdf"><i class="fa-solid fa-file-pdf"></i>{{ uploadFile.name }}</span>
+      </div>
+    </div>
+    <div class="aq-upload__foot">
+      <button type="button" class="ap-btn ap-btn--ghost" (click)="uploadOpen = false">Cancel</button>
+      <button type="button" class="ap-btn ap-btn--primary" (click)="submitUpload()" [disabled]="!uploadMember || !uploadFile || uploading">
+        <i class="fa-solid" [ngClass]="uploading ? 'fa-spinner fa-spin' : 'fa-upload'"></i> Upload
+      </button>
+    </div>
+  </section>
+
+  <!-- List -->
+  <section class="ap-card">
+    <div class="ap-toolbar">
+      <nav class="ap-tabs" aria-label="Filter by status">
+        <ng-container *ngFor="let f of filters">
+          <button type="button" *ngIf="!(f === 'rejected' && cfg.group === 'user')" [class.active]="status === f" (click)="setStatus(f)" [attr.aria-pressed]="status === f">
+            {{ filterLabel(f) }}<span class="ap-tabs__count" *ngIf="summary">{{ countOf(f) }}</span>
+          </button>
+        </ng-container>
+      </nav>
+
+      <div class="ap-filters">
+        <label class="ap-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" [ngModel]="search" (ngModelChange)="onSearch($event)" [placeholder]="cfg.searchHint" [attr.aria-label]="cfg.searchHint" maxlength="100" />
+          <button type="button" *ngIf="search" (click)="clearSearch()" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
+        </label>
+        <label class="ap-date">
+          <span>From</span>
+          <input type="date" [(ngModel)]="from" (change)="onDateChange()" [max]="to || null" aria-label="From date" [disabled]="cfg.group === 'doc' && !features.uploadDate" />
+        </label>
+        <label class="ap-date">
+          <span>To</span>
+          <input type="date" [(ngModel)]="to" (change)="onDateChange()" [min]="from || null" aria-label="To date" [disabled]="cfg.group === 'doc' && !features.uploadDate" />
+        </label>
+        <button type="button" class="ap-btn ap-btn--link" *ngIf="hasFilters" (click)="resetFilters()"><i class="fa-solid fa-filter-circle-xmark"></i> Clear filters</button>
+      </div>
+    </div>
+
+    <!-- Bulk actions (document queues) -->
+    <div class="aq-bulk" *ngIf="cfg.group === 'doc' && selected.size">
+      <span><b>{{ selected.size }}</b> selected</span>
+      <button type="button" class="ap-btn ap-btn--sm ap-btn--success" (click)="bulkReview('approve')" [disabled]="bulkBusy"><i class="fa-solid fa-check"></i> Verify</button>
+      <button type="button" class="ap-btn ap-btn--sm ap-btn--ghost" (click)="bulkReview('reject')" [disabled]="bulkBusy"><i class="fa-solid fa-rotate-left"></i> Mark not verified</button>
+      <button type="button" class="ap-btn ap-btn--sm ap-btn--danger-outline" (click)="bulkDelete()" [disabled]="bulkBusy"><i class="fa-solid fa-trash"></i> Delete</button>
+      <button type="button" class="ap-btn ap-btn--link" (click)="selected.clear()">Clear selection</button>
+    </div>
+
+    <!-- Error -->
+    <div class="ap-state ap-state--error" *ngIf="!loading && loadError" role="alert">
+      <span class="ap-state__icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+      <h3>Could not load the list</h3>
+      <p>{{ loadError }}</p>
+      <button type="button" class="ap-btn ap-btn--primary" (click)="load()"><i class="fa-solid fa-rotate-right"></i> Try again</button>
+    </div>
+
+    <!-- Empty -->
+    <div class="ap-state" *ngIf="!loading && !loadError && !rows.length">
+      <span class="ap-state__icon"><i class="fa-solid" [ngClass]="hasFilters ? 'fa-filter' : 'fa-inbox'"></i></span>
+      <h3>{{ hasFilters ? 'Nothing matches these filters' : 'Nothing is waiting for approval' }}</h3>
+      <p>{{ hasFilters ? 'Try another search, status or date range.' : 'New ' + cfg.title.toLowerCase() + ' requests appear here.' }}</p>
+      <button type="button" class="ap-btn ap-btn--ghost" *ngIf="hasFilters" (click)="resetFilters()">Clear filters</button>
+    </div>
+
+    <!-- Table (cards on phones) -->
+    <div class="ap-table-wrap" *ngIf="loading || (!loadError && rows.length)" [attr.aria-busy]="loading">
+      <table class="ap-table">
+        <thead>
+          <tr>
+            <th class="col-check" *ngIf="cfg.group === 'doc'">
+              <input type="checkbox" [checked]="allSelected" (change)="toggleAll($any($event.target).checked)" aria-label="Select all on this page" />
+            </th>
+            <th class="col-sl">Sl.</th>
+            <th class="col-member" [attr.aria-sort]="ariaSort('name')">
+              <button type="button" (click)="sortBy('name')">Member <i class="fa-solid" [ngClass]="sortIcon('name')"></i></button>
+            </th>
+            <th [attr.aria-sort]="ariaSort('id')">
+              <button type="button" (click)="sortBy('id')">Profile ID <i class="fa-solid" [ngClass]="sortIcon('id')"></i></button>
+            </th>
+            <th *ngIf="cfg.group === 'user' || cfg.group === 'doc'">Contact</th>
+            <th *ngIf="cfg.group === 'user'">Profile</th>
+            <th *ngIf="cfg.group === 'photo'">New photo</th>
+            <th *ngIf="cfg.group === 'doc'">Document</th>
+            <th *ngIf="cfg.group === 'change'" class="col-change">Current → Requested</th>
+            <th [attr.aria-sort]="ariaSort('date')">
+              <button type="button" (click)="sortBy('date')">{{ cfg.group === 'user' ? 'Registered' : cfg.group === 'change' ? 'Requested' : 'Uploaded' }} <i class="fa-solid" [ngClass]="sortIcon('date')"></i></button>
+            </th>
+            <th [attr.aria-sort]="ariaSort('status')">
+              <button type="button" (click)="sortBy('status')">Status <i class="fa-solid" [ngClass]="sortIcon('status')"></i></button>
+            </th>
+            <th class="col-actions">Action</th>
+          </tr>
+        </thead>
+
+        <tbody *ngIf="loading">
+          <tr *ngFor="let s of skeletonRows" class="is-skeleton">
+            <td *ngIf="cfg.group === 'doc'"><span class="ap-sk ap-sk--xs"></span></td>
+            <td data-label="Sl."><span class="ap-sk ap-sk--xs"></span></td>
+            <td data-label="Member"><div class="ap-member"><span class="ap-sk ap-sk--avatar"></span><span class="ap-sk ap-sk--md"></span></div></td>
+            <td data-label="Profile ID"><span class="ap-sk ap-sk--sm"></span></td>
+            <td *ngIf="cfg.group === 'user' || cfg.group === 'doc'" data-label="Contact"><span class="ap-sk ap-sk--md"></span></td>
+            <td *ngIf="cfg.group !== 'doc'" data-label=""><span class="ap-sk ap-sk--md"></span></td>
+            <td *ngIf="cfg.group === 'doc'" data-label="Document"><span class="ap-sk ap-sk--avatar"></span></td>
+            <td data-label="Date"><span class="ap-sk ap-sk--sm"></span></td>
+            <td data-label="Status"><span class="ap-sk ap-sk--sm"></span></td>
+            <td data-label="Action"><span class="ap-sk ap-sk--md"></span></td>
+          </tr>
+        </tbody>
+
+        <tbody *ngIf="!loading">
+          <tr *ngFor="let r of rows; index as i; trackBy: trackRow" [class.is-done]="r.status !== 'pending'" [class.is-selected]="selected.has(r.id)">
+            <td class="col-check" *ngIf="cfg.group === 'doc'" data-label="Select">
+              <input type="checkbox" [checked]="selected.has(r.id)" (change)="toggle(r, $any($event.target).checked)" [attr.aria-label]="'Select ' + r.user_id" />
+            </td>
+            <td data-label="Sl." class="col-sl">{{ firstShown + i }}</td>
+            <td data-label="Member">
+              <div class="ap-member">
+                <img [src]="photoOf(r)" (error)="onPhotoError($event, r.gender)" [alt]="r.name || r.user_id" loading="lazy" width="40" height="40" />
+                <div>
+                  <span class="ap-member__name" [class.is-missing]="!r.name">{{ r.name || 'Name not available' }}</span>
+                  <small class="ap-muted">{{ r.gender || '—' }}<ng-container *ngIf="ageOf(r)"> · {{ ageOf(r) }}</ng-container></small>
+                </div>
+              </div>
+            </td>
+            <td data-label="Profile ID">
+              <button type="button" *ngIf="r.profile_exists; else plainId" class="ap-id" (click)="openProfile(r)" title="Open the member profile">{{ r.user_id }}</button>
+              <ng-template #plainId><span class="ap-id is-plain" title="The profile no longer exists">{{ r.user_id || '—' }}</span></ng-template>
+            </td>
+
+            <td data-label="Contact" *ngIf="cfg.group === 'user' || cfg.group === 'doc'">
+              <div class="ap-contact">
+                <span [title]="r.phone || ''"><i class="fa-solid fa-phone"></i>{{ withCode(r.phone_code, r.phone) || '—' }}</span>
+                <span [title]="r.email || ''"><i class="fa-regular fa-envelope"></i>{{ r.email || '—' }}</span>
+              </div>
+            </td>
+
+            <td data-label="Profile" *ngIf="cfg.group === 'user'">
+              <span class="aq-complete" [class.is-done]="r.completed">
+                <i class="fa-solid" [ngClass]="r.completed ? 'fa-circle-check' : 'fa-circle-half-stroke'"></i>{{ r.completed ? 'Complete' : 'Incomplete' }}
+              </span>
+              <small class="ap-muted d-block">{{ r.marital_status || '' }}<ng-container *ngIf="r.created_by"> · by {{ r.created_by }}</ng-container></small>
+            </td>
+
+            <td data-label="New photo" *ngIf="cfg.group === 'photo'">
+              <button type="button" class="aq-thumb" *ngIf="!brokenFiles.has(fileUrl(r)); else missingThumb" (click)="openLightbox(fileUrl(r), 'New photo of ' + r.user_id)" title="Preview the new photo">
+                <img [src]="fileUrl(r)" (error)="onFileError(fileUrl(r))" alt="New photo" loading="lazy" width="48" height="48" />
+              </button>
+              <small class="ap-muted" *ngIf="(r.member_pending || 0) > 1">+{{ (r.member_pending || 0) - 1 }} more waiting</small>
+            </td>
+
+            <td data-label="Document" *ngIf="cfg.group === 'doc'">
+              <button type="button" class="aq-thumb" *ngIf="!brokenFiles.has(fileUrl(r)); else missingThumb" (click)="view(r)" title="Preview the document">
+                <img *ngIf="!isPdf(r)" [src]="fileUrl(r)" (error)="onFileError(fileUrl(r))" alt="Document" loading="lazy" width="48" height="48" />
+                <span *ngIf="isPdf(r)" class="aq-pdf-icon"><i class="fa-solid fa-file-pdf"></i></span>
+              </button>
+            </td>
+            <ng-template #missingThumb>
+              <span class="aq-missing aq-missing--sm" title="The file was not found on the server"><i class="fa-solid fa-file-circle-exclamation"></i>Not found</span>
+            </ng-template>
+
+            <td data-label="Current → Requested" *ngIf="cfg.group === 'change'" class="col-change">
+              <div class="aq-change">
+                <span class="aq-change__old" [title]="currentOf(r)">{{ currentOf(r) || '—' }}</span>
+                <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
+                <span class="aq-change__new" [title]="requestedOf(r)">{{ requestedOf(r) || '—' }}</span>
+              </div>
+            </td>
+
+            <td data-label="Date">
+              <ng-container *ngIf="r.created_at; else noDate">
+                <span class="ap-date-main">{{ r.created_at | date: 'd MMM y' }}</span>
+                <small class="ap-muted">{{ r.created_at | date: 'h:mm a' }}</small>
+              </ng-container>
+              <ng-template #noDate><span class="ap-muted" title="Uploaded before dates were recorded">Not recorded</span></ng-template>
+            </td>
+            <td data-label="Status">
+              <span class="ap-badge" [ngClass]="'is-' + r.status"><i class="fa-solid" [ngClass]="statusIcon(r.status)"></i>{{ statusLabel(r.status) }}</span>
+              <small class="ap-reason d-block" *ngIf="r.status === 'rejected' && r.review_note" [title]="r.review_note">{{ r.review_note }}</small>
+              <span class="ap-sync d-flex" *ngIf="syncOf(r) as v">
+                <span class="ap-acc" [ngClass]="'sync-' + v.state" [title]="syncTitle(v)">
+                  <i class="fa-solid" [ngClass]="v.state === 'synchronized' ? 'fa-cloud-arrow-up' : v.state === 'failed' ? 'fa-triangle-exclamation' : 'fa-clock'"></i>
+                  {{ syncLabel(v) }}
+                </span>
+                <button type="button" class="ap-sync-retry" *ngIf="v.state === 'failed'" (click)="retrySync(v)" [disabled]="retryingSync !== null" [title]="'Send to the central platform again. ' + syncTitle(v)">
+                  <i class="fa-solid fa-rotate-right" [class.fa-spin]="retryingSync === v.id"></i> Retry
+                </button>
+              </span>
+            </td>
+            <td data-label="Action" class="col-actions">
+              <div class="ap-actions">
+                <button type="button" class="ap-icon-btn" (click)="view(r)" title="View details" aria-label="View details"><i class="fa-solid fa-eye"></i></button>
+                <ng-container *ngIf="r.status === 'pending'">
+                  <button type="button" class="ap-btn ap-btn--sm ap-btn--success" (click)="approve(r)" [disabled]="busyId !== null">
+                    <i class="fa-solid" [ngClass]="busyId === r.id ? 'fa-spinner fa-spin' : 'fa-check'"></i><span>{{ cfg.group === 'doc' ? 'Verify' : 'Approve' }}</span>
+                  </button>
+                  <button type="button" class="ap-btn ap-btn--sm ap-btn--danger-outline" *ngIf="cfg.group !== 'user'" (click)="reject(r)" [disabled]="busyId !== null"
+                    [class.is-off]="!features.reject" [title]="features.reject ? 'Reject' : 'Needs the database update first'">
+                    <i class="fa-solid fa-xmark"></i><span>Reject</span>
+                  </button>
+                </ng-container>
+                <button type="button" class="ap-btn ap-btn--sm ap-btn--success" *ngIf="cfg.group === 'photo' && r.status === 'rejected'" (click)="approve(r)" [disabled]="busyId !== null" title="Approve this photo after all">
+                  <i class="fa-solid fa-check"></i><span>Approve</span>
+                </button>
+                <button type="button" class="ap-btn ap-btn--sm ap-btn--ghost" *ngIf="cfg.group === 'doc' && r.status === 'rejected'" (click)="approve(r)" [disabled]="busyId !== null" title="Verify this document after all">
+                  <i class="fa-solid fa-check"></i><span>Verify</span>
+                </button>
+                <span class="ap-muted ap-done" *ngIf="r.status !== 'pending' && cfg.group !== 'photo' && cfg.group !== 'doc'">
+                  {{ r.reviewed_at ? (r.reviewed_at | date: 'd MMM y') : 'Processed' }}
+                </span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer -->
+    <footer class="ap-foot" *ngIf="!loadError && total > 0">
+      <div class="ap-foot__info">
+        Showing <b>{{ firstShown }}</b>–<b>{{ lastShown }}</b> of <b>{{ total | number }}</b>
+        <label class="ap-size">
+          <span>Rows</span>
+          <select [(ngModel)]="pageSize" (change)="onPageSize()" aria-label="Rows per page">
+            <option *ngFor="let s of pageSizes" [ngValue]="s">{{ s }}</option>
+          </select>
+        </label>
+      </div>
+      <ngb-pagination *ngIf="total > pageSize" [collectionSize]="total" [pageSize]="pageSize" [page]="page" (pageChange)="onPage($event)"
+        [maxSize]="5" [rotate]="true" [ellipses]="true" [boundaryLinks]="true" size="sm" aria-label="Pages"></ngb-pagination>
+    </footer>
+  </section>
+</div>
+
+<!-- Details -->
+<ng-template #detailTpl let-modal>
+  <div class="ap-modal">
+    <div class="ap-modal__head">
+      <h2 id="aq-detail-title">{{ cfg.title }} — details</h2>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    </div>
+
+    <div class="ap-modal__body">
+      <div class="ap-state ap-state--error ap-state--inline" *ngIf="detailError && !detailLoading" role="alert">
+        <i class="fa-solid fa-triangle-exclamation"></i> {{ detailError }}
+        <button type="button" class="ap-btn ap-btn--ghost ap-btn--sm" *ngIf="detailRow" (click)="loadDetail(detailRow.id)">Try again</button>
+      </div>
+
+      <ng-container *ngIf="detailRow as r">
+        <div class="ap-profile">
+          <img [src]="photoOf(r)" (error)="onPhotoError($event, r.gender)" [alt]="r.name || r.user_id" width="84" height="84" />
+          <div class="ap-profile__main">
+            <h3>{{ r.name || 'Name not available' }}</h3>
+            <div class="ap-profile__meta">
+              <span class="ap-id is-plain">{{ r.user_id }}</span>
+              <span class="ap-badge" [ngClass]="'is-' + r.status"><i class="fa-solid" [ngClass]="statusIcon(r.status)"></i>{{ statusLabel(r.status) }}</span>
+              <span class="ap-acc" [ngClass]="!r.profile_exists ? 'acc-removed' : r.member_status === 'Approved' ? 'acc-active' : 'acc-none'">{{ r.profile_exists ? 'Member ' + (r.member_status || '') : 'Profile removed' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Change request: side by side -->
+        <div class="aq-compare" *ngIf="cfg.group === 'change'">
+          <div class="aq-compare__col">
+            <span>Current {{ (cfg.valueLabel || 'value').toLowerCase() }}</span>
+            <b>{{ currentOf(r) || '—' }}</b>
+            <small class="ap-muted" *ngIf="askedFrom(r)">When asking the member had: {{ askedFrom(r) }}</small>
+          </div>
+          <i class="fa-solid fa-arrow-right-long aq-compare__arrow" aria-hidden="true"></i>
+          <div class="aq-compare__col is-new">
+            <span>Requested {{ (cfg.valueLabel || 'value').toLowerCase() }}</span>
+            <b>{{ requestedOf(r) || '—' }}</b>
+            <small class="ap-muted">Requested on {{ r.created_at ? (r.created_at | date: 'd MMM y, h:mm a') : '—' }}</small>
+          </div>
+        </div>
+
+        <!-- Photo: current profile photo and the new one -->
+        <div class="aq-compare aq-compare--media" *ngIf="cfg.group === 'photo'">
+          <figure class="aq-compare__col">
+            <span>Current profile photo</span>
+            <button type="button" class="aq-media" (click)="openLightbox(photoOf(r), 'Current profile photo')"><img [src]="photoOf(r)" (error)="onPhotoError($event, r.gender)" alt="Current profile photo" /></button>
+          </figure>
+          <i class="fa-solid fa-arrow-right-long aq-compare__arrow" aria-hidden="true"></i>
+          <figure class="aq-compare__col is-new">
+            <span>New photo {{ r.is_profile ? '(already set as profile photo)' : '' }}</span>
+            <button type="button" class="aq-media" *ngIf="!brokenFiles.has(fileUrl(r)); else missingFile" (click)="openLightbox(fileUrl(r), 'New photo')"><img [src]="fileUrl(r)" (error)="onFileError(fileUrl(r))" alt="New photo" /></button>
+          </figure>
+        </div>
+
+        <!-- Document preview -->
+        <div class="aq-doc" *ngIf="cfg.group === 'doc'">
+          <ng-container *ngIf="r.file; else noFile">
+            <iframe *ngIf="isPdf(r)" [src]="safeUrl(fileUrl(r))" title="Document preview" class="aq-doc__pdf"></iframe>
+            <ng-container *ngIf="!isPdf(r) && brokenFiles.has(fileUrl(r))"><ng-container *ngTemplateOutlet="missingFile"></ng-container></ng-container>
+            <button type="button" class="aq-media aq-doc__img" *ngIf="!isPdf(r) && !brokenFiles.has(fileUrl(r))" (click)="openLightbox(fileUrl(r), cfg.noun)">
+              <img [src]="fileUrl(r)" (load)="docLoading = false" (error)="onFileError(fileUrl(r))" [alt]="cfg.noun" />
+              <span class="aq-doc__zoom"><i class="fa-solid fa-magnifying-glass-plus"></i> Full screen</span>
+            </button>
+            <a class="ap-btn ap-btn--link" *ngIf="!brokenFiles.has(fileUrl(r))" [href]="fileUrl(r)" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> Open in a new tab</a>
+          </ng-container>
+          <ng-template #noFile><p class="ap-muted">No file is stored for this record.</p></ng-template>
+          <p class="aq-doc__note" *ngIf="kind === 'idProof'"><i class="fa-solid fa-lock"></i> Identity document — for verification only. It is never shown to other members; do not download or share it.</p>
+        </div>
+
+        <ng-template #missingFile>
+          <div class="aq-missing"><i class="fa-solid fa-file-circle-exclamation"></i><b>File not found</b><span>The uploaded file is not on the server. Ask the member to upload it again before approving.</span></div>
+        </ng-template>
+
+        <div class="ap-grid">
+          <div><span>Gender</span><b>{{ r.gender || '—' }}</b></div>
+          <div><span>Age</span><b>{{ ageOf(r) || '—' }}</b></div>
+          <div><span>Mobile</span><b>{{ withCode(r.phone_code, r.phone) || '—' }}</b></div>
+          <div><span>Email</span><b class="is-wrap">{{ r.email || '—' }}</b></div>
+          <div><span>{{ cfg.group === 'user' ? 'Registered on' : cfg.group === 'change' ? 'Requested on' : 'Uploaded on' }}</span><b>{{ r.created_at ? (r.created_at | date: 'd MMM y, h:mm a') : 'Not recorded' }}</b></div>
+          <ng-container *ngIf="cfg.group === 'user'">
+            <div><span>Profile</span><b>{{ r.completed ? 'Complete' : 'Incomplete' }}</b></div>
+            <div><span>Marital status</span><b>{{ r.marital_status || '—' }}</b></div>
+            <div><span>Created by</span><b>{{ r.created_by || '—' }}</b></div>
+          </ng-container>
+        </div>
+
+        <div class="ap-block" *ngIf="r.status !== 'pending' && (r.reviewed_by || r.reviewed_at || r.review_note)">
+          <h4>Review</h4>
+          <p class="ap-review">
+            <span class="ap-badge" [ngClass]="'is-' + r.status">{{ statusLabel(r.status) }}</span>
+            <ng-container *ngIf="r.reviewed_by"> by <b>{{ r.reviewed_by }}</b></ng-container>
+            <ng-container *ngIf="r.reviewed_at"> on {{ r.reviewed_at | date: 'd MMM y, h:mm a' }}</ng-container>
+          </p>
+          <p class="ap-quote" *ngIf="r.review_note">{{ r.review_note }}</p>
+        </div>
+
+        <div class="ap-block" *ngIf="detail">
+          <h4>History</h4>
+          <ul class="ap-timeline" *ngIf="detail.others.length || detail.activity.length; else noHistory">
+            <li *ngFor="let o of detail.others">
+              <span class="ap-dot" [ngClass]="'is-' + o.status"></span>
+              <div>
+                <b *ngIf="cfg.group === 'change'">{{ o.old_value || '—' }} → {{ o.new_value || '—' }}</b>
+                <b *ngIf="cfg.group !== 'change'">Earlier upload #{{ o.id }}</b>
+                — {{ statusLabel(o.status) }}
+                <small class="ap-muted" *ngIf="o.created_at">{{ o.created_at | date: 'd MMM y' }}</small>
+                <p *ngIf="o.review_note" class="ap-muted">“{{ o.review_note }}”</p>
+              </div>
+            </li>
+            <li *ngFor="let a of detail.activity">
+              <span class="ap-dot is-admin"></span>
+              <div>
+                <b>{{ a.action_type || a.action }}</b> by {{ a.admin_user_id }}
+                <small class="ap-muted">{{ a.created_at | date: 'd MMM y, h:mm a' }}</small>
+              </div>
+            </li>
+          </ul>
+          <ng-template #noHistory><p class="ap-muted">No earlier requests or admin actions for this member.</p></ng-template>
+        </div>
+        <div class="ap-block" *ngIf="detailLoading">
+          <span class="ap-sk ap-sk--lg"></span>
+          <span class="ap-sk ap-sk--md"></span>
+        </div>
+      </ng-container>
+    </div>
+
+    <div class="ap-modal__foot" *ngIf="detailRow as r">
+      <button type="button" class="ap-btn ap-btn--ghost" *ngIf="r.profile_exists" (click)="openProfile(r)"><i class="fa-solid fa-user"></i> Open profile</button>
+      <button type="button" class="ap-btn ap-btn--ghost" *ngIf="cfg.group === 'photo' && r.profile_exists" (click)="managePhotos(r)"><i class="fa-solid fa-images"></i> All photos</button>
+      <span class="ap-spacer"></span>
+      <ng-container *ngIf="r.status === 'pending'">
+        <button type="button" class="ap-btn ap-btn--danger-outline" *ngIf="cfg.group !== 'user'" (click)="reject(r)" [disabled]="busyId !== null || detailLoading" [class.is-off]="!features.reject">
+          <i class="fa-solid fa-xmark"></i> Reject
+        </button>
+        <button type="button" class="ap-btn ap-btn--success" (click)="approve(r)" [disabled]="busyId !== null || detailLoading">
+          <i class="fa-solid" [ngClass]="busyId === r.id ? 'fa-spinner fa-spin' : 'fa-check'"></i> {{ cfg.group === 'doc' ? 'Verify' : 'Approve' }}
+        </button>
+      </ng-container>
+      <button type="button" class="ap-btn ap-btn--ghost" *ngIf="cfg.group === 'doc' && r.status === 'approved'" (click)="unverify(r)" [disabled]="busyId !== null">
+        <i class="fa-solid fa-rotate-left"></i> Mark not verified
+      </button>
+      <button type="button" class="ap-btn ap-btn--success" *ngIf="cfg.group === 'photo' && r.status === 'approved' && !r.is_profile" (click)="setProfilePhoto(r)" [disabled]="busyId !== null">
+        <i class="fa-solid fa-user-check"></i> Set as profile photo
+      </button>
+      <button type="button" class="ap-btn ap-btn--ghost" *ngIf="r.status !== 'pending'" (click)="modal.close()">Close</button>
+    </div>
+
+    <!-- Full-screen preview -->
+    <div class="aq-lightbox" *ngIf="lightbox" (click)="closeLightbox()" role="dialog" aria-label="Full-screen preview">
+      <button type="button" class="aq-lightbox__close" (click)="closeLightbox()" aria-label="Close preview"><i class="fa-solid fa-xmark"></i></button>
+      <img [src]="lightbox.src" [alt]="lightbox.alt" (click)="$event.stopPropagation()" />
+    </div>
+  </div>
+</ng-template>
+
+<!-- Full-screen preview from the list (outside the details window) -->
+<div class="aq-lightbox" *ngIf="lightbox && !detailRow" (click)="closeLightbox()" role="dialog" aria-label="Full-screen preview">
+  <button type="button" class="aq-lightbox__close" (click)="closeLightbox()" aria-label="Close preview"><i class="fa-solid fa-xmark"></i></button>
+  <img [src]="lightbox.src" [alt]="lightbox.alt" (click)="$event.stopPropagation()" />
+</div>

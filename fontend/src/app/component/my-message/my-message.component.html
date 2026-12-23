@@ -1,0 +1,173 @@
+<div class="container">
+    <h2 class="text-success text-center mb-3">My Messages</h2>
+    <div>
+        <ul class="nav nav-fill nav-underline justify-content-around mb-3" id="pills-tab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link text-body w-100 active" id="pills-home-tab" data-bs-toggle="pill"
+                    data-bs-target="#pills-home" type="button" role="tab" aria-controls="pills-home"
+                    aria-selected="true">
+                    Read Mesages</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link text-orange w-100" id="pills-contact-tab" data-bs-toggle="pill"
+                    data-bs-target="#pills-contact" type="button" role="tab" aria-controls="pills-contact"
+                    aria-selected="false">
+                    <i class="fas fa-comment-dots icon-dot me-2"></i>Unread Mesages</button>
+            </li>
+        </ul>
+        <div class="tab-content" id="pills-tabContent">
+            <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item px-0">
+                        <div class="d-flex align-items-center">
+                            <div class="me-2">
+                                <img pbFallback="profile" class="img-fluid rounded" width="50" height="50" />
+                            </div>
+                            <div>
+                                <span class="fw-bold">Samantha John</span>
+                                <div class="text-grey fs-12">
+                                    <span>Assistant Manager</span>
+                                    <span class="ms-2">23 Years, 5ft 1in,</span>
+                                </div>
+                                <div class="text-grey fs-12"> Hindu, Ananda Pur, India</div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button class="btn btn-outline-success me-2 py-1 px-3"  (click)="redirectToMessage(1)">View</button>
+                        </div>
+                    </li>
+                    <li class="list-group-item px-0">
+                        <div class="d-flex align-items-center">
+                            <div class="me-2">
+                                <img pbFallback="profile" class="img-fluid rounded" width="50" height="50" />
+                            </div>
+                            <div>
+                                <span class="fw-bold">Samantha John</span>
+                                <div class="text-grey fs-12">
+                                    <span>Assistant Manager</span>
+                                    <span class="ms-2">23 Years, 5ft 1in,</span>
+                                </div>
+                                <div class="text-grey fs-12"> Hindu, Ananda Pur, India</div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button class="btn btn-outline-success me-2 py-1 px-3"  (click)="redirectToMessage(2)">View</button>
+                        </div>
+                    </li>
+                    <li class="list-group-item px-0">
+                        <div class="d-flex align-items-center">
+                            <div class="me-2">
+                                <img pbFallback="profile" class="img-fluid rounded" width="50" height="50" />
+                            </div>
+                            <div>
+                                <span class="fw-bold">Samantha John</span>
+                                <div class="text-grey fs-12">
+                                    <span>Assistant Manager</span>
+                                    <span class="ms-2">23 Years, 5ft 1in,</span>
+                                </div>
+                                <div class="text-grey fs-12"> Hindu, Ananda Pur, India</div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button class="btn btn-outline-success me-2 py-1 px-3"  (click)="redirectToMessage(3)">View</button>
+                        </div>
+                    </li>
+                    <li class="list-group-item px-0">
+                        <div class="d-flex align-items-center">
+                            <div class="me-2">
+                                <img pbFallback="profile" class="img-fluid rounded" width="50" height="50" />
+                            </div>
+                            <div>
+                                <span class="fw-bold">Samantha John</span>
+                                <div class="text-grey fs-12">
+                                    <span>Assistant Manager</span>
+                                    <span class="ms-2">23 Years, 5ft 1in,</span>
+                                </div>
+                                <div class="text-grey fs-12"> Hindu, Ananda Pur, India</div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button class="btn btn-outline-success me-2 py-1 px-3"  (click)="redirectToMessage(4)">View</button>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item px-0">
+                        <div class="d-flex align-items-center">
+                            <div class="me-2">
+                                <img pbFallback="profile" class="img-fluid rounded" width="50" height="50" />
+                            </div>
+                            <div>
+                                <span class="fw-bold">Samantha John</span>
+                                <div class="text-grey fs-12">
+                                    <span>Assistant Manager</span>
+                                    <span class="ms-2">23 Years, 5ft 1in,</span>
+                                </div>
+                                <div class="text-grey fs-12"> Hindu, Ananda Pur, India</div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button class="btn btn-outline-success me-2 py-1 px-3"  (click)="redirectToMessage(1)">View</button>
+                        </div>
+                    </li>
+                    <li class="list-group-item px-0">
+                        <div class="d-flex align-items-center">
+                            <div class="me-2">
+                                <img pbFallback="profile" class="img-fluid rounded" width="50" height="50" />
+                            </div>
+                            <div>
+                                <span class="fw-bold">Samantha John</span>
+                                <div class="text-grey fs-12">
+                                    <span>Assistant Manager</span>
+                                    <span class="ms-2">23 Years, 5ft 1in,</span>
+                                </div>
+                                <div class="text-grey fs-12"> Hindu, Ananda Pur, India</div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button class="btn btn-outline-success me-2 py-1 px-3"  (click)="redirectToMessage(2)">View</button>
+                        </div>
+                    </li>
+                    <li class="list-group-item px-0">
+                        <div class="d-flex align-items-center">
+                            <div class="me-2">
+                                <img pbFallback="profile" class="img-fluid rounded" width="50" height="50" />
+                            </div>
+                            <div>
+                                <span class="fw-bold">Samantha John</span>
+                                <div class="text-grey fs-12">
+                                    <span>Assistant Manager</span>
+                                    <span class="ms-2">23 Years, 5ft 1in,</span>
+                                </div>
+                                <div class="text-grey fs-12"> Hindu, Ananda Pur, India</div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button class="btn btn-outline-success me-2 py-1 px-3"  (click)="redirectToMessage(3)">View</button>
+                        </div>
+                    </li>
+                    <li class="list-group-item px-0">
+                        <div class="d-flex align-items-center">
+                            <div class="me-2">
+                                <img pbFallback="profile" class="img-fluid rounded" width="50" height="50" />
+                            </div>
+                            <div>
+                                <span class="fw-bold">Samantha John</span>
+                                <div class="text-grey fs-12">
+                                    <span>Assistant Manager</span>
+                                    <span class="ms-2">23 Years, 5ft 1in,</span>
+                                </div>
+                                <div class="text-grey fs-12"> Hindu, Ananda Pur, India</div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button class="btn btn-outline-success me-2 py-1 px-3"  (click)="redirectToMessage(4)">View</button>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

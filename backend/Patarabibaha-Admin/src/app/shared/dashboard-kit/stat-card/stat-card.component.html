@@ -1,0 +1,16 @@
+<div class="pb-card" [ngClass]="'tone-' + card.tone" [class.is-link]="link"
+     [attr.role]="link ? 'link' : null" [attr.tabindex]="link ? 0 : null" [attr.title]="link ? 'Open ' + card.title : null"
+     (click)="open()" (keydown.enter)="open()">
+  <div class="pb-card__top">
+    <span class="pb-card__icon"><i class="fa-solid" [ngClass]="card.icon"></i></span>
+    <span *ngIf="card.growth !== undefined" class="pb-growth" [ngClass]="growthClass">
+      <i class="fa-solid" [ngClass]="growthClass === 'down' ? 'fa-arrow-trend-down' : 'fa-arrow-trend-up'"></i>{{ growthText }}
+    </span>
+  </div>
+  <div class="pb-card__value">{{ card.currency ? ds.money(card.value) : ds.n(card.value) }}</div>
+  <div class="pb-card__title">{{ card.title }}</div>
+  <div class="pb-card__foot">
+    <span class="pb-card__note" *ngIf="card.note">{{ card.note }}</span>
+    <span class="pb-scope" *ngIf="showScope && card.scope" [class.is-life]="card.scope === 'lifetime'">{{ scopeText }}</span>
+  </div>
+</div>

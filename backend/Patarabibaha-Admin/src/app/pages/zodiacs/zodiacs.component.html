@@ -1,0 +1,139 @@
+<div class="col-12 grid-margin stretch-card">
+  <div class="card">
+      <div class="card-body">
+          <h4 class="card-title">RASI</h4>
+          <div class="form-inline">
+              <label class="sr-only" for="inlineFormInputName2">Name</label>
+              <input type="text" class="form-control mb-2 mr-sm-2" id="inlineFormInputName2" [(ngModel)]="zodiacs" placeholder="ରାଶି ନାମ (Rasi name)">
+
+              <label class="sr-only" for="inlineFormInputOdiaName">Odia Name</label>
+              <input type="text" class="form-control mb-2 mr-sm-2" id="inlineFormInputOdiaName" [(ngModel)]="odiaZodiacs" placeholder="Odia Rasi name">
+
+              <label class="sr-only" for="inlineFormInputGroupUsername2">Username</label>
+              <div class="form-check mx-sm-2">
+              </div>
+          </div>
+          <button class="btn btn-primary mt-2" (click)="submitRasi()">{{ button }}</button>
+      </div>
+  </div>
+</div>
+
+
+
+
+<div class="outline">
+  <div class="commen">
+    <button type="button" [style]="{ 'background-color': '#009788', 'color': '#FFFFFF' }" class="btn"
+      (click)="publishuser()">
+      <i class="fas fa-upload"></i> Publish
+    </button>
+  </div>
+  <div class="commen">
+    <button type="button" [style]="{ 'background-color': '#F47F16', 'color': '#FFFFFF' }" class="btn"
+      (click)="unpublishuser()">
+      <i class="fas fa-download"></i> Unpublish
+    </button>
+  </div>
+  <div class="commen">
+    <button [style]="{ 'background-color': '#FF1A0A', 'color': '#FFFFFF' }" type="button" class="btn"
+      (click)="deletedata()">
+      <i class="fas fa-trash-alt"></i> Delete
+    </button>
+  </div>
+</div>
+<div class="row">
+  <div class="col-xl-12 order-lg-1 order-xl-1">
+    <div class="table-holder kt-portlet kt-portlet--height-fluid  ">
+      <div class="table-caption-holder">
+        <!-- <div class="kt-portlet__head-label">
+                    <h3 class="kt-portlet__head-title">My Open Cases</h3>
+                </div> -->
+        <div class="dropdown-container">
+          <select id="dropdown" (change)="changepaginetdata($event)">
+            <option *ngFor="let option of options" [value]="option">{{ option }}</option>
+          </select>
+        </div>
+
+        <div class="kt-portlet__head-toolbar">
+          <app-search (getSerachText)="getSearchText($event)" [search_btn]="true" [fillter_btn]="false"
+            (clickSearch)="search($event)" (clickFillter)="fillter($event)"></app-search>
+        </div>
+      </div>
+      <div class="table-content-holder kt-portlet__body kt-portlet__body--fit ps ps--active-y" id="grid_scroll_body"
+        style="max-height: 100vh; position: relative;">
+        <div class="inbox-body inbox-body-table">
+          <div class="table-scroll">
+            <table class="custom-table table  table-bordered table-striped">
+              <thead class="flip-content">
+                <tr>
+
+                  <th style="cursor: pointer; width:5%; text-align: center;" title="Select Member">
+                    <input type="checkbox" name="" id="all" (change)="checkAll($event)">
+                  </th>
+
+                  <th style="cursor: pointer;width:1%">#SI</th>
+                  <th style="cursor: pointer;width:25%">Rasi in English</th>
+                  <th style="cursor: pointer;width:25%">Rasi in Odia</th>
+                  <th style="cursor: pointer;width:25%">Created in</th>
+                  <th style="cursor: pointer;width:25%">Status</th>
+                  <th class="fixed-column" style="cursor: pointer; width:10%" title="Action">Action
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let data of tableData | fillter:['name','odia_name']:filterText ; index as i">
+                  <tr>
+
+                    <td class="text-center">
+                      <input type="checkbox" class="check" [value]="data?.id" (change)="getId(data?.id,$event)" name=""
+                        id="">
+                      <!-- <mat-checkbox class="check" (change)="getId(data?.Id,$event)"
+                                                                  [value]="data?.user_id"></mat-checkbox> -->
+                    </td>
+                    <td style="cursor: pointer;width:1%">
+                      {{i+1}}
+                    </td>
+                    <td [title]="data?.name">
+                      <div> {{data?.name | uppercase}} </div>
+                    </td>
+                    <td [title]="data?.odia_name">
+                      <div> {{data?.odia_name | uppercase}} </div>
+                    </td>
+                    <td title="Due In 9 Days ">
+                      <div class="btn btn-bold btn-sm btn-font-sm btn-label-danger dueLabel">
+                        {{data.created_date_time | date:'medium'}}
+                      </div>
+                    </td>
+                    <td title="Ready for Professional Open">
+                      <div class="btn btn-bold btn-sm btn-font-sm btn-label-success dueLabel" *ngIf="data.status == 1">
+                        PUBLISHED
+                      </div>
+                      <div class="btn btn-bold btn-sm btn-font-sm btn-label-danger dueLabel" *ngIf="data.status == 0">
+                        NOT PUBLISHED
+                      </div>
+                    </td>
+                    <td class="fixed-column">
+                      <button class="btn btn-outline-primary btn-sm me-2" (click)="rasiView(data?.id)" title="Edit">
+                        <i class="fas fa-edit"></i> Edit
+                      </button>
+                    </td>
+                  </tr>
+                </ng-container>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="table-footer-holder">
+        <div>
+          <ngb-pagination [collectionSize]="collectionSize" [(page)]="page" [maxSize]="10" [rotate]="false"
+            [ellipses]="false" [boundaryLinks]="false" class="" (pageChange)="onpageChnage()"></ngb-pagination>
+        </div>
+        <div>
+          <span style="white-space: nowrap; padding-right: 20px;font-weight: bold;">Showing Record's
+            {{offset}} to {{totalFetchrecord}} of
+            {{totalCount}}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

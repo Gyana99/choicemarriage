@@ -1,0 +1,20 @@
+<fieldset class="pb-mc" [class.pb-mc--chips]="chips">
+  <legend class="pb-label pb-mc__legend">
+    <span>{{ label }}</span>
+    <span class="pb-mc__count" *ngIf="count" aria-live="polite">{{ count }} selected</span>
+    <button *ngIf="count" type="button" class="pb-mc__clear" (click)="clear()" [attr.aria-label]="'Clear ' + label">Clear</button>
+  </legend>
+
+  <div class="pb-mc__filter" *ngIf="searchable">
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <input type="search" class="pb-field" [id]="id + '-filter'" [(ngModel)]="filter" [ngModelOptions]="{ standalone: true }"
+      [placeholder]="'Filter ' + label.toLowerCase()" [attr.aria-label]="'Filter ' + label" autocomplete="off" />
+  </div>
+
+  <div class="pb-mc__list" [attr.role]="'group'" [attr.aria-label]="label">
+    <label *ngFor="let o of options; trackBy: trackByValue" class="pb-mc__opt" [hidden]="!matches(o)">
+      <input type="checkbox" [name]="name" [value]="o.value" (change)="onChange()" />
+      <span>{{ o.label }}</span>
+    </label>
+  </div>
+</fieldset>

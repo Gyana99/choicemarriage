@@ -1,0 +1,19 @@
+<section class="pb-search">
+  <nav class="pb-search__tabs" aria-label="Search type">
+    <a *ngFor="let t of tabs" class="pb-search__tab" [routerLink]="t.link" routerLinkActive="is-active"
+      #rla="routerLinkActive" [attr.aria-current]="rla.isActive ? 'page' : null">
+      <i [class]="t.icon" aria-hidden="true"></i>
+      <span class="pb-search__tab-long">{{ t.label }}</span><span class="pb-search__tab-short">{{ t.short }}</span>
+    </a>
+  </nav>
+
+  <header class="pb-search__head">
+    <span class="pb-search__drop" aria-hidden="true"><i [class]="icon"></i></span>
+    <div class="pb-search__intro">
+      <h1>{{ title }}</h1>
+      <p *ngIf="lead">{{ lead }}</p>
+    </div>
+  </header>
+
+  <ng-content></ng-content>
+</section>

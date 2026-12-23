@@ -1,0 +1,94 @@
+<div class="pb-page">
+  <header class="pb-page-head pb-container">
+    <span class="pb-eyebrow">We are here to help</span>
+    <h1>{{ 'Contact {brand}' | brand }}</h1>
+    <p>Questions about your profile, membership or a match? Send us a message and our team will get back to you.</p>
+  </header>
+
+  <div class="pb-container pb-contact">
+    <!-- Contact details (CMS) -->
+    <aside class="pb-card pb-card--soft pb-contact__info">
+      <span class="pb-icon-disc" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span>
+      <h2>Reach us</h2>
+      <div class="pb-prose" *ngIf="contactUsData; else infoLoading" [innerHTML]="contactUsData | richText"></div>
+      <ng-template #infoLoading>
+        <div class="pb-skeleton" style="height: 14px"></div>
+        <div class="pb-skeleton mt-2" style="height: 14px; width: 75%"></div>
+        <div class="pb-skeleton mt-2" style="height: 14px; width: 55%"></div>
+      </ng-template>
+      <p class="pb-contact__note">
+        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+        We usually reply within one working day.
+      </p>
+    </aside>
+
+    <!-- Enquiry form -->
+    <section class="pb-card pb-contact__form" aria-labelledby="enquiry-title">
+      <h2 id="enquiry-title">Send an enquiry</h2>
+      <p class="pb-text-muted mb-4">All fields are required.</p>
+
+      <form class="pb-form pb-form-grid" [formGroup]="contactForm" (ngSubmit)="submitFb()" novalidate>
+        <div>
+          <label class="pb-label" for="cu-name">Full name</label>
+          <input id="cu-name" class="pb-field" type="text" formControlName="name" autocomplete="name" placeholder="Your name" />
+          <p class="pb-error" role="alert" *ngIf="showError('name')">Please enter your name.</p>
+        </div>
+        <div>
+          <label class="pb-label" for="cu-email">Email</label>
+          <input id="cu-email" class="pb-field" type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
+          <p class="pb-error" role="alert" *ngIf="showError('email')">Please enter a valid email address.</p>
+        </div>
+
+        <div class="pb-span-2">
+          <label class="pb-label" for="cu-phone">Phone number</label>
+          <div class="pb-input-group">
+            <select class="pb-field pb-field--code" formControlName="country_code" aria-label="Country code">
+              <option value="+91">+91 India</option>
+              <ng-container *ngFor="let c of countries">
+                <option *ngIf="c.code !== '+91'" [value]="c.code">{{ c.code }} {{ c.name }}</option>
+              </ng-container>
+            </select>
+            <input id="cu-phone" class="pb-field" type="tel" inputmode="numeric" maxlength="13" formControlName="phone"
+              autocomplete="tel-national" placeholder="Phone number" />
+          </div>
+          <p class="pb-error" role="alert" *ngIf="showError('phone')">Please enter a valid phone number (7–13 digits).</p>
+        </div>
+
+        <div class="pb-span-2">
+          <label class="pb-label" for="cu-subject">Subject</label>
+          <input id="cu-subject" class="pb-field" type="text" formControlName="subject" placeholder="How can we help?" />
+          <p class="pb-error" role="alert" *ngIf="showError('subject')">Please enter a subject.</p>
+        </div>
+
+        <div class="pb-span-2">
+          <label class="pb-label" for="cu-message">Message</label>
+          <textarea id="cu-message" class="pb-field" rows="6" formControlName="description" placeholder="Write your message"></textarea>
+          <p class="pb-error" role="alert" *ngIf="showError('description')">Please write your message.</p>
+        </div>
+
+        <div class="pb-span-2">
+          <label class="pb-label" for="cu-captcha">Captcha code</label>
+          <div class="pb-captcha">
+            <div class="pb-captcha__box">
+              <img [src]="imageElement" alt="Captcha code image. Use refresh to get a new code." width="180" height="52" />
+            </div>
+            <button type="button" class="pb-btn pb-btn--secondary pb-btn--icon" (click)="renderCaptcha()" aria-label="Refresh captcha">
+              <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+            </button>
+          </div>
+          <input id="cu-captcha" class="pb-field mt-3" type="text" maxlength="6" autocomplete="off" formControlName="code_captcha"
+            placeholder="Enter captcha code (case sensitive)" />
+          <p class="pb-error" role="alert" *ngIf="showError('code_captcha') || captchaError">
+            {{ captchaError ? 'Captcha did not match. Please try the new code.' : 'Please enter the captcha code.' }}
+          </p>
+        </div>
+
+        <div class="pb-span-2">
+          <button type="submit" class="pb-btn pb-btn--primary pb-btn--block" [class.is-loading]="submitting" [disabled]="submitting">
+            Send Message
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>

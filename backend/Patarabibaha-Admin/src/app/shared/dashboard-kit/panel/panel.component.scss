@@ -1,0 +1,62 @@
+@use '../pb-theme' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.pb-panel {
+  height: 100%;
+  min-width: 0;
+  padding: 16px 18px;
+  border-radius: $radius;
+  background: $surface;
+  box-shadow: $shadow;
+  animation: pb-rise 0.45s ease both;
+}
+
+.pb-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.pb-panel__titles {
+  min-width: 0;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: $ink;
+
+    i {
+      font-size: 0.85rem;
+      color: $brand;
+    }
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 0.74rem;
+    color: $muted;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .pb-panel {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-panel {
+    animation: none;
+  }
+}

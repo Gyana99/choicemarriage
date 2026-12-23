@@ -1,0 +1,157 @@
+// Themed select — trigger reuses the global recessed `.pb-field` look; the panel lives
+// in the CDK overlay so it is never clipped by cards/containers.
+
+:host {
+  display: block;
+  position: relative;
+  min-width: 0;
+}
+
+.pb-select__trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 14px;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+
+  &:disabled { cursor: not-allowed; }
+}
+
+:host(.is-open) .pb-select__trigger {
+  background: #fff;
+  border-color: #aeb6b2;
+}
+
+// Validation state mirrors the native fields (classes are set on the host by ngModel)
+:host(.ng-invalid.ng-touched) .pb-select__trigger {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-field), 0 0 0 1px var(--primary);
+}
+
+.pb-select__value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  &.is-placeholder { color: var(--text-secondary); font-weight: 400; }
+}
+
+.pb-select__chevron {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  transition: transform var(--dur) var(--ease);
+}
+:host(.is-open) .pb-select__chevron { transform: rotate(180deg); color: var(--primary); }
+
+// ---------------- Panel (rendered in the overlay) ----------------
+.pb-select__panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 320px; // overridden on open with the space actually available
+  overflow: hidden;
+  border: 1px solid #dcdfde;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-sans);
+}
+
+.pb-select__search {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 8px;
+  border-bottom: 1px solid #eceeed;
+
+  svg {
+    position: absolute;
+    top: 50%;
+    left: 20px;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+
+  input {
+    display: block;
+    width: 100%;
+    height: 42px;
+    padding: 0 12px 0 36px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--field-gradient);
+    box-shadow: var(--shadow-inset-sm);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 16px; // ≥16px prevents iOS zoom-on-focus
+    &::placeholder { color: var(--text-secondary); }
+    &:focus { outline: 2px solid var(--focus-color); outline-offset: 1px; background: #fff; }
+    @media (min-width: 768px) { font-size: 0.875rem; }
+  }
+}
+
+.pb-select__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #c9cdcc transparent;
+  &:focus { outline: none; }
+  &::-webkit-scrollbar { width: 8px; }
+  &::-webkit-scrollbar-thumb { background: #c9cdcc; border-radius: 8px; border: 2px solid #fff; }
+}
+
+.pb-select__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px; // touch-friendly target
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  & + & { margin-top: 2px; }
+
+  &.is-active { background: #f4f5f5; }
+
+  &.is-selected {
+    background: var(--primary-tint);
+    color: var(--primary-dark);
+    font-weight: 700;
+  }
+  &.is-selected.is-active { background: #f7e1e5; }
+
+  &.is-disabled { color: #a3a8a7; cursor: not-allowed; background: transparent; }
+
+  @media (min-width: 1024px) { min-height: 40px; }
+}
+
+.pb-select__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pb-select__check { flex: 0 0 auto; color: var(--primary); }
+
+.pb-select__empty {
+  padding: 14px 12px;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  text-align: center;
+}

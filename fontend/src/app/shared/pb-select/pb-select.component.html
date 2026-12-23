@@ -1,0 +1,52 @@
+<button #trigger type="button" class="pb-field pb-select__trigger" cdkOverlayOrigin #origin="cdkOverlayOrigin"
+  [id]="inputId" role="combobox" aria-haspopup="listbox"
+  [attr.aria-expanded]="isOpen" [attr.aria-controls]="isOpen ? listId : null"
+  [attr.aria-activedescendant]="isSearchable ? null : activeDescendant"
+  [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby"
+  [disabled]="disabled" (pointerdown)="onTriggerPointerDown($event)" (click)="toggle()" (keydown)="onTriggerKeydown($event)" (blur)="onTriggerBlur()">
+  <span class="pb-select__value" [class.is-placeholder]="!triggerLabel">{{ triggerLabel || placeholder }}</span>
+  <svg class="pb-select__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+</button>
+
+<ng-template cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="isOpen"
+  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayWidth]="panelWidth"
+  [cdkConnectedOverlayViewportMargin]="8"
+  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayLockPosition]="false"
+  cdkConnectedOverlayPanelClass="pb-select-pane"
+  (attach)="onAttached()"
+  (detach)="close(false)"
+  (overlayKeydown)="$event.key === 'Escape' && close()"
+  (overlayOutsideClick)="onOutsideClick($event)">
+  <div class="pb-select__panel" [style.max-height.px]="panelMaxHeight" (keydown)="onListKeydown($event)">
+    <div class="pb-select__search" *ngIf="isSearchable">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <input #search type="text" [value]="query" (input)="onQuery($any($event.target).value)"
+        [placeholder]="searchPlaceholder" autocomplete="off" spellcheck="false"
+        role="combobox" aria-autocomplete="list" aria-expanded="true" [attr.aria-controls]="listId"
+        [attr.aria-activedescendant]="activeDescendant" [attr.aria-label]="searchPlaceholder" />
+    </div>
+
+    <ul #list class="pb-select__list" role="listbox" [id]="listId" tabindex="-1"
+      [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabel ? null : inputId">
+      <li *ngFor="let opt of filtered; let i = index; trackBy: trackByValue"
+        class="pb-select__option" role="option" [id]="listId + '-' + i" [attr.data-index]="i"
+        [class.is-active]="i === activeIndex" [class.is-selected]="isSelected(opt)"
+        [class.is-disabled]="isOptionDisabled(opt)" [attr.aria-disabled]="isOptionDisabled(opt) || null"
+        [attr.aria-selected]="isSelected(opt)"
+        (mouseenter)="activeIndex = i" (mousedown)="$event.preventDefault()" (click)="select(opt)">
+        <span class="pb-select__label">{{ labelOf(opt) }}</span>
+        <svg *ngIf="isSelected(opt)" class="pb-select__check" width="15" height="15" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+      </li>
+      <li *ngIf="!filtered.length" class="pb-select__empty" role="presentation">
+        {{ query ? 'No matches for “' + query + '”' : emptyText }}
+      </li>
+    </ul>
+  </div>
+</ng-template>

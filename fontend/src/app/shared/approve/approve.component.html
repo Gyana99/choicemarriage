@@ -1,0 +1,70 @@
+<div class="modal-content pb-cr">
+  <div class="modal-header">
+    <h5 class="modal-title">{{ title }}</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="closeModal()" [disabled]="busy"></button>
+  </div>
+
+  <div class="modal-body">
+    <div class="pb-cr__current">
+      <span>Current {{ label }}</span>
+      <strong>{{ value || 'Not set' }}</strong>
+    </div>
+
+    <div class="pb-cr__loading" *ngIf="loadingStatus"><span class="spinner-border spinner-border-sm"></span> Checking your requests…</div>
+
+    <!-- open request: one at a time -->
+    <div class="pb-cr__status is-pending" *ngIf="!loadingStatus && pending" role="status">
+      <i class="fa fa-hourglass-half" aria-hidden="true"></i>
+      <div>
+        <b>Pending approval</b>
+        <p>You asked to change it to <strong>{{ status?.code ? '+' + status?.code + ' ' : '' }}{{ status?.requested }}</strong>{{ status?.submittedAt ? ' on ' + (status?.submittedAt | date: 'd MMM y') : '' }}. You can send a new request after our team reviews this one.</p>
+      </div>
+    </div>
+    <div class="pb-cr__status is-rejected" *ngIf="!loadingStatus && status?.state === 'rejected'" role="status">
+      <i class="fa fa-times-circle" aria-hidden="true"></i>
+      <div>
+        <b>Your last request was not approved</b>
+        <p>{{ status?.note || 'No reason was given.' }} You can send a new request below.</p>
+      </div>
+    </div>
+
+    <form *ngIf="!loadingStatus && !pending" (ngSubmit)="submit()" novalidate>
+      <ng-container [ngSwitch]="kind">
+        <p *ngSwitchCase="'gender'" class="pb-cr__text">
+          Your gender will change from <strong>{{ value }}</strong> to <strong>{{ newGender }}</strong> after our team approves the request.
+        </p>
+
+        <div *ngSwitchCase="'email'" class="pb-f">
+          <label class="form-label" for="cr-email">New email ID</label>
+          <input id="cr-email" type="email" class="form-control" name="newValue" [(ngModel)]="newValue" maxlength="100" autocomplete="email"
+            [class.is-invalid]="errorField === 'value'" placeholder="name@example.com" required />
+        </div>
+
+        <div *ngSwitchDefault class="row g-2">
+          <div class="col-5 pb-f">
+            <label class="form-label" for="cr-code">Country code</label>
+            <select id="cr-code" class="form-select" name="code" [(ngModel)]="code" [class.is-invalid]="errorField === 'code'">
+              <option *ngFor="let c of countries" [value]="c.phonecode">+{{ c.phonecode }} {{ c.name }}</option>
+            </select>
+          </div>
+          <div class="col-7 pb-f">
+            <label class="form-label" for="cr-number">New {{ label }}</label>
+            <input id="cr-number" type="tel" inputmode="numeric" class="form-control" name="newValue" [(ngModel)]="newValue" maxlength="20"
+              [class.is-invalid]="errorField === 'value'" placeholder="Number" required />
+          </div>
+        </div>
+      </ng-container>
+
+      <div class="pb-error" role="alert" *ngIf="error">{{ error }}</div>
+      <p class="pb-hint">Your {{ label }} changes only after our team approves the request.</p>
+
+      <div class="pb-cr__actions">
+        <button type="button" class="pb-btn pb-btn--outline" (click)="closeModal()" [disabled]="busy">Cancel</button>
+        <button type="submit" class="pb-btn pb-btn--primary" [disabled]="busy">
+          <span class="spinner-border spinner-border-sm" *ngIf="busy"></span>
+          {{ busy ? 'Sending…' : kind === 'gender' ? 'Request gender change' : 'Send request' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,94 @@
+<div class="pb-ss">
+  <!-- ================= header ================= -->
+  <header class="pb-ss__hero" *ngIf="!isDetail">
+    <span class="pb-ss__bubble pb-ss__bubble--a" aria-hidden="true"></span>
+    <span class="pb-ss__bubble pb-ss__bubble--b" aria-hidden="true"></span>
+    <span class="pb-ss__drop" aria-hidden="true"><i class="fa-solid fa-ring"></i></span>
+    <h1>Beautiful Beginnings, Lifetime Together</h1>
+    <p>Celebrate the beautiful journeys of couples who found their perfect match through {{ '{brand}' | brand }}.</p>
+    <span class="pb-ss__count" *ngIf="!loading && !error && maritalstatus.length">
+      <i class="fa-solid fa-heart" aria-hidden="true"></i> {{ maritalstatus.length }} {{ maritalstatus.length === 1 ? 'story' : 'stories' }} shared
+    </span>
+  </header>
+
+  <a *ngIf="isDetail" class="pb-ss__back" routerLink="/success_story"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All success stories</a>
+
+  <!-- ================= loading ================= -->
+  <div class="pb-ss__grid" *ngIf="loading && !isDetail" aria-busy="true" aria-label="Loading stories">
+    <div class="pb-ss__skel" *ngFor="let s of skeletons">
+      <div class="pb-skeleton" style="aspect-ratio: 4 / 3"></div>
+      <div class="pb-skeleton" style="height: 20px; width: 70%; margin: 16px 16px 8px"></div>
+      <div class="pb-skeleton" style="height: 12px; margin: 0 16px 8px"></div>
+      <div class="pb-skeleton" style="height: 12px; width: 60%; margin: 0 16px 18px"></div>
+    </div>
+  </div>
+  <div class="pb-ss__detail pb-ss__glass" *ngIf="loading && isDetail" aria-busy="true">
+    <div class="pb-skeleton" style="aspect-ratio: 4 / 3; border-radius: 20px"></div>
+    <div><div class="pb-skeleton" style="height: 28px; width: 60%"></div><div class="pb-skeleton" style="height: 120px; margin-top: 16px"></div></div>
+  </div>
+
+  <!-- ================= error / empty ================= -->
+  <div class="pb-empty" *ngIf="!loading && error" role="alert">
+    <span class="pb-empty__icon" aria-hidden="true"><i class="fa-solid fa-cloud-bolt"></i></span>
+    <h3>We couldn't load the stories</h3>
+    <p>Please check your connection and try again.</p>
+    <button type="button" class="pb-btn pb-btn--primary pb-btn--sm" (click)="getAllData()"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Try again</button>
+  </div>
+
+  <div class="pb-empty" *ngIf="!loading && !error && !maritalstatus.length">
+    <span class="pb-empty__icon" aria-hidden="true"><i class="fa-regular fa-heart"></i></span>
+    <h3>{{ isDetail ? 'Story not found' : 'No Success Stories Available Yet' }}</h3>
+    <p>{{ isDetail ? 'This story may have been removed.' : 'Stories shared by our members appear here after our team reviews them.' }}</p>
+    <a *ngIf="isDetail" class="pb-btn pb-btn--secondary pb-btn--sm" routerLink="/success_story">All stories</a>
+    <a *ngIf="!isDetail" class="pb-btn pb-btn--primary pb-btn--sm" routerLink="/add_success_story"><i class="fa-solid fa-heart" aria-hidden="true"></i> Share your story</a>
+  </div>
+
+  <!-- ================= detail ================= -->
+  <article class="pb-ss__detail pb-ss__glass" *ngIf="!loading && isDetail && story">
+    <figure class="pb-ss__detail-media">
+      <img pbFallback="story" [src]="url + story.wedding_photo" [alt]="couple(story) + ' – wedding photo'" />
+    </figure>
+    <div class="pb-ss__detail-body">
+      <span class="pb-ss__eyebrow"><i class="fa-solid fa-ring" aria-hidden="true"></i> Success story</span>
+      <h1>{{ couple(story) }}</h1>
+      <ul class="pb-ss__dates">
+        <li *ngIf="story.ring_exchange_date"><i class="fa-regular fa-gem" aria-hidden="true"></i> Ring exchange · {{ story.ring_exchange_date | date: 'd MMM y' }}</li>
+        <li *ngIf="story.marriage_date"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Married · {{ story.marriage_date | date: 'd MMM y' }}</li>
+      </ul>
+      <section *ngFor="let p of parts" class="pb-ss__part">
+        <h2><i [class]="p.icon" aria-hidden="true"></i> {{ p.title }}</h2>
+        <!-- interpolation only: the couple's text is shown as written and never rendered as HTML -->
+        <p>{{ p.text }}</p>
+      </section>
+      <a class="pb-btn pb-btn--secondary pb-btn--sm" routerLink="/success_story"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All stories</a>
+    </div>
+  </article>
+
+  <!-- ================= list ================= -->
+  <div class="pb-ss__grid" *ngIf="!loading && !isDetail && maritalstatus.length">
+    <article class="pb-ss__card" *ngFor="let story of maritalstatus; trackBy: trackById">
+      <a class="pb-ss__media" [routerLink]="['/success_story', story.id]" tabindex="-1" aria-hidden="true">
+        <img pbFallback="story" [src]="url + story.wedding_photo" alt="" loading="lazy" width="400" height="300" />
+        <span class="pb-ss__ring" aria-hidden="true"><i class="fa-solid fa-heart"></i></span>
+      </a>
+      <div class="pb-ss__body">
+        <h2 [title]="couple(story)">{{ couple(story) }}</h2>
+        <p class="pb-ss__date" *ngIf="story.marriage_date"><i class="fa-solid fa-ring" aria-hidden="true"></i> Married {{ story.marriage_date | date: 'MMMM y' }}</p>
+        <p class="pb-ss__text" *ngIf="preview(story)">{{ preview(story) }}</p>
+        <a class="pb-ss__more" [routerLink]="['/success_story', story.id]" [attr.aria-label]="'Read the story of ' + couple(story)">
+          Read their story <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+    </article>
+  </div>
+
+  <!-- ================= call to action ================= -->
+  <section class="pb-ss__cta" *ngIf="!loading">
+    <span class="pb-ss__cta-icon" aria-hidden="true"><i class="fa-solid fa-heart"></i></span>
+    <div>
+      <h2>Found Your Life Partner?</h2>
+      <p>Share your beautiful journey and inspire others to find their perfect match.</p>
+    </div>
+    <a class="pb-btn pb-btn--primary" routerLink="/add_success_story"><i class="fa-solid fa-heart" aria-hidden="true"></i> Share Your Success Story</a>
+  </section>
+</div>

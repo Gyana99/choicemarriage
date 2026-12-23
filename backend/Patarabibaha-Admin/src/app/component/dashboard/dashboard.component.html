@@ -1,0 +1,226 @@
+<div class="pb-dash">
+
+  <!-- ============ Header and filters ============ -->
+  <section class="pb-hero pb-hero--compact">
+    <div class="pb-hero__text">
+      <span class="pb-hero__eyebrow"><i class="fa-solid fa-chart-line"></i> Analytics</span>
+      <h1>Matrimony Business Dashboard</h1>
+      <p>Members, revenue, engagement and memberships, from your live data.</p>
+    </div>
+    <a class="pb-chip-link pb-hero__back" routerLink="/landing-page"><i class="fa-solid fa-house"></i>Overview</a>
+  </section>
+
+  <div class="pb-toolbar">
+    <pb-period-filter [busy]="loading" (changed)="onRange($event)"></pb-period-filter>
+    <div class="pb-toolbar__meta">
+      <span class="pb-key"><i class="is-range"></i>Members in range</span>
+      <span class="pb-key"><i class="is-life"></i>Lifetime</span>
+      <button type="button" class="pb-icon-btn" title="Refresh" [disabled]="loading" (click)="reload()">
+        <i class="fa-solid fa-rotate-right" [class.fa-spin]="loading"></i>
+      </button>
+    </div>
+  </div>
+  <p class="pb-range-note" *ngIf="data">
+    <ng-container *ngIf="data.range.filtered; else lifetimeNote">
+      Showing <b>{{ periodLabel }}</b>. Member figures count members who registered in this range; growth compares with the period of the same length before it.
+    </ng-container>
+    <ng-template #lifetimeNote>Showing <b>all time</b>. Growth compares the last 30 days with the 30 days before.</ng-template>
+  </p>
+
+  <div class="pb-error" *ngIf="error && !loading">
+    <i class="fa-solid fa-triangle-exclamation"></i><span>{{ error }}</span>
+    <button type="button" class="pb-btn" (click)="reload()">Try again</button>
+  </div>
+
+  <!-- ============ Skeleton (first load) ============ -->
+  <ng-container *ngIf="loading && !data">
+    <div class="pb-cards pb-cards--6"><div class="pb-skel" *ngFor="let i of [1,2,3,4,5,6,7,8,9,10,11,12]"></div></div>
+    <div class="pb-grid">
+      <div class="pb-skel pb-skel--chart pb-span-8"></div>
+      <div class="pb-skel pb-skel--chart pb-span-4"></div>
+    </div>
+  </ng-container>
+
+  <div class="pb-body" *ngIf="data" [class.is-refreshing]="loading">
+
+    <!-- ============ KPIs ============ -->
+    <div class="pb-cards pb-cards--6">
+      <pb-stat-card *ngFor="let c of cards; trackBy: trackByKey" [card]="c" [showScope]="true"></pb-stat-card>
+    </div>
+
+    <!-- ============ Registrations + gender ============ -->
+    <div class="pb-grid">
+      <pb-panel class="pb-span-8" title="Member Registration Trend" subtitle="Male and female registrations" icon="fa-chart-area">
+        <div pb-actions class="pb-toggle">
+          <button *ngFor="let g of grains" type="button" [class.active]="trendGrain === g.id" (click)="setTrendGrain(g.id)">{{ g.label }}</button>
+        </div>
+        <div class="pb-chart" *ngIf="has(trendData); else noData">
+          <p-chart type="line" [data]="trendData" [options]="lineOptions" height="280px"></p-chart>
+        </div>
+      </pb-panel>
+      <pb-panel class="pb-span-4" title="Gender Distribution" subtitle="Members by gender" icon="fa-venus-mars">
+        <pb-ring-chart [items]="genderItems" emptyText="No members in this range"></pb-ring-chart>
+      </pb-panel>
+    </div>
+
+    <!-- ============ Revenue + membership ============ -->
+    <div class="pb-grid">
+      <pb-panel class="pb-span-8" title="Revenue Analytics" icon="fa-indian-rupee-sign"
+                [subtitle]="ds.money(data.charts.revenue.periodTotal) + (data.range.filtered ? ' in range' : ' lifetime') + ' from paid plans'">
+        <div pb-actions class="pb-panel-actions">
+          <span class="pb-growth" *ngIf="data.charts.revenue.growth !== undefined" [ngClass]="growthClass(data.charts.revenue.growth)"
+                title="Revenue in {{ periodLabel }} compared with the period before">{{ growthText(data.charts.revenue.growth) }}</span>
+          <div class="pb-toggle">
+            <button type="button" [class.active]="revenueView === 'monthly'" (click)="setRevenueView('monthly')">Monthly</button>
+            <button type="button" [class.active]="revenueView === 'yearly'" (click)="setRevenueView('yearly')">Yearly</button>
+            <button type="button" [class.active]="revenueView === 'plan'" (click)="setRevenueView('plan')">By Package</button>
+          </div>
+        </div>
+        <div class="pb-chart" *ngIf="has(revenueData); else noRevenue">
+          <p-chart type="bar" [data]="revenueData" [options]="currencyOptions" height="280px"></p-chart>
+        </div>
+        <ng-template #noRevenue><div class="pb-empty"><i class="fa-solid fa-indian-rupee-sign"></i>No paid plan activations in this range</div></ng-template>
+      </pb-panel>
+      <pb-panel class="pb-span-4" title="Membership Distribution" subtitle="Current plan of each member" icon="fa-crown">
+        <pb-ring-chart type="pie" [items]="membershipItems" emptyText="No members in this range"></pb-ring-chart>
+      </pb-panel>
+    </div>
+
+    <!-- ============ Approval, age, location ============ -->
+    <div class="pb-grid pb-grid--thirds">
+      <pb-panel class="pb-span-4" title="Profile Approval Status" subtitle="Approved and pending profiles" icon="fa-user-check">
+        <pb-ring-chart [items]="approvalItems" emptyText="No members in this range"></pb-ring-chart>
+        <div class="pb-mini-split">
+          <span><i class="dot ok"></i>{{ ds.n(data.charts.activeStatus.active) }} active</span>
+          <span><i class="dot off"></i>{{ ds.n(data.charts.activeStatus.inactive) }} inactive</span>
+        </div>
+      </pb-panel>
+      <pb-panel class="pb-span-4" title="Age Distribution" subtitle="Age from date of birth" icon="fa-cake-candles">
+        <div class="pb-chart" *ngIf="has(ageData); else noData">
+          <p-chart type="bar" [data]="ageData" [options]="ageOptions" height="270px"></p-chart>
+        </div>
+      </pb-panel>
+      <pb-panel class="pb-span-4" title="Top Locations" subtitle="Members by current address" icon="fa-location-dot">
+        <div pb-actions class="pb-toggle">
+          <button type="button" [class.active]="locationView === 'states'" (click)="setLocationView('states')">State</button>
+          <button type="button" [class.active]="locationView === 'cities'" (click)="setLocationView('cities')">District</button>
+        </div>
+        <div class="pb-chart" *ngIf="locationData; else noData">
+          <p-chart type="bar" [data]="locationData" [options]="hBarOptions" height="270px"></p-chart>
+        </div>
+      </pb-panel>
+    </div>
+
+    <!-- ============ Engagement ============ -->
+    <pb-panel title="Member Engagement" icon="fa-heart-pulse"
+              [subtitle]="(data.range.filtered ? 'In ' + periodLabel : 'All time') + ' · click a legend item to hide that line'">
+      <div pb-actions class="pb-toggle">
+        <button *ngFor="let g of grains" type="button" [class.active]="engagementGrain === g.id" (click)="setEngagementGrain(g.id)">{{ g.label }}</button>
+      </div>
+      <div class="pb-tiles">
+        <div class="pb-tile" *ngFor="let t of engagementTiles; trackBy: trackByKey" [ngClass]="'tone-' + t.tone">
+          <span class="pb-tile__icon"><i class="fa-solid" [ngClass]="t.icon"></i></span>
+          <div>
+            <div class="pb-tile__value">{{ ds.n(t.value) }}</div>
+            <div class="pb-tile__label">{{ t.label }}</div>
+            <span class="pb-growth" [ngClass]="growthClass(t.growth)" title="{{ periodLabel }} compared with the period before">{{ growthText(t.growth) }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="pb-chart" *ngIf="has(engagementData); else noData">
+        <p-chart type="line" [data]="engagementData" [options]="lineOptions" height="300px"></p-chart>
+      </div>
+    </pb-panel>
+
+    <!-- ============ Packages + success stories ============ -->
+    <div class="pb-grid">
+      <pb-panel class="pb-span-8" title="Membership Package Performance" icon="fa-box-open"
+                [subtitle]="(data.range.filtered ? 'Plans activated in range' : 'All plan activations') + ' · renewals are a member\'s second or later plan'">
+        <a pb-actions *ngIf="ds.canOpen('/sales-report')" class="pb-link" routerLink="/sales-report">Sales report <i class="fa-solid fa-arrow-right"></i></a>
+        <div class="pb-table-wrap" *ngIf="data.charts.packages.list.length; else noPackages">
+          <table class="pb-table">
+            <thead>
+              <tr><th>Package</th><th class="num">Price</th><th class="num">Purchases</th><th class="num">Revenue</th><th class="num">Active</th><th class="num">Expired</th><th class="num">Renewals</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of data.charts.packages.list; let i = index; trackBy: trackByKey">
+                <td><span class="pb-rank" [class.top]="i === 0">{{ i + 1 }}</span>{{ p.plan }}</td>
+                <td class="num">{{ ds.money(p.price) }}</td>
+                <td class="num"><b>{{ ds.n(p.purchases) }}</b></td>
+                <td class="num">{{ ds.money(p.revenue) }}</td>
+                <td class="num">{{ ds.n(p.active) }}</td>
+                <td class="num">{{ ds.n(p.expired) }}</td>
+                <td class="num">{{ ds.n(p.renewals) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noPackages><div class="pb-empty pb-empty--small"><i class="fa-solid fa-box-open"></i>No plans activated in this range</div></ng-template>
+        <h4 class="pb-subhead">Renewals and expirations by month</h4>
+        <div class="pb-chart" *ngIf="packageTrendData; else noRenewals">
+          <p-chart type="bar" [data]="packageTrendData" [options]="groupedOptions" height="200px"></p-chart>
+        </div>
+        <ng-template #noRenewals><div class="pb-empty pb-empty--small"><i class="fa-solid fa-arrows-rotate"></i>No renewals or expirations in these months</div></ng-template>
+      </pb-panel>
+
+      <pb-panel class="pb-span-4" title="Success Stories" subtitle="Marriages by month, as recorded in stories" icon="fa-ring">
+        <a pb-actions *ngIf="ds.canOpen('/approve/successstotyapprovel-page')" class="pb-link" routerLink="/approve/successstotyapprovel-page">Manage <i class="fa-solid fa-arrow-right"></i></a>
+        <div class="pb-story-total">
+          <b>{{ ds.n(data.engagement.successfulMatches.total) }}</b> successful marriages recorded
+          <span *ngIf="data.range.filtered"> · {{ ds.n(data.engagement.successfulMatches.current) }} in range</span>
+        </div>
+        <div class="pb-chart" *ngIf="storiesData; else noStories">
+          <p-chart type="bar" [data]="storiesData" [options]="stackedOptions" height="260px"></p-chart>
+        </div>
+        <ng-template #noStories><div class="pb-empty"><i class="fa-solid fa-ring"></i>No success stories in this range</div></ng-template>
+      </pb-panel>
+    </div>
+  </div>
+
+  <!-- ============ Member browser (existing feature) ============ -->
+  <pb-panel title="Browse Members" [subtitle]="user_data_message + ' · all time'" icon="fa-address-card">
+    <div class="pb-member-tabs" role="tablist">
+      <button type="button" role="tab" [class.active]="allInactiveUserClick" (click)="laodMemberInfo('Inactive', false, true)">
+        <i class="fa-solid fa-user-clock"></i>Recent Registrations<span>{{ ds.n(allInactiveUser) }}</span>
+      </button>
+      <button type="button" role="tab" [class.active]="allApprovedUserClick" (click)="laodMemberInfo('Approved', false, true)">
+        <i class="fa-solid fa-thumbs-up"></i>Approved<span>{{ ds.n(allApprovedUser) }}</span>
+      </button>
+      <button type="button" role="tab" [class.active]="allPaidUsrClick" (click)="laodMemberInfo('Paid', false, true)">
+        <i class="fa-solid fa-crown"></i>Paid<span>{{ ds.n(allPaidUser) }}</span>
+      </button>
+      <button type="button" role="tab" [class.active]="allUserClick" (click)="laodMemberInfo('All', false, true)">
+        <i class="fa-solid fa-users"></i>All Members<span>{{ ds.n(allUserCount) }}</span>
+      </button>
+    </div>
+
+    <div class="pb-member-bar">
+      <app-search (getSerachText)="getSearchText($event)" [search_btn]="true" (clickSearch)="search($event)"></app-search>
+      <ngb-pagination *ngIf="collectionSize > 10" [collectionSize]="collectionSize" [(page)]="page" [maxSize]="3" [rotate]="true"
+                      [ellipses]="false" [boundaryLinks]="false" size="sm" (pageChange)="onpageChnage()"></ngb-pagination>
+    </div>
+
+    <div class="pb-members" [class.is-refreshing]="membersLoading">
+      <a *ngFor="let user of userInfoDATA | fillter: ['user_id', 'user_fname', 'user_lname']: filterText; trackBy: trackByKey"
+         class="pb-member" [routerLink]="'/user/' + user.user_id">
+        <div class="pb-member__photo">
+          <img [src]="memberPhoto(user.user_profile_image)" (error)="avatarFallback($event)" alt="" loading="lazy">
+          <span class="pb-member__status" [class.ok]="user.user_status === 'Approved'">{{ user.user_status || 'Pending' }}</span>
+        </div>
+        <div class="pb-member__body">
+          <div class="pb-member__name">{{ user.user_fname }} {{ user.user_lname }}</div>
+          <div class="pb-member__meta">
+            <span class="pb-id">{{ user.user_id }}</span>
+            <span *ngIf="user.user_gender">{{ user.user_gender }}<ng-container *ngIf="user.user_age"> · {{ user.user_age }} yrs</ng-container></span>
+          </div>
+          <span class="pb-member__plan" *ngIf="user.user_membership_plan_type">{{ user.user_membership_plan_type }}</span>
+        </div>
+      </a>
+    </div>
+    <div class="pb-empty pb-empty--small" *ngIf="!membersLoading && userInfoDATA.length === 0">
+      <i class="fa-regular fa-folder-open"></i>No members found
+    </div>
+  </pb-panel>
+</div>
+
+<ng-template #noData><div class="pb-empty"><i class="fa-regular fa-chart-bar"></i>No data for this range</div></ng-template>

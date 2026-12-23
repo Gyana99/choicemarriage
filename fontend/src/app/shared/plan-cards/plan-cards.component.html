@@ -1,0 +1,32 @@
+<div class="pb-plans">
+  <article class="pb-plan" *ngFor="let plan of visiblePlans; trackBy: trackById"
+    [class.pb-plan--featured]="plan.membership_plan_id === featuredId">
+    <span class="pb-plan__ribbon pb-badge pb-badge--solid" *ngIf="plan.membership_plan_id === featuredId">Recommended</span>
+
+    <header>
+      <h3 class="pb-plan__name">{{ plan.membership_plan_type }}</h3>
+      <p class="pb-plan__price">
+        <ng-container *ngIf="!isFree(plan)">{{ plan.membership_plan_amount | currency: 'INR':'symbol':'1.0-0' }}</ng-container>
+        <ng-container *ngIf="isFree(plan)">Free</ng-container>
+        <small *ngIf="plan.membership_plan_validity_date"> / {{ plan.membership_plan_validity_date }} days</small>
+      </p>
+      <span class="pb-badge pb-badge--gold mt-2" *ngIf="+plan.membership_plan_dicount > 0">
+        {{ plan.membership_plan_dicount }}% off
+      </span>
+    </header>
+
+    <ul class="pb-plan__list">
+      <li><i class="fa-solid fa-eye" aria-hidden="true"></i><span>Visibility: <strong>{{ plan.membership_plan_visibility }}</strong></span></li>
+      <li><i class="fa-regular fa-image" aria-hidden="true"></i><span>Photos: <strong>{{ plan.membership_plan_no_of_photo }}</strong></span></li>
+      <li><i class="fa-regular fa-paper-plane" aria-hidden="true"></i><span>Messages: <strong>{{ plan.membership_plan_of_send_message }}</strong></span></li>
+      <li><i class="fa-solid fa-moon" aria-hidden="true"></i><span>Horoscopes: <strong>{{ plan.membership_plan_no_of_horscope }}</strong></span></li>
+      <li><i class="fa-solid fa-address-book" aria-hidden="true"></i><span>Contacts: <strong>{{ plan.membership_plan_no_of_contact }}</strong></span></li>
+    </ul>
+
+    <a class="pb-btn pb-btn--block mt-auto"
+      [ngClass]="plan.membership_plan_id === featuredId ? 'pb-btn--primary' : 'pb-btn--secondary'"
+      [routerLink]="'/subscription/payment/' + plan?.membership_plan_id">
+      {{ isFree(plan) ? 'Get Started' : 'Buy Now' }}
+    </a>
+  </article>
+</div>

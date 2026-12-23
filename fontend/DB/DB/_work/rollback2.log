@@ -1,0 +1,37 @@
+[32mmigration:rollback run #31[39m
+Rolling back activities
+Rolling back memberships
+Rolling back media
+Rolling back profiles
+Rolling back users
+Rolling back masters
++-------------------------------------------------+-------+
+|[32m metric                                          [39m|[32m count [39m|
++-------------------------------------------------+-------+
+| deleted:auth_user                               | 1197  |
+| deleted:chat_connection_details                 | 85    |
+| deleted:chat_messages                           | 153   |
+| deleted:edited_plan_details                     | 646   |
+| deleted:login_activity                          | 2815  |
+| deleted:notification                            | 1563  |
+| deleted:plan_details                            | 646   |
+| deleted:use_horoscope_upload                    | 70    |
+| deleted:use_id_upload                           | 26    |
+| deleted:user_about                              | 1197  |
+| deleted:user_activities_for_contact_details     | 990   |
+| deleted:user_activities_for_shortlisted_profile | 1201  |
+| deleted:user_activities_for_view_profile        | 18138 |
+| deleted:user_diet_hobbies                       | 1197  |
+| deleted:user_education_occupations              | 1197  |
+| deleted:user_family                             | 1197  |
+| deleted:user_horoscope                          | 1197  |
+| deleted:user_info                               | 1197  |
+| deleted:user_like                               | 1667  |
+| deleted:user_locations                          | 1197  |
+| deleted:user_partnerpreference                  | 1012  |
+| deleted:user_physical_details                   | 1197  |
+| deleted:user_plan_deatils                       | 646   |
+| deleted:user_profile_images                     | 934   |
+| deleted:user_religion                           | 1197  |
+| files_deleted                                   | 1030  |
++-------------------------------------------------+-------+

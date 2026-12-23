@@ -1,0 +1,113 @@
+.registation-contain-holder {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+ 
+  // .main-container {
+  //   height: 100vh;
+  //   display: flex;
+  //   align-items: center;
+  //   justify-content: center;
+  //   flex-direction: column;
+  // }
+
+  // .main-container h2 {
+  //   margin: 0 0 80px 0;
+  //   color: #555;
+  //   font-size: 30px;
+  //   font-weight: 300;
+  // }
+
+  .radio-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    //   margin: 0 auto;
+    text-align: center;
+  }
+
+  .custom-radio input {
+    display: none;
+  }
+
+  .radio-btn {
+    margin: 10px;
+    width: 100px;
+    height: 42px;
+    border: 3px solid transparent;
+    display: inline-block;
+    border-radius: 8px;
+    position: relative;
+    text-align: center;
+    box-shadow: 0 0 20px #c3c3c367;
+    cursor: pointer;
+  }
+  .hobbies-icon span{
+    padding: 5px;
+    font-size: 12px;
+  }
+
+  .radio-btn > i {
+    color: #ffffff;
+    background-color: #e74586;
+    font-size: 13px;
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    transform: translateX(-50%) scale(2);
+    border-radius: 12px;
+    /* padding: 3px; */
+    transition: 0.5s;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .radio-btn .hobbies-icon {
+    align-items: center;
+    width: 100px;
+    //   height: 150px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .radio-btn .hobbies-icon img {
+    display: block;
+    width: 100%;
+    margin-bottom: 20px;
+  }
+  .radio-btn .hobbies-icon i {
+    color: #e74586;
+    line-height: 80px;
+    font-size: 60px;
+  }
+
+  .radio-btn .hobbies-icon h3 {
+    color: #555;
+    font-size: 18px;
+    font-weight: 300;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .custom-radio input:checked + .radio-btn {
+    border: 2px solid green;
+    background-color: green;
+    color: #ffffff;
+  }
+
+  .custom-radio input:checked + .radio-btn > i {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+
+  .form1,
+  .form2,
+  .form3 {
+    display: none;
+  }
+
+  .active-step {
+    display: block;
+  }
+}

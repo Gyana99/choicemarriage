@@ -1,0 +1,493 @@
+<div class="wb">
+  <!-- Header -->
+  <header class="wb-head">
+    <div class="wb-head__text">
+      <span class="wb-eyebrow"><i class="fa-solid fa-gear"></i> Settings</span>
+      <h1>Website Branding</h1>
+      <p>One place for the name, logos, watermark, PDF, e-mail and SEO branding of the website and the admin panel. Changes go live as soon as they are saved — no rebuild needed.</p>
+    </div>
+    <div class="wb-head__meta" *ngIf="settings">
+      <span class="wb-pill"><i class="fa-solid fa-code-branch"></i> Version {{ meta.version || 0 }}</span>
+      <span class="wb-pill" *ngIf="meta.updatedAt"><i class="fa-regular fa-clock"></i> Updated {{ meta.updatedAt | date: 'd MMM y, h:mm a' }}<ng-container *ngIf="meta.updatedBy"> by {{ meta.updatedBy }}</ng-container></span>
+      <span class="wb-pill wb-pill--warn" *ngIf="meta.tableReady === false"><i class="fa-solid fa-triangle-exclamation"></i> Run the branding migration to save</span>
+    </div>
+  </header>
+
+  <!-- Loading / error -->
+  <div class="wb-card wb-state" *ngIf="loading">
+    <span class="wb-spinner"></span> Loading branding settings…
+  </div>
+  <div class="wb-card wb-state wb-state--error" *ngIf="!loading && loadError">
+    <i class="fa-solid fa-circle-exclamation"></i> {{ loadError }}
+    <button type="button" class="wb-btn wb-btn--ghost" (click)="load()">Try again</button>
+  </div>
+
+  <ng-container *ngIf="!loading && settings">
+    <!-- Tabs -->
+    <nav class="wb-tabs" role="tablist" aria-label="Branding sections">
+      <button type="button" role="tab" *ngFor="let t of tabs" class="wb-tab" [class.is-active]="active === t.id"
+        [attr.aria-selected]="active === t.id" (click)="active = t.id">
+        <i class="fa-solid" [ngClass]="t.icon"></i>
+        <span>{{ t.label }}</span>
+        <span class="wb-dot" *ngIf="sectionDirty(t) && !tabErrors(t)" title="Unsaved changes"></span>
+        <span class="wb-badge" *ngIf="tabErrors(t)" title="Fields to correct">{{ tabErrors(t) }}</span>
+      </button>
+    </nav>
+
+    <div class="wb-layout">
+      <main class="wb-main">
+
+        <!-- ================================================= General -->
+        <section class="wb-card" *ngIf="active === 'general'">
+          <div class="wb-card__head">
+            <h2><i class="fa-solid fa-circle-info"></i> General Website Information</h2>
+            <button type="button" class="wb-link" (click)="resetTabFields(tabs[0])">Restore defaults</button>
+          </div>
+          <div class="wb-grid">
+            <label class="wb-field" [class.has-error]="err('general.websiteName')">
+              <span>Website name <em>*</em></span>
+              <input type="text" maxlength="150" [(ngModel)]="settings.general.websiteName" placeholder="e.g. Patarabibaha">
+              <small class="wb-error">{{ err('general.websiteName') }}</small>
+            </label>
+            <label class="wb-field" [class.has-error]="err('general.shortName')">
+              <span>Short brand name <em>*</em></span>
+              <input type="text" maxlength="60" [(ngModel)]="settings.general.shortName">
+              <small class="wb-error">{{ err('general.shortName') }}</small>
+            </label>
+            <label class="wb-field wb-span-2">
+              <span>Website tagline</span>
+              <input type="text" maxlength="255" [(ngModel)]="settings.general.tagline">
+            </label>
+            <label class="wb-field" [class.has-error]="err('general.websiteUrl')">
+              <span>Website URL</span>
+              <input type="url" maxlength="255" [(ngModel)]="settings.general.websiteUrl" placeholder="https://example.com">
+              <small class="wb-error">{{ err('general.websiteUrl') }}</small>
+            </label>
+            <label class="wb-field">
+              <span>Company name</span>
+              <input type="text" maxlength="150" [(ngModel)]="settings.general.companyName">
+            </label>
+            <label class="wb-field wb-span-2">
+              <span>Copyright text</span>
+              <input type="text" maxlength="255" [(ngModel)]="settings.general.copyrightText" placeholder="All rights reserved.">
+              <small class="wb-help">Shown as “© {{ year }} {{ settings.general.companyName || settings.general.websiteName }}. {{ settings.general.copyrightText }}”</small>
+            </label>
+            <label class="wb-field" [class.has-error]="err('general.supportEmail')">
+              <span>Support email</span>
+              <input type="email" maxlength="150" [(ngModel)]="settings.general.supportEmail">
+              <small class="wb-error">{{ err('general.supportEmail') }}</small>
+            </label>
+            <label class="wb-field" [class.has-error]="err('general.contactNumber')">
+              <span>Contact number</span>
+              <input type="tel" maxlength="30" [(ngModel)]="settings.general.contactNumber" placeholder="+91 …">
+              <small class="wb-error">{{ err('general.contactNumber') }}</small>
+            </label>
+            <label class="wb-field" [class.has-error]="err('general.whatsappNumber')">
+              <span>WhatsApp number</span>
+              <input type="tel" maxlength="30" [(ngModel)]="settings.general.whatsappNumber" placeholder="+91 …">
+              <small class="wb-error">{{ err('general.whatsappNumber') }}</small>
+            </label>
+            <label class="wb-field wb-span-2">
+              <span>Office address</span>
+              <textarea rows="2" maxlength="500" [(ngModel)]="settings.general.officeAddress"></textarea>
+            </label>
+            <label class="wb-field wb-span-2">
+              <span>Website description</span>
+              <textarea rows="3" maxlength="1000" [(ngModel)]="settings.general.description"></textarea>
+              <small class="wb-help">{{ (settings.general.description || '').length }}/1000</small>
+            </label>
+          </div>
+        </section>
+
+        <!-- ================================================= Logos -->
+        <section class="wb-card" *ngIf="active === 'logos'">
+          <div class="wb-card__head">
+            <h2><i class="fa-solid fa-image"></i> Logo &amp; Favicon</h2>
+            <span class="wb-muted">PNG, JPG or WebP up to 2 MB (ICO for the favicon). Images are optimised and never stretched.</span>
+          </div>
+          <div class="wb-images">
+            <ng-container *ngFor="let s of logoSlots; trackBy: trackSlot">
+              <ng-container *ngTemplateOutlet="imageCard; context: { $implicit: s }"></ng-container>
+            </ng-container>
+          </div>
+        </section>
+
+        <!-- ================================================= Watermark -->
+        <section class="wb-card" *ngIf="active === 'watermark'">
+          <div class="wb-card__head">
+            <h2><i class="fa-solid fa-droplet"></i> Photo Watermark</h2>
+            <button type="button" class="wb-link" (click)="resetTabFields(tabs[2])">Restore defaults</button>
+          </div>
+          <div class="wb-split">
+            <div class="wb-grid">
+              <div class="wb-field wb-span-2">
+                <span>Watermark on profile photos</span>
+                <label class="wb-switch">
+                  <input type="checkbox" [(ngModel)]="settings.watermark.enabled" (ngModelChange)="wmChanged()">
+                  <i></i> {{ settings.watermark.enabled ? 'Enabled' : 'Disabled' }}
+                </label>
+                <small class="wb-help">Drawn on the server into a separate copy of each photo; the member's original is kept privately. ID proofs, payment slips and horoscopes are never watermarked.</small>
+              </div>
+              <div class="wb-field wb-span-2">
+                <span>Watermark type</span>
+                <div class="wb-seg">
+                  <button type="button" *ngFor="let t of ['text','logo','both']" [class.is-on]="settings.watermark.type === t"
+                    (click)="settings.watermark.type = t; wmChanged()">{{ t === 'both' ? 'Text + Logo' : (t | titlecase) }}</button>
+                </div>
+              </div>
+              <label class="wb-field wb-span-2" *ngIf="settings.watermark.type !== 'logo'">
+                <span>Watermark text</span>
+                <input type="text" maxlength="80" [(ngModel)]="settings.watermark.text" (ngModelChange)="wmChanged()">
+              </label>
+              <div class="wb-span-2" *ngIf="settings.watermark.type !== 'text'">
+                <ng-container *ngTemplateOutlet="imageCard; context: { $implicit: watermarkLogoSlot }"></ng-container>
+              </div>
+              <label class="wb-field">
+                <span>Opacity <b>{{ settings.watermark.opacity * 100 | number: '1.0-0' }}%</b></span>
+                <input type="range" min="0.05" max="1" step="0.05" [(ngModel)]="settings.watermark.opacity" (ngModelChange)="wmChanged()">
+              </label>
+              <label class="wb-field">
+                <span>Rotation <b>{{ settings.watermark.rotation }}°</b></span>
+                <input type="range" min="-180" max="180" step="5" [(ngModel)]="settings.watermark.rotation" (ngModelChange)="wmChanged()">
+              </label>
+              <label class="wb-field" *ngIf="settings.watermark.type !== 'logo'">
+                <span>Font size <b>{{ settings.watermark.fontSize }}</b></span>
+                <input type="range" min="8" max="200" step="2" [(ngModel)]="settings.watermark.fontSize" (ngModelChange)="wmChanged()">
+              </label>
+              <label class="wb-field" *ngIf="settings.watermark.type !== 'logo'" [class.has-error]="err('watermark.fontColor')">
+                <span>Font colour</span>
+                <span class="wb-color"><input type="color" [(ngModel)]="settings.watermark.fontColor" (ngModelChange)="wmChanged()"><code>{{ settings.watermark.fontColor }}</code></span>
+              </label>
+              <label class="wb-field" *ngIf="settings.watermark.type !== 'text'">
+                <span>Logo size <b>{{ settings.watermark.logoSize }}% of width</b></span>
+                <input type="range" min="5" max="80" step="1" [(ngModel)]="settings.watermark.logoSize" (ngModelChange)="wmChanged()">
+              </label>
+              <div class="wb-field wb-span-2">
+                <span>Position</span>
+                <div class="wb-positions">
+                  <button type="button" *ngFor="let p of positions" [class.is-on]="settings.watermark.position === p.id"
+                    (click)="settings.watermark.position = p.id; wmChanged()">{{ p.label }}</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="wb-preview">
+              <div class="wb-preview__title">Live preview <small>(sample photo)</small></div>
+              <div class="wb-preview__frame" [class.is-loading]="wmPreviewLoading">
+                <img *ngIf="wmPreview" [src]="wmPreview" alt="Watermark preview">
+                <span class="wb-spinner" *ngIf="wmPreviewLoading"></span>
+                <span class="wb-muted" *ngIf="wmPreviewError">{{ wmPreviewError }}</span>
+              </div>
+              <small class="wb-help" *ngIf="!settings.watermark.enabled">The watermark is disabled: photos are shown without it.</small>
+
+              <div class="wb-job">
+                <div class="wb-preview__title">Existing profile photos</div>
+                <p class="wb-help">After saving new watermark settings, redraw the watermark on photos already uploaded. Photos with up-to-date watermarks are skipped.</p>
+                <div class="wb-progress" *ngIf="wmJob?.running">
+                  <div class="wb-progress__bar" [style.width.%]="jobPercent"></div>
+                  <span>{{ wmJob.processed }} / {{ wmJob.total }}</span>
+                </div>
+                <p class="wb-help" *ngIf="wmJob && !wmJob.running && wmJob.finishedAt">
+                  Last run {{ wmJob.finishedAt | date: 'd MMM, h:mm a' }}: {{ wmJob.done }} watermarked · {{ wmJob.plain }} plain · {{ wmJob.skipped }} unchanged · {{ wmJob.missing }} missing · {{ wmJob.failed }} failed
+                </p>
+                <div class="wb-row">
+                  <button type="button" class="wb-btn wb-btn--ghost" [disabled]="wmJob?.running || dirty" (click)="regenerate(false)"
+                    [title]="dirty ? 'Save your changes first' : ''"><i class="fa-solid fa-arrows-rotate"></i> Update changed photos</button>
+                  <button type="button" class="wb-link" [disabled]="wmJob?.running || dirty" (click)="regenerate(true)">Redraw all</button>
+                </div>
+                <small class="wb-help" *ngIf="wmJob && wmJob.available === false">Image processing (sharp) is not installed on the server.</small>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ================================================= PDF -->
+        <section class="wb-card" *ngIf="active === 'pdf'">
+          <div class="wb-card__head">
+            <h2><i class="fa-solid fa-file-pdf"></i> PDF Branding</h2>
+            <button type="button" class="wb-link" (click)="resetTabFields(tabs[3])">Restore defaults</button>
+          </div>
+          <p class="wb-muted">Used by every newly generated bio-data and profile report. PDFs that were already downloaded are not changed.</p>
+          <div class="wb-grid">
+            <div class="wb-span-2"><ng-container *ngTemplateOutlet="imageCard; context: { $implicit: pdfLogoSlot }"></ng-container></div>
+            <label class="wb-field">
+              <span>Website name</span>
+              <input type="text" maxlength="150" [(ngModel)]="settings.pdf.websiteName" [placeholder]="settings.general.websiteName">
+            </label>
+            <label class="wb-field">
+              <span>Company name</span>
+              <input type="text" maxlength="150" [(ngModel)]="settings.pdf.companyName" [placeholder]="settings.general.companyName">
+            </label>
+            <label class="wb-field">
+              <span>Header text</span>
+              <input type="text" maxlength="150" [(ngModel)]="settings.pdf.headerText">
+            </label>
+            <label class="wb-field">
+              <span>Footer text</span>
+              <input type="text" maxlength="255" [(ngModel)]="settings.pdf.footerText">
+            </label>
+            <label class="wb-field">
+              <span>Contact information</span>
+              <input type="text" maxlength="255" [(ngModel)]="settings.pdf.contactInfo" placeholder="Empty = contact number and support email">
+            </label>
+            <label class="wb-field">
+              <span>Copyright</span>
+              <input type="text" maxlength="255" [(ngModel)]="settings.pdf.copyright" placeholder="Empty = general copyright">
+            </label>
+            <div class="wb-field">
+              <span>PDF watermark</span>
+              <div class="wb-seg">
+                <button type="button" *ngFor="let t of ['none','text','logo']" [class.is-on]="settings.pdf.watermarkType === t"
+                  (click)="settings.pdf.watermarkType = t">{{ t | titlecase }}</button>
+              </div>
+            </div>
+            <label class="wb-field" *ngIf="settings.pdf.watermarkType === 'text'">
+              <span>Watermark text</span>
+              <input type="text" maxlength="80" [(ngModel)]="settings.pdf.watermarkText" [placeholder]="settings.general.websiteName">
+            </label>
+            <label class="wb-field" *ngIf="settings.pdf.watermarkType !== 'none'">
+              <span>Watermark opacity <b>{{ settings.pdf.watermarkOpacity * 100 | number: '1.0-0' }}%</b></span>
+              <input type="range" min="0.02" max="0.6" step="0.01" [(ngModel)]="settings.pdf.watermarkOpacity">
+            </label>
+            <div class="wb-field">
+              <span>Page numbers</span>
+              <label class="wb-switch"><input type="checkbox" [(ngModel)]="settings.pdf.showPageNumbers"><i></i> {{ settings.pdf.showPageNumbers ? 'Shown' : 'Hidden' }}</label>
+            </div>
+          </div>
+          <div class="wb-row wb-row--end">
+            <button type="button" class="wb-btn wb-btn--ghost" [disabled]="pdfLoading" (click)="previewPdf(false)"><i class="fa-regular fa-eye"></i> Preview sample PDF</button>
+            <button type="button" class="wb-btn wb-btn--ghost" [disabled]="pdfLoading" (click)="previewPdf(true)"><i class="fa-solid fa-download"></i> Download sample</button>
+            <span class="wb-spinner" *ngIf="pdfLoading"></span>
+          </div>
+          <iframe class="wb-pdf" *ngIf="pdfUrl" [src]="pdfUrl" title="Sample PDF"></iframe>
+        </section>
+
+        <!-- ================================================= Email -->
+        <section class="wb-card" *ngIf="active === 'email'">
+          <div class="wb-card__head">
+            <h2><i class="fa-solid fa-envelope-open-text"></i> Email Branding</h2>
+            <button type="button" class="wb-link" (click)="resetTabFields(tabs[4])">Restore defaults</button>
+          </div>
+          <p class="wb-muted">Applies to registration, password reset, like, message and profile-view e-mails and the older membership / bulk templates. The SMTP account stays in the server's .env file.</p>
+          <div class="wb-grid">
+            <div class="wb-span-2"><ng-container *ngTemplateOutlet="imageCard; context: { $implicit: emailLogoSlot }"></ng-container></div>
+            <label class="wb-field">
+              <span>Sender display name</span>
+              <input type="text" maxlength="80" [(ngModel)]="settings.email.senderName" [placeholder]="settings.general.websiteName">
+            </label>
+            <label class="wb-field">
+              <span>Header text</span>
+              <input type="text" maxlength="150" [(ngModel)]="settings.email.headerText" placeholder="Shown under the logo">
+            </label>
+            <label class="wb-field" [class.has-error]="err('email.supportEmail')">
+              <span>Support email</span>
+              <input type="email" maxlength="150" [(ngModel)]="settings.email.supportEmail" [placeholder]="settings.general.supportEmail">
+              <small class="wb-error">{{ err('email.supportEmail') }}</small>
+            </label>
+            <label class="wb-field" [class.has-error]="err('email.websiteUrl')">
+              <span>Website URL</span>
+              <input type="url" maxlength="255" [(ngModel)]="settings.email.websiteUrl" [placeholder]="settings.general.websiteUrl">
+              <small class="wb-error">{{ err('email.websiteUrl') }}</small>
+            </label>
+            <label class="wb-field" [class.has-error]="err('email.contactNumber')">
+              <span>Contact number</span>
+              <input type="tel" maxlength="30" [(ngModel)]="settings.email.contactNumber" [placeholder]="settings.general.contactNumber">
+              <small class="wb-error">{{ err('email.contactNumber') }}</small>
+            </label>
+            <label class="wb-field">
+              <span>Button colour</span>
+              <span class="wb-color"><input type="color" [(ngModel)]="settings.email.buttonColor"><code>{{ settings.email.buttonColor }}</code></span>
+            </label>
+            <label class="wb-field">
+              <span>Email signature</span>
+              <input type="text" maxlength="255" [(ngModel)]="settings.email.signature" [placeholder]="'Team ' + settings.general.websiteName">
+            </label>
+            <label class="wb-field">
+              <span>Copyright</span>
+              <input type="text" maxlength="255" [(ngModel)]="settings.email.copyright" placeholder="Empty = general copyright">
+            </label>
+            <label class="wb-field wb-span-2">
+              <span>Footer content</span>
+              <textarea rows="3" maxlength="2000" [(ngModel)]="settings.email.footerContent" placeholder="Plain text or simple HTML: <b>, <i>, <a href=…>, <br>, <p>"></textarea>
+              <small class="wb-help">Scripts, styles, images and other tags are removed when saved.</small>
+            </label>
+            <div class="wb-field wb-span-2">
+              <span>Social media links</span>
+              <label class="wb-switch"><input type="checkbox" [(ngModel)]="settings.email.showSocialLinks"><i></i> Show the links from “SEO &amp; Social Media” in the footer</label>
+            </div>
+          </div>
+          <div class="wb-row wb-row--end">
+            <button type="button" class="wb-btn wb-btn--ghost" [disabled]="emailLoading" (click)="previewEmail()"><i class="fa-regular fa-eye"></i> Preview email</button>
+            <span class="wb-spinner" *ngIf="emailLoading"></span>
+          </div>
+          <iframe class="wb-email" *ngIf="emailHtml" [srcdoc]="emailHtml" sandbox="" title="Email preview"></iframe>
+          <div class="wb-test">
+            <label class="wb-field">
+              <span>Send a test email</span>
+              <input type="email" [(ngModel)]="testEmailTo" placeholder="you@example.com" (keyup.enter)="sendTestEmail()">
+            </label>
+            <button type="button" class="wb-btn" [disabled]="sendingEmail" (click)="sendTestEmail()"><i class="fa-solid fa-paper-plane"></i> {{ sendingEmail ? 'Sending…' : 'Send Test Email' }}</button>
+          </div>
+        </section>
+
+        <!-- ================================================= SEO -->
+        <section class="wb-card" *ngIf="active === 'seo'">
+          <div class="wb-card__head">
+            <h2><i class="fa-solid fa-magnifying-glass"></i> SEO</h2>
+            <button type="button" class="wb-link" (click)="resetTabFields(tabs[5])">Restore defaults</button>
+          </div>
+          <p class="wb-muted">Defaults for pages that do not set their own title and description.</p>
+          <div class="wb-grid">
+            <label class="wb-field wb-span-2">
+              <span>Default browser page title</span>
+              <input type="text" maxlength="120" [(ngModel)]="settings.seo.title">
+            </label>
+            <label class="wb-field wb-span-2">
+              <span>Meta description <b>{{ (settings.seo.description || '').length }}/320</b></span>
+              <textarea rows="2" maxlength="320" [(ngModel)]="settings.seo.description"></textarea>
+            </label>
+            <label class="wb-field wb-span-2">
+              <span>Meta keywords</span>
+              <input type="text" maxlength="500" [(ngModel)]="settings.seo.keywords" placeholder="comma, separated, words">
+            </label>
+            <label class="wb-field">
+              <span>Open Graph title</span>
+              <input type="text" maxlength="120" [(ngModel)]="settings.seo.ogTitle" [placeholder]="settings.seo.title">
+            </label>
+            <label class="wb-field">
+              <span>Open Graph description</span>
+              <input type="text" maxlength="320" [(ngModel)]="settings.seo.ogDescription" [placeholder]="settings.seo.description">
+            </label>
+            <div class="wb-span-2"><ng-container *ngTemplateOutlet="imageCard; context: { $implicit: ogImageSlot }"></ng-container></div>
+          </div>
+
+          <div class="wb-og">
+            <div class="wb-preview__title">Sharing preview</div>
+            <div class="wb-og__card">
+              <div class="wb-og__img"><img *ngIf="settings.seo.ogImage || settings.logos.main" [src]="imageUrl(settings.seo.ogImage || settings.logos.main)" alt=""></div>
+              <div class="wb-og__body">
+                <small>{{ settings.general.websiteUrl }}</small>
+                <strong>{{ settings.seo.ogTitle || settings.seo.title }}</strong>
+                <span>{{ settings.seo.ogDescription || settings.seo.description }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="wb-card__head wb-card__head--sub">
+            <h2><i class="fa-solid fa-share-nodes"></i> Social Media</h2>
+          </div>
+          <div class="wb-grid">
+            <label class="wb-field" *ngFor="let s of [['facebook','Facebook URL','fa-facebook'],['instagram','Instagram URL','fa-instagram'],['youtube','YouTube URL','fa-youtube'],['linkedin','LinkedIn URL','fa-linkedin'],['twitter','X (Twitter) URL','fa-x-twitter']]"
+              [class.has-error]="err('social.' + s[0])">
+              <span><i class="fa-brands" [ngClass]="s[2]"></i> {{ s[1] }}</span>
+              <input type="url" maxlength="255" [(ngModel)]="settings.social[s[0]]" placeholder="https://">
+              <small class="wb-error">{{ err('social.' + s[0]) }}</small>
+            </label>
+          </div>
+        </section>
+      </main>
+
+      <!-- Side panel: live brand preview + history -->
+      <aside class="wb-side">
+        <div class="wb-card wb-brandcard">
+          <div class="wb-preview__title">Brand preview</div>
+          <div class="wb-brandcard__header">
+            <img [src]="settings.logos.main ? imageUrl(settings.logos.main) : branding.fallbackLogo" (error)="branding.useFallback($event)" alt="">
+            <div>
+              <strong>{{ settings.general.websiteName || '—' }}</strong>
+              <small>{{ settings.general.tagline }}</small>
+            </div>
+          </div>
+          <div class="wb-brandcard__footer">
+            <img *ngIf="settings.logos.footer" [src]="imageUrl(settings.logos.footer)" alt="">
+            <small>© {{ year }} {{ settings.general.companyName || settings.general.websiteName }}. {{ settings.general.copyrightText }}</small>
+          </div>
+          <div class="wb-brandcard__tab">
+            <img *ngIf="settings.logos.favicon" [src]="imageUrl(settings.logos.favicon)" alt="">
+            <i *ngIf="!settings.logos.favicon" class="fa-solid fa-globe"></i>
+            <span>{{ settings.seo.title || settings.general.websiteName }}</span>
+          </div>
+        </div>
+
+        <div class="wb-card">
+          <div class="wb-preview__title">Change history</div>
+          <ol class="wb-history" *ngIf="history.length; else noHistory">
+            <li *ngFor="let h of history">
+              <span class="wb-history__dot" [class.is-reset]="h.action === 'reset'"></span>
+              <div>
+                <strong>{{ h.action === 'reset' ? 'Reset' : 'Updated' }} · v{{ h.version }}</strong>
+                <small>{{ h.at | date: 'd MMM y, h:mm a' }}<ng-container *ngIf="h.changedBy"> · {{ h.changedBy }}</ng-container></small>
+                <div class="wb-tags" *ngIf="h.sections.length"><span *ngFor="let s of h.sections">{{ sectionLabel(s) }}</span></div>
+              </div>
+            </li>
+          </ol>
+          <ng-template #noHistory><p class="wb-muted">No changes yet.</p></ng-template>
+        </div>
+
+        <div class="wb-card wb-danger">
+          <div class="wb-preview__title">Reset</div>
+          <p class="wb-muted">Restore the built-in default branding and save it at once.</p>
+          <button type="button" class="wb-btn wb-btn--danger" [disabled]="saving" (click)="reset()"><i class="fa-solid fa-rotate-left"></i> Reset to Default</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Sticky save bar -->
+    <div class="wb-savebar" [class.is-dirty]="dirty">
+      <span class="wb-savebar__msg">
+        <ng-container *ngIf="dirty"><i class="fa-solid fa-circle-exclamation"></i> You have unsaved changes</ng-container>
+        <ng-container *ngIf="!dirty"><i class="fa-solid fa-circle-check"></i> All changes saved</ng-container>
+      </span>
+      <button type="button" class="wb-btn wb-btn--ghost" [disabled]="!dirty || saving" (click)="discard()">Discard</button>
+      <button type="button" class="wb-btn" [disabled]="!dirty || saving" (click)="save()">
+        <span class="wb-spinner wb-spinner--light" *ngIf="saving"></span>
+        <i class="fa-solid fa-floppy-disk" *ngIf="!saving"></i> {{ saving ? 'Saving…' : 'Save Changes' }}
+      </button>
+    </div>
+  </ng-container>
+</div>
+
+<!-- Image card: preview, drag & drop, replace, remove, reset -->
+<ng-template #imageCard let-s>
+  <div class="wb-image" [class.is-drag]="dragOver === s.slot" [class.has-error]="err(s.section + '.' + s.key)"
+    (dragover)="onDragOver(s, $event)" (dragleave)="dragOver = ''" (drop)="onDrop(s, $event)">
+    <div class="wb-image__preview" [class.is-dark]="s.dark">
+      <img *ngIf="value(s)" [src]="imageUrl(value(s))" [alt]="s.label">
+      <span *ngIf="!value(s)" class="wb-image__empty"><i class="fa-regular fa-image"></i> Default</span>
+      <div class="wb-image__progress" *ngIf="isUploading(s)"><div [style.width.%]="uploading[s.slot]"></div></div>
+    </div>
+    <div class="wb-image__body">
+      <strong>{{ s.label }}</strong>
+      <small>{{ s.hint }}</small>
+      <small class="wb-error" *ngIf="err(s.section + '.' + s.key)">{{ err(s.section + '.' + s.key) }}</small>
+      <div class="wb-image__actions">
+        <label class="wb-btn wb-btn--sm" [class.is-disabled]="isUploading(s)">
+          <i class="fa-solid fa-upload"></i> {{ value(s) ? 'Replace' : 'Upload' }}
+          <input #fileInput type="file" hidden [accept]="s.ico ? '.png,.jpg,.jpeg,.webp,.ico' : '.png,.jpg,.jpeg,.webp'" (change)="onFile(s, fileInput)">
+        </label>
+        <button type="button" class="wb-link" *ngIf="value(s)" (click)="remove(s)">Remove</button>
+        <button type="button" class="wb-link" *ngIf="value(s) !== (defaults?.[s.section]?.[s.key] || '')" (click)="resetImage(s)">Reset</button>
+      </div>
+      <small class="wb-help">or drag &amp; drop an image here</small>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Crop dialog -->
+<div class="wb-modal" *ngIf="cropper" role="dialog" aria-modal="true" aria-label="Crop image">
+  <div class="wb-modal__box">
+    <div class="wb-card__head">
+      <h2><i class="fa-solid fa-crop-simple"></i> {{ cropper.slot.label }}</h2>
+      <button type="button" class="wb-link" (click)="cropper = null">Cancel</button>
+    </div>
+    <p class="wb-muted">Drag the frame to crop, or keep the whole image. Transparency is kept.</p>
+    <div class="wb-modal__crop">
+      <image-cropper [imageFile]="cropper.file" [maintainAspectRatio]="false" format="png" output="blob"
+        [backgroundColor]="'transparent'" (imageCropped)="imageCropped($event)"></image-cropper>
+    </div>
+    <div class="wb-row wb-row--end">
+      <button type="button" class="wb-btn wb-btn--ghost" (click)="useCropped(true)">Use original</button>
+      <button type="button" class="wb-btn" [disabled]="!cropper.blob" (click)="useCropped(false)"><i class="fa-solid fa-crop-simple"></i> Crop &amp; upload</button>
+    </div>
+  </div>
+</div>

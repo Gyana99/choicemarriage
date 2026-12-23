@@ -1,0 +1,83 @@
+<section class="vg" [attr.data-state]="state" aria-labelledby="vg-title">
+  <!-- Decorative water droplets (never interactive, hidden from assistive tech) -->
+  <div class="vg__bg" aria-hidden="true">
+    <span class="vg-drop vg-drop--1"></span>
+    <span class="vg-drop vg-drop--2"></span>
+    <span class="vg-drop vg-drop--3"></span>
+    <span class="vg-drop vg-drop--4"></span>
+    <span class="vg-drop vg-drop--5"></span>
+  </div>
+
+  <div class="vg-card">
+    <!-- Water-drop icon -->
+    <div class="vg-icon" aria-hidden="true">
+      <span class="vg-icon__glow"></span>
+      <i class="fa-solid"
+        [ngClass]="state === 'approved' ? 'fa-shield-heart' : state === 'attention' ? 'fa-circle-exclamation' : 'fa-user-shield'"></i>
+    </div>
+
+    <span class="vg-badge" [ngClass]="'vg-badge--' + state">
+      <span class="vg-badge__dot" aria-hidden="true"></span>{{ badge }}
+    </span>
+
+    <h1 id="vg-title" class="vg-title">{{ title }}</h1>
+    <p class="vg-lead">{{ lead }}</p>
+
+    <!-- Profile ID -->
+    <div class="vg-id" *ngIf="profileId">
+      <span class="vg-id__label">Profile ID</span>
+      <span class="vg-id__value">{{ profileId }}</span>
+      <button type="button" class="vg-id__copy" (click)="copyId()" [class.is-copied]="copied"
+        [attr.aria-label]="copied ? 'Profile ID copied' : 'Copy profile ID'" [title]="copied ? 'Copied' : 'Copy'">
+        <i class="fa-solid" [ngClass]="copied ? 'fa-check' : 'fa-copy'" aria-hidden="true"></i>
+      </button>
+      <span class="vg-id__toast" [class.is-visible]="copied" aria-hidden="true">Copied!</span>
+      <span class="vg-sr" aria-live="polite">{{ copied ? 'Profile ID copied to clipboard' : '' }}</span>
+    </div>
+
+    <!-- Timeline: reflects the real backend status -->
+    <ol class="vg-timeline" aria-label="Verification progress">
+      <li *ngFor="let s of stages; trackBy: trackByLabel" class="vg-step" [ngClass]="'is-' + s.state"
+        [attr.aria-current]="s.state === 'current' || s.state === 'attention' ? 'step' : null">
+        <span class="vg-step__node" aria-hidden="true"><i class="fa-solid" [ngClass]="s.icon"></i></span>
+        <span class="vg-step__text">
+          <span class="vg-step__label">{{ s.label }}</span>
+          <span class="vg-step__meta">{{ s.meta }}</span>
+        </span>
+      </li>
+    </ol>
+
+    <!-- Result of "Check Verification Status" -->
+    <p class="vg-msg vg-msg--info" role="status" *ngIf="checkMessage && !checkError">
+      <i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ checkMessage }}
+    </p>
+    <p class="vg-msg vg-msg--error" role="alert" *ngIf="checkError">
+      <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ checkError }}
+    </p>
+
+    <div class="vg-actions">
+      <button type="button" class="vg-btn vg-btn--primary" *ngIf="state !== 'approved'"
+        (click)="checkStatus.emit()" [disabled]="checking" [attr.aria-busy]="checking">
+        <i class="fa-solid fa-rotate" [class.fa-spin]="checking" aria-hidden="true"></i>
+        {{ checking ? 'Checking…' : 'Check Verification Status' }}
+      </button>
+      <button type="button" class="vg-btn vg-btn--primary" *ngIf="state === 'approved'" (click)="findMatches.emit()">
+        <i class="fa-solid fa-heart" aria-hidden="true"></i> Find Matches
+      </button>
+      <button type="button" class="vg-btn vg-btn--glass" *ngIf="state === 'approved'" (click)="viewProfile.emit()">
+        <i class="fa-solid fa-user vg-ico--brand" aria-hidden="true"></i> View Profile
+      </button>
+      <a class="vg-btn vg-btn--glass" *ngIf="phone && state !== 'approved'" [href]="telUrl">
+        <i class="fa-solid fa-phone vg-ico--brand" aria-hidden="true"></i> Call Support
+      </a>
+      <a class="vg-btn vg-btn--glass" *ngIf="whatsapp && state !== 'approved'" [href]="whatsappUrl" target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-whatsapp vg-ico--wa" aria-hidden="true"></i> WhatsApp Support
+      </a>
+    </div>
+
+    <p class="vg-foot" *ngIf="state !== 'approved'">
+      <i class="fa-solid fa-headset" aria-hidden="true"></i>
+      Have a question about your verification? Our support team is happy to help by phone or WhatsApp.
+    </p>
+  </div>
+</section>

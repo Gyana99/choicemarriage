@@ -1,0 +1,68 @@
+<div class="pb-drop" [class.is-dragging]="dragging" [class.is-locked]="locked" [class.has-file]="file"
+  [class.has-error]="shownError" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
+  (drop)="onDrop($event)">
+
+  <!-- Real, focusable input: keyboard users Tab to it and press Space/Enter to browse. -->
+  <input type="file" class="pb-drop__input" [id]="inputId" [accept]="acceptAttr" [disabled]="locked"
+    [attr.aria-invalid]="shownError ? true : null"
+    [attr.aria-describedby]="inputId + '-hint' + (shownError ? ' ' + inputId + '-err' : '')"
+    (change)="onInput($event)" />
+
+  <label *ngIf="!file; else chosen" class="pb-drop__zone" [for]="inputId">
+    <span class="pb-drop__icon" aria-hidden="true"><i [class]="icon"></i></span>
+    <strong class="pb-drop__title">{{ label }}</strong>
+    <span class="pb-drop__or">or</span>
+    <span class="pb-btn pb-btn--secondary pb-btn--sm pb-drop__browse">
+      <i class="fa-regular fa-folder-open" aria-hidden="true"></i> Browse files
+    </span>
+    <small class="pb-drop__hint" [id]="inputId + '-hint'">
+      {{ acceptLabel }}<ng-container *ngIf="maxBytes"> · smaller than {{ size(maxBytes) }}</ng-container>
+    </small>
+  </label>
+
+  <ng-template #chosen>
+    <div class="pb-drop__file" *ngIf="file">
+      <div class="pb-drop__thumb" [class.is-blurred]="sensitive && !revealed">
+        <img *ngIf="isImage && previewSafe" pbNoFallback [src]="previewSafe" alt="Preview of the selected file" />
+        <i *ngIf="!isImage" class="fa-regular fa-file-lines" aria-hidden="true"></i>
+        <button *ngIf="sensitive && isImage" type="button" class="pb-drop__reveal" (click)="revealed = !revealed"
+          [attr.aria-label]="revealed ? 'Hide preview' : 'Show preview'">
+          <i [class]="revealed ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="pb-drop__meta">
+        <strong class="pb-drop__name" [title]="file.name">{{ file.name }}</strong>
+        <span class="pb-drop__size" [id]="inputId + '-hint'">{{ size(file.size) }} · {{ typeLabel }}</span>
+
+        <ng-container *ngIf="busy">
+          <div class="pb-drop__bar" role="progressbar" aria-label="Upload progress" aria-valuemin="0"
+            aria-valuemax="100" [attr.aria-valuenow]="progress">
+            <span [class.is-indeterminate]="progress === null" [style.transform]="progress === null ? null : 'translateX(' + (progress - 100) + '%)'"></span>
+          </div>
+          <span class="pb-drop__pct" aria-live="polite">
+            {{ progress === null ? 'Uploading…' : progress < 100 ? 'Uploading ' + progress + '%' : 'Processing…' }}
+          </span>
+        </ng-container>
+      </div>
+
+      <div class="pb-drop__file-actions" *ngIf="!busy">
+        <button *ngIf="cropSlot && isImage" type="button" class="pb-btn pb-btn--ghost pb-btn--sm pb-drop__crop"
+          (click)="recrop()" [disabled]="disabled || cropping" aria-label="Crop and reposition this image">
+          <i class="fa-solid fa-crop-simple" aria-hidden="true"></i><span class="pb-drop__lbl">Crop &amp; Scroll</span>
+        </button>
+        <label class="pb-btn pb-btn--ghost pb-btn--sm" [for]="inputId" [class.is-disabled]="disabled">
+          <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span class="pb-drop__lbl">Change</span>
+        </label>
+        <button type="button" class="pb-btn pb-btn--ghost pb-btn--sm pb-drop__remove" (click)="clear()"
+          [disabled]="disabled" aria-label="Remove selected file">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</div>
+
+<p *ngIf="shownError" class="pb-drop__error" [id]="inputId + '-err'" role="alert">
+  <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span>{{ shownError }}</span>
+</p>

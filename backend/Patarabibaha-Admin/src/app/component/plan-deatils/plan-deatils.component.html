@@ -1,0 +1,138 @@
+<div class="container" style="margin-top: 4rem;">
+  <h2 class="mt-4">Current Plan Details</h2>
+  <div class="mt-4">
+    <ng-container *ngFor="let details of plan">
+      <ng-container *ngIf="details.active_status == 1">
+        <button mat-raised-button color="accent" class="w-100"><strong>Subscription Expires :</strong> {{
+          details?.plan_ending_date | date:'medium' ||"NA" }}</button>
+      </ng-container>
+    </ng-container>
+    <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th><i class="fas fa-user"></i> Profile View</th>
+          <th><i class="fas fa-camera"></i> Photo View</th>
+          <th><i class="fas fa-eye"></i> Contact View</th>
+          <th><i class="fas fa-user-friends"></i> Contact View Other</th>
+          <th><i class="fas fa-globe"></i> Horscope</th>
+          <th><i class="fas fa-envelope"></i> Send Message</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr>
+          <td class="text-success fw-bold">{{ planRemaingFeature?.profile_viwe ||0 }} ({{
+            plandetailsFeature?.profile_viwe || 0 }}) </td>
+          <td class="text-success fw-bold">{{ planRemaingFeature?.photoviwe ||0 }} ({{ plandetailsFeature?.photoviwe ||
+            0 }})</td>
+          <td class="text-success fw-bold">{{ planRemaingFeature?.contact_view ||0 }} ({{
+            plandetailsFeature?.contact_view || 0 }})</td>
+          <td class="text-success fw-bold">{{ planRemaingFeature?.contact_view_other ||0 }} ({{
+            plandetailsFeature?.contact_view_other || 0 }})</td>
+          <td class="text-success fw-bold">{{ planRemaingFeature?.horscope ||0 }} ({{ plandetailsFeature?.horscope || 0
+            }})</td>
+          <td class="text-success fw-bold">{{ planRemaingFeature?.sendmessage ||0 }} ({{ plandetailsFeature?.sendmessage
+            || 0 }})</td>
+
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <h2>Plan History</h2>
+  <div class="table-responsive">
+  <table id="planHistory">
+    <thead>
+      <tr>
+        <th><i class="fas fa-book"></i> Plan Name</th>
+        <th><i class="fas fa-calendar-alt"></i> Start Date</th>
+        <th><i class="fas fa-calendar-alt"></i> End Date</th>
+        <th><i class="fas fa-check-circle"></i> Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <ng-container *ngIf="plan && plan?.length>0">
+        <tr *ngFor="let item of plan">
+          <td>{{item.user_plan_type}} Plan</td>
+          <td>{{item.plan_stating_date |date:'medium'}}</td>
+          <td>{{item.plan_ending_date |date:'medium'}}</td>
+          <td>{{item.active_status?'Active':"Inactive"}}</td>
+        </tr>
+      </ng-container>
+      <ng-container *ngIf="plan && plan?.length==0">
+        <tr class="p-3">No Data Availble</tr>
+      </ng-container>
+
+
+      <!-- Add more history rows as needed -->
+    </tbody>
+  </table>
+  </div>
+  <h2 class="mt-4">Plan Left</h2>
+  <div class="mt-4">
+
+    <div style="overflow-x: auto; max-width: 100%;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th><i class="fas fa-user"></i> Profile View</th>
+            <th><i class="fas fa-camera"></i> Photo View</th>
+            <th><i class="fas fa-eye"></i> Contact View</th>
+            <th><i class="fas fa-user-friends"></i> Contact View Other</th>
+            <th><i class="fas fa-globe"></i> Horscope</th>
+            <th><i class="fas fa-envelope"></i> Send Message</th>
+            <th><i class="fas fa-envelope"></i> Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <ng-container *ngFor="let details of editedplandetails ; index as i">
+            <tr>
+              <td>{{ details?.profile_viwe ||0 }}</td>
+              <td>{{ details?.photoviwe ||0 }}</td>
+              <td>{{ details?.contact_view ||0 }}</td>
+              <td>{{ details?.contact_view_other ||0 }}</td>
+              <td>{{ details?.horscope ||0 }}</td>
+              <td>{{ details?.sendmessage ||0 }}</td>
+              <td>
+                <!-- <button mat-raised-button color="primary" (click)="openDetailsModal(details?.plan_deatils)">
+                  View Details
+                </button> -->
+                <!-- Button trigger modal -->
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" [attr.data-bs-target]="'#staticBackdrop'+i">
+                  View Details
+                </button>
+
+                <!-- Modal -->
+                <div class="modal fade" [id]="'staticBackdrop'+i" data-bs-backdrop="static" data-bs-keyboard="false"
+                  tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                  <div class="modal-dialog">
+                    <div class="modal-content">
+                      <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="staticBackdropLabel">Status</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                      <div class="modal-body">
+                        <p>
+                          {{ details?.plan_deatils }}
+                        </p>
+
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <!-- <button type="button" class="btn btn-primary">Understood</button> -->
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+

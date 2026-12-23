@@ -1,0 +1,13 @@
+.pb-404 { padding-top: clamp(28px, 6vw, 64px); }
+.pb-404__code {
+  font-size: clamp(4rem, 3rem + 6vw, 7.5rem);
+  font-weight: 800;
+  line-height: 1;
+  background: var(--primary-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(4px 5px 6px #d8a9b0);
+}
+.pb-empty__title { font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem); margin: 6px 0 0; color: var(--text-primary); }
+.pb-404__actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 12px; }

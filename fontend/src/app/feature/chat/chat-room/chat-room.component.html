@@ -1,0 +1,107 @@
+<div class="pb-room">
+  <!-- ================= Header ================= -->
+  <header class="pb-room__head">
+    <a class="pb-room__back" routerLink="/chat" aria-label="Back to conversations">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+    </a>
+    <a class="pb-room__who" [routerLink]="partner.id ? '/v1/member-profile/' + partner.id : null"
+      [attr.aria-label]="partner.id ? 'View profile ' + partner.id : null">
+      <span class="pb-room__avatar">
+        <img pbFallback="profile" [pbGender]="partner.gender" [src]="partner.img" alt="" width="44" height="44" />
+        <i class="pb-room__dot" *ngIf="partner.online" aria-hidden="true"></i>
+      </span>
+      <span class="pb-room__ident">
+        <strong>{{ partner.id || '…' }}</strong>
+        <small *ngIf="partner.online !== null" [class.is-online]="partner.online">{{ partner.online ? 'Online' : 'Offline' }}</small>
+      </span>
+    </a>
+    <a *ngIf="partner.id" class="pb-btn pb-btn--outline pb-btn--sm pb-room__profile" [routerLink]="'/v1/member-profile/' + partner.id">
+      <i class="fa-regular fa-id-card" aria-hidden="true"></i><span>View profile</span>
+    </a>
+  </header>
+
+  <!-- ================= Messages ================= -->
+  <div class="pb-room__scroll" #scroller (scroll)="onScroll()" role="log" aria-live="polite" aria-label="Messages">
+    <!-- loading -->
+    <div class="pb-room__skeleton" *ngIf="loadingRoom" aria-busy="true" aria-label="Loading messages">
+      <span class="pb-skeleton" style="width: 52%"></span>
+      <span class="pb-skeleton is-mine" style="width: 40%"></span>
+      <span class="pb-skeleton" style="width: 64%"></span>
+      <span class="pb-skeleton is-mine" style="width: 30%"></span>
+    </div>
+
+    <!-- error -->
+    <div class="pb-chat-state" *ngIf="!loadingRoom && roomError">
+      <span class="pb-chat-state__icon" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></span>
+      <h2>{{ roomError }}</h2>
+      <button type="button" class="pb-btn pb-btn--primary pb-btn--sm" (click)="reload()">Try again</button>
+    </div>
+
+    <!-- empty -->
+    <div class="pb-chat-state" *ngIf="!loadingRoom && !roomError && !messages.length">
+      <span class="pb-chat-state__icon" aria-hidden="true"><i class="fa-regular fa-hand"></i></span>
+      <h2>Say hello</h2>
+      <p>No messages yet. Pick a message below to start the conversation.</p>
+    </div>
+
+    <div class="pb-room__older" *ngIf="loadingOlder"><span class="pb-spinner" aria-hidden="true"></span> Loading earlier messages…</div>
+    <button type="button" class="pb-room__older pb-link" *ngIf="!loadingOlder && hasOlder && messages.length"
+      (click)="loadOlder()">Load earlier messages</button>
+
+    <ng-container *ngFor="let r of rows; trackBy: trackByRow">
+      <div class="pb-room__date" *ngIf="r.kind === 'date'"><span>{{ r.label }}</span></div>
+
+      <div *ngIf="r.kind === 'msg'" class="pb-msg" [class.is-mine]="r.mine" [class.is-first]="r.first"
+        [class.is-last]="r.last" [class.is-failed]="r.msg?._state === 'failed'">
+        <div class="pb-msg__bubble">
+          <p class="pb-msg__text">{{ r.msg?.message_content }}</p>
+          <span class="pb-msg__meta" *ngIf="r.last || r.msg?._state">
+            <time>{{ time(r.msg!.created_At) }}</time>
+            <ng-container *ngIf="r.mine">
+              <i *ngIf="r.msg?._state === 'pending'" class="fa-regular fa-clock" title="Sending" aria-label="Sending"></i>
+              <i *ngIf="r.msg?._state !== 'pending' && r.msg?._state !== 'failed' && r.msg?.is_read == 1"
+                class="fa-solid fa-check-double is-read" title="Read" aria-label="Read"></i>
+            </ng-container>
+          </span>
+        </div>
+        <button type="button" class="pb-msg__retry" *ngIf="r.msg?._state === 'failed'" (click)="retry(r.msg!)">
+          <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Not sent — tap to retry
+        </button>
+      </div>
+    </ng-container>
+  </div>
+
+  <button type="button" class="pb-room__new" *ngIf="newBelow > 0" (click)="scrollToBottom()">
+    <i class="fa-solid fa-arrow-down" aria-hidden="true"></i> {{ newBelow }} new {{ newBelow === 1 ? 'message' : 'messages' }}
+  </button>
+
+  <!-- ================= Composer ================= -->
+  <footer class="pb-room__composer" *ngIf="!loadingRoom && !roomError">
+    <div class="pb-room__notice" *ngIf="blocked">
+      <i class="fa-solid fa-ban" aria-hidden="true"></i> This conversation is closed. New messages can't be sent.
+    </div>
+
+    <ng-container *ngIf="!blocked">
+      <ng-container *ngxPermissionsOnly="'PROFILE_SEND_MESSAGE'; else noAccessForSendMessages">
+        <form class="pb-composer" [formGroup]="messageCreationForm" (ngSubmit)="send()">
+          <label class="pb-sr-only" for="pb-chat-pick">Choose a message</label>
+          <pb-select class="pb-composer__pick" inputId="pb-chat-pick" formControlName="message_content"
+            [options]="staticMessageData" valueKey="name" labelKey="name" [searchable]="true"
+            placeholder="Choose a message…" searchPlaceholder="Search messages…"
+            [emptyText]="staticMessageData.length ? 'No messages found' : 'Loading messages…'"></pb-select>
+          <button type="submit" class="pb-composer__send" [disabled]="!canSend" aria-label="Send message">
+            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+          </button>
+        </form>
+        <p class="pb-composer__hint">Messages are chosen from a moderated list to keep conversations respectful.</p>
+      </ng-container>
+    </ng-container>
+
+    <ng-template #noAccessForSendMessages>
+      <div class="pb-room__notice pb-room__notice--upgrade">
+        <span><i class="fa-regular fa-gem" aria-hidden="true"></i> Upgrade your plan to send messages.</span>
+        <a class="pb-btn pb-btn--primary pb-btn--sm" routerLink="/subscription/plan">Upgrade</a>
+      </div>
+    </ng-template>
+  </footer>
+</div>

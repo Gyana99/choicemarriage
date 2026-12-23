@@ -1,0 +1,371 @@
+<div class="ap pa" [class.pa--upgrade]="isUpgrade">
+  <header class="ap-head">
+    <div class="ap-head__text">
+      <nav class="pl-crumbs" aria-label="Breadcrumb">
+        <a routerLink="/">Home</a><i class="fa-solid fa-chevron-right"></i><span>Membership</span><i class="fa-solid fa-chevron-right"></i>
+        <span aria-current="page">{{ isUpgrade ? 'Upgrade membership' : 'Add to paid' }}</span>
+      </nav>
+      <h1>
+        <span class="pl-title-icon" [ngClass]="isUpgrade ? 'tone-violet' : 'tone-gold'"><i class="fa-solid" [ngClass]="isUpgrade ? 'fa-circle-up' : 'fa-crown'"></i></span>
+        {{ isUpgrade ? 'Upgrade Membership' : 'Add to Paid Membership' }}
+      </h1>
+      <p>{{ isUpgrade ? 'Move a member to another plan after payment. Balances and validity follow the existing upgrade rules.' : 'Give a member a paid plan after the payment is received.' }}</p>
+    </div>
+    <div class="pl-head-actions">
+      <a class="ap-btn ap-btn--ghost" [routerLink]="isUpgrade ? '/addtopaid' : '/upgrade'">
+        <i class="fa-solid" [ngClass]="isUpgrade ? 'fa-crown' : 'fa-circle-up'"></i><span>{{ isUpgrade ? 'Add to paid' : 'Upgrade' }}</span>
+      </a>
+      <a class="ap-btn ap-btn--ghost" routerLink="/viweplan-page"><i class="fa-solid fa-list"></i><span>Plans</span></a>
+    </div>
+  </header>
+
+  <div class="pa-notice" *ngIf="!paymentsStored">
+    <i class="fa-solid fa-circle-info"></i>
+    <span>The payment record update is not applied on this database yet: the plan is activated and the payment mode is saved, but the reference, date, receipt and remarks are not stored.</span>
+  </div>
+
+  <!-- A. Member -->
+  <section class="ap-card pa-section">
+    <h2 class="pa-section__title"><span>A</span>{{ isUpgrade ? 'Member information' : 'Search and select member' }}</h2>
+
+    <div class="pa-search" *ngIf="!data">
+      <label class="ap-search pa-search__box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" [ngModel]="query" (ngModelChange)="onQuery($event)" (keydown.enter)="searchNow()" maxlength="80" autocomplete="off"
+          placeholder="Profile ID, name, mobile number or email" aria-label="Search member" />
+        <i class="fa-solid fa-spinner fa-spin pa-search__spin" *ngIf="searching"></i>
+      </label>
+      <small class="pl-help">Type at least 2 characters. Search by profile ID, member name, mobile number or email address.</small>
+
+      <ul class="pa-results" *ngIf="results.length" role="listbox" aria-label="Members found">
+        <li *ngFor="let r of results; trackBy: trackId">
+          <button type="button" class="pa-result" (click)="selectMember(r.user_id)" role="option">
+            <span class="pa-avatar pa-avatar--sm">
+              <img *ngIf="photoUrl(r.photo)" [src]="photoUrl(r.photo)" alt="" (error)="r.photo = null" />
+              <span *ngIf="!photoUrl(r.photo)">{{ initials(r.name) }}</span>
+            </span>
+            <span class="pa-result__text">
+              <b>{{ r.name }}</b>
+              <small>{{ r.user_id }}{{ r.gender ? ' · ' + r.gender : '' }}{{ r.age !== null ? ' · ' + r.age + ' yrs' : '' }}{{ r.phone ? ' · ' + r.phone : '' }}</small>
+            </span>
+            <span class="pa-result__tags">
+              <span class="ap-badge" [ngClass]="stateClass(r.planState)">{{ r.plan || stateLabel(r.planState) }}</span>
+              <span class="ap-badge is-rejected" *ngIf="!r.approved">{{ r.user_status || 'Not approved' }}</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+      <div class="pa-empty" *ngIf="searched && !searching && !results.length && !searchError">
+        <i class="fa-solid fa-user-slash"></i> No member matches "{{ query.trim() }}".
+      </div>
+      <div class="pa-empty pa-empty--error" *ngIf="searchError" role="alert"><i class="fa-solid fa-triangle-exclamation"></i> {{ searchError }}</div>
+    </div>
+
+    <div class="pa-member pa-member--loading" *ngIf="memberLoading && !data" aria-busy="true">
+      <span class="ap-sk pa-sk-avatar"></span>
+      <div class="pa-sk-lines"><span class="ap-sk ap-sk--md"></span><span class="ap-sk ap-sk--sm"></span><span class="ap-sk ap-sk--md"></span></div>
+    </div>
+    <div class="ap-state ap-state--error ap-state--inline" *ngIf="memberError && !memberLoading" role="alert">
+      <i class="fa-solid fa-triangle-exclamation"></i> {{ memberError }}
+    </div>
+
+    <ng-container *ngIf="data">
+      <div class="pa-member">
+        <span class="pa-avatar">
+          <img *ngIf="photoUrl(m.photo)" [src]="photoUrl(m.photo)" [alt]="m.name" (error)="m.photo = null" />
+          <span *ngIf="!photoUrl(m.photo)">{{ initials(m.name) }}</span>
+        </span>
+        <div class="pa-member__main">
+          <div class="pa-member__name">
+            <h3>{{ m.name }}</h3>
+            <code class="pl-code">{{ m.user_id }}</code>
+            <span class="ap-badge" [ngClass]="m.approved ? 'is-approved' : 'is-rejected'">{{ m.user_status || 'Unknown' }}</span>
+          </div>
+          <dl class="pa-facts">
+            <div><dt>Gender / age</dt><dd>{{ m.gender || '—' }}{{ m.age !== null ? ' · ' + m.age + ' yrs' : '' }}</dd></div>
+            <div><dt>Mobile</dt><dd>{{ m.phone ? (m.countryCode ? '+' + m.countryCode + ' ' : '') + m.phone : '—' }}</dd></div>
+            <div><dt>Email</dt><dd>{{ m.email || '—' }}</dd></div>
+            <div><dt>Registered</dt><dd>{{ m.registeredAt ? (m.registeredAt | date: 'd MMM y') : '—' }}</dd></div>
+          </dl>
+        </div>
+        <div class="pa-member__plan">
+          <span class="pa-label">Current membership</span>
+          <b>{{ ms?.name || 'No plan' }}</b>
+          <span class="ap-badge" [ngClass]="stateClass(planState)">{{ stateLabel(planState) }}</span>
+          <small *ngIf="ms?.activatedAt">Bought {{ ms.activatedAt | date: 'd MMM y' }}</small>
+          <small *ngIf="ms?.expiresAt">{{ ms.status === 'expired' ? 'Expired' : 'Expires' }} {{ ms.expiresAt | date: 'd MMM y' }}</small>
+          <small *ngIf="ms?.status === 'active'" class="pa-days">{{ ms.daysLeft }} day{{ ms.daysLeft === 1 ? '' : 's' }} left</small>
+        </div>
+        <button type="button" class="ap-btn ap-btn--ghost ap-btn--sm pa-member__change" (click)="clearMember()" [disabled]="submitting">
+          <i class="fa-solid fa-arrows-rotate"></i> Change member
+        </button>
+      </div>
+
+      <div class="pa-notice pa-notice--danger" *ngIf="!m.approved" role="alert">
+        <i class="fa-solid fa-ban"></i>
+        <span>This profile is <b>{{ m.user_status || 'not approved' }}</b>. A plan can only be given to an approved profile. <a [routerLink]="['/user', m.user_id]">Open the profile</a></span>
+      </div>
+      <div class="pa-notice pa-notice--amber" *ngIf="modeHint === 'upgrade'">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>This member already has an <b>active paid plan</b> ({{ ms?.name }}, until {{ ms?.expiresAt | date: 'd MMM y' }}). A new plan follows the upgrade rules: its balances are added to what is left. <a routerLink="/upgrade">Use the Upgrade page</a> to compare plans.</span>
+      </div>
+      <div class="pa-notice" *ngIf="modeHint === 'assign'">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>This member has {{ planState === 'expired' ? 'an expired plan' : 'no paid plan' }}, so the new plan starts fresh today. <a routerLink="/addtopaid">Add to Paid</a> does the same.</span>
+      </div>
+
+      <!-- usage (upgrade: always; add to paid: for a running paid plan) -->
+      <div class="pa-usage" *ngIf="isUpgrade || planState === 'active'">
+        <h4>Balances now</h4>
+        <ul>
+          <li *ngFor="let a of data.activities; trackBy: trackId" [ngClass]="'is-' + a.state">
+            <i [class]="a.icon" aria-hidden="true"></i>
+            <span class="pa-usage__label">{{ a.label }}</span>
+            <span class="pa-usage__value">
+              <ng-container [ngSwitch]="a.state">
+                <ng-container *ngSwitchCase="'unlimited'">Unlimited</ng-container>
+                <ng-container *ngSwitchCase="'not_included'">Not included</ng-container>
+                <ng-container *ngSwitchDefault><b>{{ a.remaining }}</b> left · {{ a.used }} of {{ a.allocated }} used</ng-container>
+              </ng-container>
+            </span>
+          </li>
+        </ul>
+      </div>
+    </ng-container>
+  </section>
+
+  <!-- B. Plans -->
+  <section class="ap-card pa-section">
+    <h2 class="pa-section__title"><span>B</span>{{ isUpgrade ? 'Choose the new plan' : 'Select membership plan' }}</h2>
+    <div class="pa-plans" *ngIf="plansLoading">
+      <div class="pa-plan pa-plan--skeleton" *ngFor="let s of [1, 2, 3]"><span class="ap-sk ap-sk--md"></span><span class="ap-sk ap-sk--sm"></span><span class="ap-sk ap-sk--md"></span></div>
+    </div>
+    <div class="ap-state ap-state--error ap-state--inline" *ngIf="plansError" role="alert">
+      <i class="fa-solid fa-triangle-exclamation"></i> {{ plansError }} <button type="button" class="ap-btn ap-btn--link" (click)="loadPlans()">Try again</button>
+    </div>
+    <div class="pa-empty" *ngIf="!plansLoading && !plansError && !plans.length"><i class="fa-solid fa-crown"></i> No active plan to sell. <a routerLink="/viweplan-page">Activate a plan</a> first.</div>
+
+    <div class="pa-plans" *ngIf="!plansLoading && plans.length" role="radiogroup" aria-label="Membership plans">
+      <button type="button" class="pa-plan" *ngFor="let p of plans; trackBy: trackId" role="radio"
+        [attr.aria-checked]="selected?.membership_plan_id === p.membership_plan_id" [class.is-selected]="selected?.membership_plan_id === p.membership_plan_id"
+        [class.is-disabled]="!data || !m?.approved" [style.--plan]="themeOf(p).primary" (click)="choose(p)">
+        <span class="pa-plan__top">
+          <span class="pa-plan__icon"><i [class]="themeOf(p).icon"></i></span>
+          <span class="pa-plan__name">
+            <b>{{ p.membership_plan_name || p.membership_plan_type }}</b>
+            <small>{{ typeLabel(p.membership_plan_type) }}</small>
+          </span>
+          <i class="fa-solid fa-circle-check pa-plan__tick" aria-hidden="true"></i>
+        </span>
+        <span class="pa-plan__price">
+          <b>{{ money(p.payable) }}</b>
+          <del *ngIf="p.membership_plan_dicount > 0 && p.membership_plan_amount">{{ money(p.membership_plan_amount) }}</del>
+          <span class="pa-off" *ngIf="p.membership_plan_dicount > 0 && p.membership_plan_amount">{{ p.membership_plan_dicount }}% off</span>
+        </span>
+        <span class="pa-plan__days"><i class="fa-regular fa-calendar"></i> {{ p.membership_plan_validity_date }} days</span>
+        <span class="pa-plan__flags">
+          <span class="ap-badge is-plain" *ngIf="isCurrent(p)">Current plan</span>
+          <span class="ap-badge is-pending" *ngIf="isLower(p)">Lower price</span>
+        </span>
+        <ul class="pa-plan__benefits">
+          <li *ngFor="let b of benefits"><span>{{ b.label }}</span><b [ngClass]="limit(p[b.col]).cls">{{ limit(p[b.col]).text }}</b></li>
+        </ul>
+      </button>
+    </div>
+
+    <!-- upgrade: current vs new -->
+    <div class="pa-compare" *ngIf="isUpgrade && selected && data">
+      <h4>Current plan vs new plan</h4>
+      <div class="ap-table-wrap">
+        <table class="pa-compare__table">
+          <thead>
+            <tr><th></th><th>Current · {{ data.currentPlan?.membership_plan_name || ms?.name || 'No plan' }}</th><th>New · {{ selected.membership_plan_name || selected.membership_plan_type }}</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>Price</th><td>{{ data.currentPlan ? money(data.currentPlan.payable) : '—' }}</td><td><b>{{ money(selected.payable) }}</b></td></tr>
+            <tr><th>Validity</th><td>{{ data.currentPlan ? data.currentPlan.membership_plan_validity_date + ' days' : '—' }}</td><td>{{ selected.membership_plan_validity_date }} days</td></tr>
+            <tr *ngFor="let b of benefits" [ngClass]="'is-' + compare(b.col)">
+              <th>{{ b.label }}</th>
+              <td>{{ data.currentPlan ? limit(data.currentPlan[b.col]).text : '—' }}</td>
+              <td>
+                <span [ngClass]="limit(selected[b.col]).cls">{{ limit(selected[b.col]).text }}</span>
+                <span class="pa-delta" *ngIf="compare(b.col) === 'better'"><i class="fa-solid fa-arrow-up"></i> More</span>
+                <span class="pa-delta pa-delta--less" *ngIf="compare(b.col) === 'less'"><i class="fa-solid fa-arrow-down"></i> Less</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <small class="pl-help">Unrestricted on every plan: likes / interests, shortlist, search and match lists.</small>
+    </div>
+  </section>
+
+  <div class="pa-layout" *ngIf="selected && data">
+    <div class="pa-main">
+      <!-- C. Payment -->
+      <section class="ap-card pa-section pa-pay">
+        <h2 class="pa-section__title"><span>C</span>Payment information</h2>
+        <div class="pa-amounts">
+          <div><small>{{ isUpgrade ? 'New plan price' : 'Plan amount' }}</small><b>{{ money(selected.membership_plan_amount) }}</b></div>
+          <div><small>Discount</small><b>{{ selected.membership_plan_dicount || 0 }}%</b></div>
+          <div *ngIf="isUpgrade"><small>Current plan adjustment</small><b>None</b></div>
+          <div class="pa-amounts__due"><small>{{ isUpgrade ? 'Upgrade payable' : 'Final payable' }}</small><b>{{ money(due) }}</b></div>
+        </div>
+        <small class="pl-help" *ngIf="isUpgrade">The full price of the new plan is payable: unused days or money of the current plan are not credited (existing rule). Unused balances are handled as shown in section D.</small>
+
+        <div class="pa-grid">
+          <div class="pl-field">
+            <label for="pa-mode">Payment mode <span class="pl-req">*</span></label>
+            <select id="pa-mode" [(ngModel)]="pay.mode" [class.is-invalid]="err('mode')">
+              <option value="">Choose…</option>
+              <option *ngFor="let md of modes" [value]="md">{{ modeLabels[md] || md }}</option>
+            </select>
+            <small class="pl-error" *ngIf="err('mode')">{{ err('mode') }}</small>
+          </div>
+          <div class="pl-field">
+            <label for="pa-received">Amount received <span class="pl-req">*</span></label>
+            <div class="pa-affix"><span>₹</span>
+              <input id="pa-received" type="number" min="0" step="1" inputmode="numeric" [(ngModel)]="pay.received" [class.is-invalid]="err('received')" />
+            </div>
+            <small class="pl-error" *ngIf="err('received')">{{ err('received') }}</small>
+            <small class="pl-help" *ngIf="!err('received')">Must equal the payable amount. Part payments are not supported.</small>
+          </div>
+          <div class="pl-field">
+            <label for="pa-date">Payment date <span class="pl-req">*</span></label>
+            <input id="pa-date" type="date" [(ngModel)]="pay.date" [max]="today" [min]="minDate" [class.is-invalid]="err('date')" [disabled]="!paymentsStored" />
+            <small class="pl-error" *ngIf="err('date')">{{ err('date') }}</small>
+          </div>
+          <div class="pl-field">
+            <label for="pa-ref">Transaction / reference no. <span class="pl-req" *ngIf="referenceNeeded">*</span></label>
+            <input id="pa-ref" type="text" maxlength="100" autocomplete="off" [(ngModel)]="pay.reference" [class.is-invalid]="err('reference')" [disabled]="!paymentsStored"
+              placeholder="UPI / bank / receipt number" />
+            <small class="pl-error" *ngIf="err('reference')">{{ err('reference') }}</small>
+            <small class="pl-help" *ngIf="!err('reference')">{{ due > 0 ? 'Optional for Direct. A number used before is refused.' : 'Optional for a free plan.' }}</small>
+          </div>
+          <div class="pl-field pa-grid__wide">
+            <label for="pa-receipt">Payment receipt</label>
+            <div class="pa-file">
+              <input #receiptInput id="pa-receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" (change)="onReceipt($event)" [disabled]="!paymentsStored" />
+              <span class="pa-file__name" *ngIf="receipt"><i class="fa-solid fa-paperclip"></i> {{ receipt.name }} ({{ (receipt.size / 1024) | number: '1.0-0' }} KB)
+                <button type="button" class="ap-btn ap-btn--link" (click)="removeReceipt(receiptInput)">Remove</button></span>
+            </div>
+            <small class="pl-error" *ngIf="receiptError">{{ receiptError }}</small>
+            <small class="pl-help">JPG, PNG, WEBP or PDF, up to 5 MB. Saved with this payment; the member's own uploaded slip is not replaced.</small>
+            <label class="pa-check" *ngIf="data.slip && paymentsStored">
+              <input type="checkbox" [(ngModel)]="pay.linkSlip" />
+              Link the payment slip the member uploaded ({{ data.slip.verified ? 'verified' : 'not verified yet' }}) —
+              <a [href]="receiptUrl(data.slip.file)" target="_blank" rel="noopener">view</a>
+            </label>
+          </div>
+          <div class="pl-field pa-grid__wide">
+            <label for="pa-remarks">Admin remarks</label>
+            <textarea id="pa-remarks" rows="2" maxlength="500" [(ngModel)]="pay.remarks" [class.is-invalid]="err('remarks')" [disabled]="!paymentsStored"
+              placeholder="Optional note about this payment"></textarea>
+            <small class="pl-help">{{ pay.remarks.length }}/500</small>
+          </div>
+        </div>
+        <div class="pa-status"><span class="pa-label">Payment status</span><span class="ap-badge is-approved"><i class="fa-solid fa-circle-check"></i>Received — recorded as paid on activation</span></div>
+      </section>
+
+      <!-- D. Validity and balances -->
+      <section class="ap-card pa-section">
+        <h2 class="pa-section__title"><span>D</span>{{ isUpgrade ? 'Validity and activity limits after the upgrade' : 'Membership validity' }}</h2>
+        <div class="pa-preview-loading" *ngIf="previewLoading"><i class="fa-solid fa-spinner fa-spin"></i> Working out the result with the membership rules…</div>
+        <div class="pa-notice pa-notice--danger" *ngIf="previewError && !previewLoading" role="alert"><i class="fa-solid fa-ban"></i><span>{{ previewError }}</span></div>
+        <ng-container *ngIf="preview && !previewLoading">
+          <div class="pa-validity">
+            <div><small>Starts</small><b>{{ preview.after.startsAt | date: 'd MMM y' }}</b></div>
+            <div><small>Duration</small><b>{{ selected.membership_plan_validity_date }} days{{ preview.rule === 'add_keep_date' ? ' (current end date kept)' : '' }}</b></div>
+            <div><small>Expires</small><b>{{ preview.after.endsAt | date: 'd MMM y' }}</b></div>
+            <div><small>Status</small><b class="pa-ok"><i class="fa-solid fa-bolt"></i> Active immediately</b></div>
+          </div>
+          <p class="pa-rule"><i class="fa-solid fa-scale-balanced"></i> {{ ruleText(preview.rule) }}</p>
+          <div class="ap-table-wrap">
+            <table class="pa-balances">
+              <thead><tr><th>Activity</th><th>Now</th><th>After</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let b of benefits">
+                  <th>{{ b.label }}</th>
+                  <td>{{ limit(counterChange(b.counter).before).text }}</td>
+                  <td [class.is-up]="counterChange(b.counter).up"><b [ngClass]="limit(counterChange(b.counter).after).cls">{{ limit(counterChange(b.counter).after).text }}</b></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </ng-container>
+      </section>
+    </div>
+
+    <!-- E / F. Summary -->
+    <aside class="pa-summary">
+      <div class="ap-card pa-summary__card">
+        <h2 class="pa-section__title"><span>{{ isUpgrade ? 'F' : 'E' }}</span>Summary</h2>
+        <dl>
+          <div><dt>Member</dt><dd>{{ m.name }} <small>{{ m.user_id }}</small></dd></div>
+          <div *ngIf="isUpgrade"><dt>Current</dt><dd>{{ ms?.name || 'No plan' }}</dd></div>
+          <div><dt>{{ isUpgrade ? 'New plan' : 'Plan' }}</dt><dd><b>{{ selected.membership_plan_name || selected.membership_plan_type }}</b></dd></div>
+          <div><dt>Price</dt><dd>{{ money(selected.membership_plan_amount) }}</dd></div>
+          <div><dt>Discount</dt><dd>{{ selected.membership_plan_dicount || 0 }}%</dd></div>
+          <div class="pa-summary__due"><dt>{{ isUpgrade ? 'Upgrade amount' : 'Final amount' }}</dt><dd>{{ money(due) }}</dd></div>
+          <div><dt>Payment</dt><dd>{{ pay.mode ? (modeLabels[pay.mode] || pay.mode) : '—' }}{{ pay.reference ? ' · ' + pay.reference : '' }}</dd></div>
+          <div><dt>Status</dt><dd>Paid (received)</dd></div>
+          <div><dt>Starts</dt><dd>{{ preview ? (preview.after.startsAt | date: 'd MMM y') : '—' }}</dd></div>
+          <div><dt>Expires</dt><dd>{{ preview ? (preview.after.endsAt | date: 'd MMM y') : '—' }}</dd></div>
+        </dl>
+        <div class="pa-summary__benefits">
+          <span class="pa-label">Benefits after activation</span>
+          <ul>
+            <li *ngFor="let b of benefits"><i [class]="b.icon"></i><span>{{ b.label }}</span>
+              <b [ngClass]="limit(preview ? preview.after.counters[b.counter] : selected[b.col]).cls">{{ limit(preview ? preview.after.counters[b.counter] : selected[b.col]).text }}</b></li>
+          </ul>
+        </div>
+        <button type="button" class="ap-btn ap-btn--primary pa-submit" (click)="submit()" [disabled]="!canSubmit">
+          <i class="fa-solid" [ngClass]="submitting ? 'fa-spinner fa-spin' : isUpgrade ? 'fa-circle-up' : 'fa-crown'"></i>
+          {{ submitting ? 'Processing…' : isUpgrade ? 'Upgrade Membership' : 'Assign Paid Membership' }}
+        </button>
+        <button type="button" class="ap-btn ap-btn--ghost pa-cancel" (click)="clearPlan()" [disabled]="submitting">Cancel</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- History -->
+  <section class="ap-card pa-section" *ngIf="data">
+    <button type="button" class="pa-history-toggle" (click)="showHistory = !showHistory" [attr.aria-expanded]="showHistory">
+      <h2 class="pa-section__title"><span><i class="fa-solid fa-clock-rotate-left"></i></span>Membership and payment history <small>({{ data.history.length }})</small></h2>
+      <i class="fa-solid" [ngClass]="showHistory ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+    </button>
+    <ng-container *ngIf="showHistory">
+      <div class="pa-empty" *ngIf="!data.history.length"><i class="fa-solid fa-inbox"></i> No membership yet.</div>
+      <div class="ap-table-wrap" *ngIf="data.history.length">
+        <table class="ap-table pa-history">
+          <thead>
+            <tr><th>Plan</th><th>Started</th><th>Expires</th><th>Payment</th><th>Reference</th><th>By / remarks</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let h of data.history; trackBy: trackId" [class.is-done]="!h.current">
+              <td data-label="Plan">
+                <span class="pl-strong">{{ h.plan || h.type || '—' }}</span>
+                <span class="ap-badge is-approved" *ngIf="h.current">Current</span>
+                <span class="pl-sub" *ngIf="h.payment?.previousPlan">{{ h.payment.action === 'upgrade' ? 'Upgraded' : 'Assigned' }} from {{ h.payment.previousPlan }}</span>
+              </td>
+              <td data-label="Started">{{ h.startedAt ? (h.startedAt | date: 'd MMM y') : '—' }}</td>
+              <td data-label="Expires">{{ h.endsAt ? (h.endsAt | date: 'd MMM y') : '—' }}</td>
+              <td data-label="Payment">
+                <ng-container *ngIf="h.payment; else modeOnly">
+                  <b>{{ money(h.payment.received) }}</b> · {{ modeLabels[h.payment.mode || h.mode] || h.mode }}
+                  <span class="pl-sub">{{ h.payment.date | date: 'd MMM y' }} · <span class="pa-paid">{{ h.payment.status }}</span></span>
+                </ng-container>
+                <ng-template #modeOnly><span class="ap-muted">{{ h.mode ? (modeLabels[h.mode] || h.mode) : 'Not recorded' }}</span></ng-template>
+              </td>
+              <td data-label="Reference">
+                {{ h.payment?.reference || '—' }}
+                <a *ngIf="h.payment?.receipt" [href]="receiptUrl(h.payment.receipt)" target="_blank" rel="noopener" class="pa-receipt"><i class="fa-solid fa-paperclip"></i> Receipt</a>
+              </td>
+              <td data-label="By / remarks">{{ h.payment?.by || '—' }}<span class="pl-sub" *ngIf="h.payment?.remarks">{{ h.payment.remarks }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+  </section>
+</div>

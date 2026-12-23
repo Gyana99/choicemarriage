@@ -1,0 +1,276 @@
+// Profile photo crop modal — same look and rules as the registration page's
+// "Profile Pictures" crop editor (setup-account.component.scss: .pb-crop-*, .pb-photo-drop).
+
+:host { display: block; }
+
+.pb-crop-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid rgba(189, 38, 60, 0.1);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: linear-gradient(135deg, var(--primary-tint) 0%, #fff 70%);
+  .modal-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--text-primary);
+  }
+}
+.pb-crop-head__icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--primary-gradient);
+  color: #fff;
+  font-size: 1.05rem;
+  box-shadow: 0 8px 18px rgba(189, 38, 60, 0.28);
+}
+.pb-crop-head__text { flex: 1 1 auto; min-width: 0; }
+.pb-crop-head__step { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.8125rem; font-weight: 500; }
+.pb-crop-close {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(189, 38, 60, 0.14);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease), transform var(--dur) var(--ease);
+  &:hover:not(:disabled) { color: var(--primary); background: var(--primary-tint); transform: rotate(90deg); }
+  &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+}
+.pb-crop-body { min-width: 0; padding: 18px; background: #fcf8f8; }
+
+// ---- 1. choose ----
+.pb-photo-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 28px 18px 22px;
+  border: 2px dashed rgba(189, 38, 60, 0.32);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: 0 10px 26px rgba(66, 71, 71, 0.06);
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background var(--dur), transform var(--dur) var(--ease);
+  &:hover, &:focus-within, &.is-over { border-color: var(--primary); background: var(--primary-tint); }
+  &.is-over { transform: scale(1.01); }
+  .pb-btn { margin-top: 4px; }
+  .pb-hint { margin-top: 4px; text-align: center; }
+}
+.pb-photo-drop__icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--primary-tint);
+  color: var(--primary);
+  font-size: 1.75rem;
+  box-shadow: 0 0 0 8px rgba(189, 38, 60, 0.06);
+}
+.pb-photo-drop__title { font-weight: 700; color: var(--text-primary); text-align: center; }
+.pb-photo-drop__or { color: var(--text-secondary); font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.pb-photo-tips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 460px;
+  margin: 14px auto 0;
+  padding: 0;
+  list-style: none;
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: var(--radius-pill);
+    background: #fff;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(66, 71, 71, 0.06);
+    i { color: var(--success); }
+  }
+}
+// keyboard users: the hidden input sits inside the label's flow, show focus on the label
+#pbCropPick:focus-visible + .pb-photo-drop,
+#pbCropPickAgain:focus-visible + label { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+
+// ---- 2. crop tools ----
+.pb-crop-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+  margin: 0 auto 14px;
+  padding: 10px 12px;
+  max-width: 760px;
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(66, 71, 71, 0.06);
+}
+.pb-crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 220px;
+  max-width: 320px;
+  input[type='range'] {
+    flex: 1 1 auto;
+    min-width: 0;
+    accent-color: var(--primary);
+    height: 32px;
+    cursor: pointer;
+  }
+}
+.pb-crop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+.pb-crop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised-sm);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  &:hover:not(:disabled) { color: var(--primary); border-color: var(--primary); }
+  &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+  &.is-on { background: var(--primary-tint); border-color: var(--primary); color: var(--primary-dark); }
+}
+
+// Cropper gets the room; preview is a smaller side panel (stacked on phones)
+.pb-crop-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  max-width: 760px;
+  margin-inline: auto;
+  @media (min-width: 768px) { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; }
+}
+.pb-crop-box {
+  min-width: 0;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(66, 71, 71, 0.06);
+  text-align: left;
+  image-cropper { max-height: min(55vh, 480px); border-radius: var(--radius-sm); background: #e9ebea; }
+}
+.pb-crop-tag {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-tint);
+  color: var(--primary-dark);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  &--ok { background: var(--success-tint); color: var(--success); }
+}
+.pb-crop-preview {
+  display: block !important; // a site-wide rule forces img { display: inline }
+  width: 100%;
+  max-width: 220px;
+  aspect-ratio: 3 / 4;
+  margin: 0 auto 6px;
+  object-fit: cover;
+  border: 3px solid #fff;
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 24px rgba(189, 38, 60, 0.16);
+  @media (max-width: 767.98px) { max-width: 160px; }
+}
+.pb-crop-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  margin-top: 14px;
+  .is-disabled { opacity: 0.5; pointer-events: none; }
+}
+.pb-error { margin: 12px auto 0; max-width: 560px; }
+
+// ---- footer: Cancel / Save + upload progress ----
+.pb-crop-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 18px;
+  border-top: 1px solid #f0e6e7;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  background: #fff;
+  .pb-btn { flex: 0 1 auto; min-width: 120px; }
+  @media (max-width: 480px) { .pb-btn { flex: 1 1 0; min-width: 0; } }
+}
+.pb-crop-upload {
+  flex: 1 1 100%;
+  margin: 0 0 4px;
+}
+.pb-crop-upload__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  i { color: var(--primary); }
+  strong { color: var(--primary-dark); }
+}
+.pb-crop-progress {
+  flex: 1 1 100%;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 50px;
+  background: rgba(189, 38, 60, 0.1);
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary-gradient);
+    transition: width 0.2s linear;
+    &.is-indeterminate { animation: pb-crop-indet 1.2s ease-in-out infinite; }
+  }
+}
+@keyframes pb-crop-indet {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb-crop-progress span.is-indeterminate { animation: none; }
+  .pb-crop-close, .pb-photo-drop { transition: none; }
+  .pb-crop-close:hover:not(:disabled), .pb-photo-drop.is-over { transform: none; }
+}

@@ -1,0 +1,58 @@
+<div class="pb-recover">
+  <ng-container *ngIf="isTokenValid; else resetLinkexpired">
+    <header class="pb-recover__head">
+      <span class="pb-icon-disc" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
+      <h1>Set a new password</h1>
+      <p>{{ 'Choose a new password for your {brand} account.' | brand }}</p>
+    </header>
+
+    <form class="pb-form pb-recover__form" [formGroup]="changePasswordForm" (ngSubmit)="changePassword()" novalidate>
+      <div>
+        <label class="pb-label" for="rp-password">New password</label>
+        <div class="pb-input-icon">
+          <input id="rp-password" class="pb-field" [type]="hide ? 'text' : 'password'" formControlName="password"
+            autocomplete="new-password" placeholder="New password" />
+          <button type="button" class="pb-input-icon__btn" (click)="hide = !hide" [attr.aria-label]="hide ? 'Hide password' : 'Show password'">
+            <i class="fa-regular" [ngClass]="hide ? 'fa-eye-slash' : 'fa-eye'" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+      <div>
+        <label class="pb-label" for="rp-confirm">Confirm new password</label>
+        <input id="rp-confirm" class="pb-field" [type]="hide ? 'text' : 'password'" formControlName="confrim_password"
+          autocomplete="new-password" placeholder="Re-enter new password" />
+        <p class="pb-error" role="alert"
+          *ngIf="changePasswordForm.value.confrim_password && changePasswordForm.value.password !== changePasswordForm.value.confrim_password">
+          Passwords do not match.
+        </p>
+      </div>
+
+      <div>
+        <label class="pb-label" for="rp-captcha">Captcha code</label>
+        <div class="pb-captcha">
+          <div class="pb-captcha__box">
+            <img [src]="imageElement" alt="Captcha code image. Use refresh to get a new code." width="180" height="52" />
+          </div>
+          <button type="button" class="pb-btn pb-btn--secondary pb-btn--icon" (click)="renderCaptcha()" aria-label="Refresh captcha">
+            <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+          </button>
+        </div>
+        <input id="rp-captcha" class="pb-field mt-3" type="text" inputmode="numeric" maxlength="6" autocomplete="off"
+          formControlName="capcha" placeholder="Enter captcha code" />
+      </div>
+
+      <button type="submit" class="pb-btn pb-btn--primary pb-btn--block" [disabled]="!changePasswordForm.valid">
+        Change Password
+      </button>
+    </form>
+  </ng-container>
+</div>
+
+<ng-template #resetLinkexpired>
+  <div class="pb-empty">
+    <span class="pb-empty__icon" aria-hidden="true"><i class="fa-regular fa-clock"></i></span>
+    <h3>Reset link expired</h3>
+    <p>This password reset link is no longer valid. Please request a new one.</p>
+    <a class="pb-btn pb-btn--primary mt-2" routerLink="/auth/forgot_password">Request a new link</a>
+  </div>
+</ng-template>

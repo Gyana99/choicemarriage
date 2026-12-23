@@ -1,0 +1,26 @@
+<pb-search-page icon="fa-solid fa-id-card" title="Search by Profile ID"
+  lead="Enter a unique member profile ID to find a specific profile.">
+  <form class="pb-kw pb-search-card" (ngSubmit)="search()" novalidate>
+    <label class="pb-label" for="id-input">Profile ID</label>
+    <div class="pb-kw__field" [class.is-invalid]="error">
+      <i class="fa-solid fa-id-card pb-kw__icon" aria-hidden="true"></i>
+      <input id="id-input" class="pb-field pb-kw__id" type="text" name="profileId" [(ngModel)]="profileId"
+        (ngModelChange)="onInput()" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"
+        placeholder="Enter Profile ID, e.g. CMB2D3I8722" enterkeyhint="search"
+        [attr.aria-invalid]="error ? true : null" [attr.aria-describedby]="error ? 'id-err' : 'id-hint'" />
+      <button *ngIf="profileId" type="button" class="pb-kw__clear" (click)="clear()" aria-label="Clear profile ID">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <p *ngIf="error" id="id-err" class="pb-error" role="alert">{{ error }}</p>
+    <p *ngIf="!error" id="id-hint" class="pb-hint">You'll find the ID on every profile card, e.g. CMB2D3I8722.</p>
+
+    <div class="pb-kw__actions">
+      <button type="submit" class="pb-btn pb-btn--primary" [disabled]="busy" [attr.aria-busy]="busy">
+        <span *ngIf="busy" class="pb-spinner" aria-hidden="true"></span>
+        <i *ngIf="!busy" class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        {{ busy ? 'Searching…' : 'Find profile' }}
+      </button>
+    </div>
+  </form>
+</pb-search-page>

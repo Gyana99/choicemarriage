@@ -1,0 +1,149 @@
+<!-- Document upload page in the Upload Photo "studio" design (shared classes: src/styles/_studio.scss) -->
+<div class="pb-studio pb-st pb-dst" [class.is-drag]="dragOver">
+  <!-- ===== page head ===== -->
+  <header class="pb-st-head">
+    <div class="pb-st-head__brand">
+      <span class="pb-st-head__logo" aria-hidden="true"><i [class]="config.icon"></i></span>
+      <div class="pb-st-head__text">
+        <h1>{{ config.title }}</h1>
+        <p>{{ config.lead }}</p>
+      </div>
+    </div>
+    <span class="pb-st-chip" *ngIf="!loading && !loadError" aria-live="polite">{{ files.length }} / {{ limit }} Uploaded</span>
+  </header>
+
+  <!-- ===== frames ===== -->
+  <section class="pb-st-panel" aria-labelledby="pb-dst-title">
+    <div class="pb-st-sec-head">
+      <h2 id="pb-dst-title" class="pb-st-sec-title">Your {{ config.docLabel }} files</h2>
+      <span *ngIf="!loading && !loadError" class="pb-dst-state" [ngClass]="'is-' + overall">
+        <i [class]="overall === 'verified' ? 'fa-solid fa-circle-check' : overall === 'pending' ? 'fa-regular fa-clock' : overall === 'rejected' ? 'fa-solid fa-circle-xmark' : 'fa-regular fa-circle'"
+          aria-hidden="true"></i>
+        {{ overall === 'verified' ? 'Verified' : overall === 'pending' ? 'Under review' : overall === 'rejected' ? 'Not approved' : 'Not uploaded' }}
+      </span>
+    </div>
+
+    <div *ngIf="!loading && overall === 'rejected'" class="pb-st-alert pb-dst-alert pb-dst-rejected" role="alert">
+      <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>
+      <span>
+        <b>Your {{ config.docLabel }} was not approved{{ review?.reviewedAt ? ' on ' + (review?.reviewedAt | date: 'd MMM y') : '' }}.</b>
+        {{ review?.note ? 'Reason: ' + review?.note : '' }} Please upload a new file; it will be reviewed again.
+      </span>
+    </div>
+
+    <div *ngIf="loadError" class="pb-st-alert pb-dst-alert" role="alert">
+      <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+      <span>We couldn't load your {{ config.docLabel }}.</span>
+      <button type="button" class="pb-btn pb-btn--ghost pb-btn--sm" (click)="load()">Retry</button>
+    </div>
+
+    <div *ngIf="loading" class="pb-st-grid pb-dst-grid" aria-busy="true" [attr.aria-label]="'Loading your ' + config.docLabel">
+      <div class="pb-skeleton pb-st-slot-skel" *ngFor="let s of [1, 2, 3]"></div>
+    </div>
+
+    <ul *ngIf="!loading && !loadError" class="pb-st-grid pb-dst-grid">
+      <li *ngFor="let f of frames; let i = index; trackBy: trackFrame">
+        <!-- frame holding a stored file (or the file being uploaded into it) -->
+        <div *ngIf="f.kind === 'file'" class="pb-st-slot pb-dst-slot" [class.is-blurred]="config.sensitive && !revealed">
+          <button *ngIf="f.doc.isImage" type="button" class="pb-st-slot__screen" (click)="openViewer(f.doc)"
+            [attr.aria-label]="'View your ' + config.docLabel + ' larger'">
+            <img pbFallback="image" [src]="f.doc.url" [alt]="'Your uploaded ' + config.docLabel" loading="lazy" />
+          </button>
+          <a *ngIf="!f.doc.isImage" class="pb-st-slot__screen pb-dst-file" [href]="f.doc.url" target="_blank" rel="noopener"
+            [attr.aria-label]="'Open your ' + config.docLabel + ' (' + f.doc.file + ') in a new tab'">
+            <i [class]="f.doc.isPdf ? 'fa-regular fa-file-pdf' : 'fa-regular fa-file-lines'" aria-hidden="true"></i>
+            <span>{{ f.doc.file }}</span>
+          </a>
+          <span class="pb-st-slot__num" aria-hidden="true">{{ i + 1 }}</span>
+          <button *ngIf="config.sensitive && f.doc.isImage" type="button" class="pb-st-slot__del pb-dst-eye"
+            (click)="revealed = !revealed" [attr.aria-label]="revealed ? 'Hide document' : 'Show document'"
+            [attr.aria-pressed]="revealed">
+            <i [class]="revealed ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'" aria-hidden="true"></i>
+          </button>
+          <button *ngIf="f.doc.isImage" type="button" class="pb-st-slot__del pb-dst-crop" [class.is-second]="config.sensitive"
+            (click)="recrop(f.doc)" [disabled]="busy" [attr.aria-label]="'Crop your ' + config.docLabel + ' and upload it again'"
+            title="Crop & Scroll">
+            <i class="fa-solid fa-crop-simple" aria-hidden="true"></i>
+          </button>
+          <div class="pb-st-slot__controls pb-dst-controls">
+            <span class="pb-st-slot__set" [class.is-ok]="f.doc.status === 'verified'" [class.is-wait]="f.doc.status === 'pending'" [class.is-bad]="f.doc.status === 'rejected'">
+              <ng-container *ngIf="f.doc.status === 'verified'"><i class="fa-solid fa-check" aria-hidden="true"></i> Verified</ng-container>
+              <ng-container *ngIf="f.doc.status === 'pending'"><i class="fa-regular fa-clock" aria-hidden="true"></i> Under review</ng-container>
+              <ng-container *ngIf="f.doc.status === 'rejected'"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Not approved</ng-container>
+            </span>
+            <button type="button" class="pb-st-slot__set" (click)="openGallery()" [disabled]="busy"
+              [attr.aria-label]="'Replace ' + config.docLabel + ' ' + (i + 1)">
+              <i class="fa-solid fa-rotate" aria-hidden="true"></i> Replace
+            </button>
+          </div>
+          <!-- uploading a replacement into this frame -->
+          <div *ngIf="busy && !hasFreeSlot && i === 0" class="pb-dst-progress" role="status" aria-live="polite">
+            <img *ngIf="previewUrl" [src]="previewUrl" alt="" />
+            <span class="pb-dst-progress__ring" aria-hidden="true"></span>
+            <strong>{{ progress === null ? 'Uploading…' : progress + '%' }}</strong>
+          </div>
+        </div>
+
+        <!-- empty frame: add a file -->
+        <button *ngIf="f.kind === 'empty'" type="button" class="pb-st-slot pb-st-slot--empty" (click)="openGallery()"
+          [disabled]="busy">
+          <span class="pb-st-slot__num" aria-hidden="true">{{ i + 1 }}</span>
+          <ng-container *ngIf="!busy">
+            <span class="pb-st-plus" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
+            <span class="pb-st-slot__add">Add {{ config.docLabel }}</span>
+          </ng-container>
+          <span *ngIf="busy" class="pb-dst-progress" role="status" aria-live="polite">
+            <img *ngIf="previewUrl" [src]="previewUrl" alt="" />
+            <span class="pb-dst-progress__ring" aria-hidden="true"></span>
+            <strong>{{ progress === null ? 'Uploading…' : progress + '%' }}</strong>
+          </span>
+        </button>
+
+        <!-- frame the server cannot hold yet -->
+        <div *ngIf="f.kind === 'locked'" class="pb-st-slot pb-st-slot--empty pb-dst-locked" aria-disabled="true">
+          <span class="pb-st-slot__num" aria-hidden="true">{{ i + 1 }}</span>
+          <span class="pb-st-plus" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
+          <span class="pb-st-slot__add">More files coming soon</span>
+        </div>
+      </li>
+    </ul>
+
+    <ul class="pb-st-tips">
+      <li *ngFor="let tip of config.tips"><i class="fa-solid fa-check" aria-hidden="true"></i><span>{{ tip }}</span></li>
+      <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>You can crop and straighten the image before it uploads.</span></li>
+      <li class="pb-st-tips__drop"><i class="fa-solid fa-check" aria-hidden="true"></i><span>On a computer you can also drag &amp; drop the file anywhere on this page.</span></li>
+    </ul>
+  </section>
+
+  <!-- ===== action dock: camera / gallery / next ===== -->
+  <div class="pb-st-dock">
+    <button type="button" class="pb-st-src" (click)="openCamera()" [disabled]="busy || loading"
+      [attr.aria-label]="'Take a photo of your ' + config.docLabel">
+      <i class="fa-solid fa-camera" aria-hidden="true"></i><span>Camera</span>
+    </button>
+    <button type="button" class="pb-st-src" (click)="openGallery()" [disabled]="busy || loading"
+      [attr.aria-label]="'Choose your ' + config.docLabel + ' file'">
+      <i class="fa-regular fa-images" aria-hidden="true"></i><span>Gallery</span>
+    </button>
+    <a class="pb-st-next" [routerLink]="config.next.route">
+      <span>{{ config.next.label }}</span>
+      <span class="pb-st-next__arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+    </a>
+  </div>
+
+  <input #galleryInput type="file" [accept]="accept" hidden (change)="onInput($event)" />
+  <input #cameraInput type="file" [accept]="accept" capture="environment" hidden (change)="onInput($event)" />
+
+  <div class="pb-st-dropzone" *ngIf="dragOver" aria-hidden="true">
+    <span><i class="fa-solid fa-cloud-arrow-up"></i> Drop your {{ config.docLabel }} to upload</span>
+  </div>
+</div>
+
+<!-- lightbox (styles: .pb-up-viewer in _upload.scss) -->
+<div *ngIf="viewer" class="pb-up-viewer" role="dialog" aria-modal="true" [attr.aria-label]="'Your ' + config.docLabel"
+  (click)="closeViewer()">
+  <img pbFallback="image" [src]="viewer.url" [alt]="'Your uploaded ' + config.docLabel" (click)="$event.stopPropagation()" />
+  <button type="button" class="pb-up-viewer__close" (click)="closeViewer()" aria-label="Close">
+    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+  </button>
+</div>

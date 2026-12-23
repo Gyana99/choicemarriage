@@ -1,0 +1,121 @@
+// the tiles size themselves to the section's own width (the member sidebar narrows it on desktop)
+.pb-matches { display: block; min-width: 0; container: matches / inline-size; }
+
+// compact heading bar (global .pb-bar look) with "See all" on the right
+.pb-matches__head {
+  flex-wrap: nowrap;
+  // same height with or without the "See all" link (link 36px + 2×6px padding + border)
+  min-height: 50px;
+  margin-bottom: 10px;
+  padding: 6px 6px 6px 16px;
+  h2 {
+    min-width: 0;
+    line-height: 1.25;
+    &::before { flex: none; } // keep the accent bar when a long title wraps
+    @media (max-width: 360px) { font-size: 0.9rem; }
+  }
+  @media (max-width: 480px) { padding-left: 12px; }
+  @media (pointer: coarse) { min-height: 50px; }
+}
+// right side of the heading bar: See all + Previous/Next
+.pb-matches__tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pb-matches__nav { display: flex; gap: 6px; }
+.pb-matches__arrow {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(189, 38, 60, 0.18);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--primary);
+  font-size: 0.8rem;
+  box-shadow: 0 2px 6px rgba(66, 71, 71, 0.08);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  &:hover:not(:disabled) { background: var(--primary); color: #fff; }
+  &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+  &:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+  @media (pointer: coarse) and (min-width: 768px) { width: 40px; height: 40px; }
+}
+.pb-matches__all {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background var(--dur) var(--ease);
+  i { font-size: 0.75rem; transition: transform var(--dur) var(--ease); }
+  &:hover { background: var(--primary-tint); color: var(--primary-dark); i { transform: translateX(3px); } }
+  &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+  @media (pointer: coarse) and (min-width: 768px) { min-height: 40px; }
+}
+
+.pb-empty { padding-block: 24px; }
+
+// ---------- tile carousel ----------
+// --cards = full tiles in view; the extra 0.2–0.3 shows part of the next tile as a scroll hint.
+.pb-tile-rail {
+  position: relative;
+  --gap: 10px;
+  --cards: 2.2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--cards) - 1) * var(--gap)) / var(--cards));
+  gap: var(--gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2px;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 2px 10px;
+  // scrolling stays (touch, trackpad, Prev/Next), the bar is hidden
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+  > * { scroll-snap-align: start; min-width: 0; }
+}
+.pb-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+  gap: 12px;
+}
+// Angular 14 doesn't scope selectors inside @container: classes are doubled to win over the base rule
+@container matches (min-width: 520px) { .pb-tile-rail.pb-tile-rail { --gap: 12px; --cards: 3.25; } }
+@container matches (min-width: 940px) { .pb-tile-rail.pb-tile-rail { --cards: 4.25; } }
+@container matches (min-width: 1160px) { .pb-tile-rail.pb-tile-rail { --gap: 14px; --cards: 5.25; } }
+@container matches (min-width: 1540px) { .pb-tile-rail.pb-tile-rail { --cards: 6.3; } }
+
+.pb-tile-skel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(66, 71, 71, 0.06);
+  &__photo.pb-skeleton { aspect-ratio: 6 / 5; border-radius: 0; }
+  &__body { display: grid; gap: 6px; padding: 10px; }
+}
+
+// small phones: tighter gaps so the title keeps its room
+// ("See all" drops its arrow icon here; the chevron buttons beside it already show direction)
+@media (max-width: 400px) {
+  .pb-matches__tools { gap: 4px; }
+  .pb-matches__nav { gap: 4px; }
+  .pb-matches__all {
+    padding: 0 8px;
+    i { display: none; }
+  }
+}

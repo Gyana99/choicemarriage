@@ -1,0 +1,53 @@
+<section class="pb-act" [attr.aria-busy]="state === 'loading'">
+  <header class="pb-act__head">
+    <span class="pb-act__drop" [class.pb-act__drop--gold]="iconAccent === 'gold'" aria-hidden="true"><i [class]="icon"></i></span>
+    <div class="pb-act__intro">
+      <h1>{{ title }}</h1>
+      <p *ngIf="lead">{{ lead }}</p>
+    </div>
+    <span class="pb-act__count" *ngIf="state === 'ready' && count !== null" aria-live="polite">
+      {{ count }} {{ count === 1 ? countNoun : countNoun + 's' }}
+    </span>
+  </header>
+
+  <ng-content select="[pbActivityToolbar]"></ng-content>
+
+  <!-- loading: card-shaped skeletons (no full-page blocker) -->
+  <div class="pb-cc-grid" *ngIf="state === 'loading'" aria-label="Loading">
+    <div class="pb-cc-skel" *ngFor="let s of skeletons">
+      <div class="pb-skeleton"></div>
+      <div class="pb-cc-skel__body">
+        <div class="pb-skeleton" style="height: 16px; width: 55%"></div>
+        <div class="pb-skeleton" style="height: 11px; width: 80%"></div>
+        <div class="pb-skeleton" style="height: 11px; width: 70%"></div>
+        <div class="pb-skeleton" style="height: 11px; width: 60%"></div>
+        <div class="pb-skeleton" style="height: 30px; width: 45%; margin-left: auto; border-radius: 999px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pb-empty pb-act__state" *ngIf="state === 'error'" role="alert">
+    <span class="pb-empty__icon pb-act__state-icon" aria-hidden="true"><i class="fa-solid fa-cloud-bolt"></i></span>
+    <h3>We couldn't load this list</h3>
+    <p>Please check your connection and try again.</p>
+    <button type="button" class="pb-btn pb-btn--primary pb-btn--sm" (click)="retry.emit()">
+      <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Try again
+    </button>
+  </div>
+
+  <div class="pb-empty pb-act__state" *ngIf="state === 'empty'">
+    <span class="pb-empty__icon pb-act__state-icon" aria-hidden="true"><i [class]="emptyIcon"></i></span>
+    <h3>{{ emptyTitle }}</h3>
+    <p *ngIf="emptyText">{{ emptyText }}</p>
+    <div class="pb-act__empty-actions" *ngIf="emptyLink || emptyLink2">
+      <a *ngIf="emptyLink2" class="pb-btn pb-btn--secondary pb-btn--sm" [routerLink]="emptyLink2">{{ emptyLink2Label }}</a>
+      <a *ngIf="emptyLink" class="pb-btn pb-btn--primary pb-btn--sm" [routerLink]="emptyLink">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> {{ emptyLinkLabel }}
+      </a>
+    </div>
+  </div>
+
+  <div class="pb-cc-grid" *ngIf="state === 'ready'">
+    <ng-content></ng-content>
+  </div>
+</section>

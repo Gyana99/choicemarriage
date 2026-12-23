@@ -1,0 +1,5 @@
+@use '../../approve/approval-page';
+@use '../plan-kit/plan-pages';
+
+.col-sl { width: 64px; color: #64748b; }
+.ap-modal .pl-field + .pl-switch { margin-top: 18px; }

@@ -1,0 +1,29 @@
+<pb-search-page icon="fa-solid fa-font" title="Keyword Search" lead="Find potential matches using relevant keywords.">
+  <form ngNoForm class="pb-kw pb-search-card" [action]="action" method="post" (submit)="onSubmit($event)" novalidate>
+    <label class="pb-label" for="kw-input">Keyword</label>
+    <div class="pb-kw__field" [class.is-invalid]="error">
+      <i class="fa-solid fa-magnifying-glass pb-kw__icon" aria-hidden="true"></i>
+      <input #kw id="kw-input" class="pb-field" type="text" name="keyword" maxlength="100" autocomplete="off"
+        placeholder="Enter a keyword to search" enterkeyhint="search" (input)="onInput()"
+        [attr.aria-invalid]="error ? true : null" [attr.aria-describedby]="error ? 'kw-err' : 'kw-hint'" />
+      <button *ngIf="hasValue" type="button" class="pb-kw__clear" (click)="clear()" aria-label="Clear keyword">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <p *ngIf="error" id="kw-err" class="pb-error" role="alert">{{ error }}</p>
+    <p *ngIf="!error" id="kw-hint" class="pb-hint">For example a community, city or profession.</p>
+
+    <label class="pb-kw__photo">
+      <input type="checkbox" name="photo_search" value="photo_search" />
+      <span>Only profiles with a photo</span>
+    </label>
+
+    <div class="pb-kw__actions">
+      <button type="submit" class="pb-btn pb-btn--primary" [disabled]="submitting" [attr.aria-busy]="submitting">
+        <span *ngIf="submitting" class="pb-spinner" aria-hidden="true"></span>
+        <i *ngIf="!submitting" class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        {{ submitting ? 'Searching…' : 'Search' }}
+      </button>
+    </div>
+  </form>
+</pb-search-page>

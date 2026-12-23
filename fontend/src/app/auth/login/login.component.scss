@@ -1,0 +1,12 @@
+.pb-login {
+  display: grid;
+  gap: 16px;
+}
+
+.pb-login__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: -4px;
+}

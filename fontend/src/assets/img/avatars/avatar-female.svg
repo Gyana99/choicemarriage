@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Default bride avatar">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="25%" r="85%">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#fbeef0"/><stop offset="1" stop-color="#f3d3d8"/>
+    </radialGradient>
+    <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d6384b" stop-opacity="0.6"/><stop offset="1" stop-color="#a91e34" stop-opacity="0.8"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" fill="url(#bg)"/>
+  <path d="M70 150c-6-34 0-78 22-98 14-12 42-12 56 0 22 20 28 64 22 98z" fill="#a91e34" opacity="0.55"/>
+  <circle cx="120" cy="100" r="38" fill="url(#fg)"/>
+  <circle cx="120" cy="88" r="3.5" fill="#d88722"/>
+  <path d="M36 226c6-48 40-76 84-76s78 28 84 76z" fill="url(#fg)"/>
+  <ellipse cx="86" cy="58" rx="40" ry="16" fill="#ffffff" opacity="0.45"/>
+</svg>

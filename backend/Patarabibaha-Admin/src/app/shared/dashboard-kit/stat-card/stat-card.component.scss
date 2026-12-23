@@ -1,0 +1,135 @@
+@use '../pb-theme' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+@include tone-classes;
+
+.pb-card {
+  --tone: #{$brand};
+  --tone-soft: rgba(255, 71, 66, 0.12);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: $radius;
+  background: $surface;
+  box-shadow: $shadow;
+  overflow: hidden;
+  animation: pb-rise 0.4s ease both;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--tone), transparent);
+    opacity: 0.85;
+  }
+
+  &.is-link {
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      outline: none;
+      transform: translateY(-3px);
+      box-shadow: $shadow-hover;
+    }
+  }
+}
+
+.pb-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.pb-card__icon {
+  @include icon-badge;
+}
+
+.pb-growth {
+  @include growth-chip;
+}
+
+.pb-card__value {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-card__title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: $ink-2;
+}
+
+.pb-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 2px;
+  min-width: 0;
+}
+
+.pb-card__note {
+  min-width: 0;
+  font-size: 0.72rem;
+  color: $muted;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pb-scope {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+
+  &.is-life {
+    color: $muted;
+    background: #f1f5f9;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .pb-card {
+    padding: 12px;
+  }
+
+  .pb-card__value {
+    font-size: 1.25rem;
+  }
+
+  .pb-card__foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pb-card__note {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-card {
+    animation: none;
+  }
+}

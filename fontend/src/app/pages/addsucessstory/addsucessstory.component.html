@@ -1,0 +1,131 @@
+<div class="pb-as">
+  <a class="pb-as__back" routerLink="/success_story"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Success Stories</a>
+
+  <header class="pb-as__head">
+    <span class="pb-as__drop" aria-hidden="true"><i class="fa-solid fa-ring"></i></span>
+    <div>
+      <h1>Share Your Beautiful Love Story</h1>
+      <p>Your journey could inspire someone else's beautiful beginning.</p>
+    </div>
+  </header>
+
+  <!-- ================= thank you ================= -->
+  <section *ngIf="done" class="pb-as__done" role="status">
+    <span class="pb-as__done-icon" aria-hidden="true"><i class="fa-solid fa-heart-circle-check"></i></span>
+    <h2>Thank You for Sharing Your Beautiful Journey!</h2>
+    <p>Your story has been submitted for review. Our team will check it before it appears on the Success Stories page.</p>
+    <div class="pb-as__done-actions">
+      <a class="pb-btn pb-btn--secondary" routerLink="/success_story"><i class="fa-regular fa-heart" aria-hidden="true"></i> View success stories</a>
+      <button type="button" class="pb-btn pb-btn--primary" (click)="shareAnother()">Share another story</button>
+    </div>
+  </section>
+
+  <!-- ================= form ================= -->
+  <form *ngIf="!done" class="pb-as__form" [formGroup]="successstorybyuser" (ngSubmit)="submit()" novalidate>
+    <!-- couple -->
+    <section class="pb-as__card" aria-labelledby="as-couple">
+      <h2 id="as-couple" class="pb-as__title"><span><i class="fa-solid fa-user-group" aria-hidden="true"></i></span> Couple details</h2>
+
+      <div class="pb-as__couple">
+        <div class="pb-as__person">
+          <img pbFallback="profile" [pbGender]="myGender" [src]="myImage ? url + myImage : ''" alt="" width="64" height="64" />
+          <div><small>You</small><strong>{{ myName || myId }}</strong><span>{{ myId }}</span></div>
+        </div>
+        <span class="pb-as__heart" aria-hidden="true"><i class="fa-solid fa-heart"></i></span>
+        <div class="pb-as__person" [class.is-empty]="!partner">
+          <img pbFallback="profile" [pbGender]="partner?.gender" [src]="partner?.image ? url + partner?.image : ''" alt="" width="64" height="64" />
+          <div><small>Your partner</small><strong>{{ partner?.name || 'Add your partner below' }}</strong><span>{{ partner?.id }}</span></div>
+        </div>
+      </div>
+
+      <div class="pb-as__grid">
+        <div class="pb-as__field" [class.is-invalid]="showError('dta') || ['notfound','self','same-gender','error'].includes(partnerLookup)">
+          <label class="pb-label" for="as-partner-id">Partner's profile ID <span class="pb-req" aria-hidden="true">*</span></label>
+          <div class="pb-as__lookup">
+            <input id="as-partner-id" class="pb-field pb-as__id" formControlName="dta" maxlength="40" autocomplete="off"
+              placeholder="e.g. CMB2D3I8722" (input)="onPartnerIdInput()" (keydown.enter)="$event.preventDefault(); findPartner()"
+              (blur)="!partner && f['dta'].value && findPartner()" aria-describedby="as-partner-msg" />
+            <button type="button" class="pb-btn pb-btn--secondary" (click)="findPartner()" [disabled]="partnerLookup === 'busy'">
+              <span *ngIf="partnerLookup === 'busy'" class="pb-spinner" aria-hidden="true"></span>
+              <i *ngIf="partnerLookup !== 'busy'" class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Find
+            </button>
+          </div>
+          <p id="as-partner-msg" class="pb-error" role="alert" *ngIf="showError('dta') && partnerLookup === 'idle' && !partner">Please enter your partner's profile ID.</p>
+          <p class="pb-error" role="alert" *ngIf="partnerLookup === 'notfound'">We couldn't find a member with this profile ID.</p>
+          <p class="pb-error" role="alert" *ngIf="partnerLookup === 'self'">Please enter your partner's ID, not your own.</p>
+          <p class="pb-error" role="alert" *ngIf="partnerLookup === 'same-gender'">Please enter your partner's profile ID.</p>
+          <p class="pb-error" role="alert" *ngIf="partnerLookup === 'error'">We could not look up this ID. Please try again.</p>
+          <p class="pb-hint" *ngIf="partner"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Partner found</p>
+        </div>
+
+        <div class="pb-as__field" [class.is-invalid]="showError('partner_name')">
+          <label class="pb-label" for="as-partner-name">Partner's name <span class="pb-req" aria-hidden="true">*</span></label>
+          <input id="as-partner-name" class="pb-field" formControlName="partner_name" maxlength="100" placeholder="Name shown with your story" />
+          <p class="pb-error" role="alert" *ngIf="showError('partner_name')">Please enter your partner's name.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- wedding -->
+    <section class="pb-as__card" aria-labelledby="as-wedding">
+      <h2 id="as-wedding" class="pb-as__title"><span><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></span> Wedding information</h2>
+      <div class="pb-as__grid">
+        <div class="pb-as__field" [class.is-invalid]="showError('ring_exchange_date') || (successstorybyuser.errors?.['ringAfterWedding'] && (submitted || f['ring_exchange_date'].touched))">
+          <label class="pb-label" for="as-ring">Ring exchange date <span class="pb-req" aria-hidden="true">*</span></label>
+          <input id="as-ring" type="date" class="pb-field" formControlName="ring_exchange_date" [max]="maxDate" />
+          <p class="pb-error" role="alert" *ngIf="showError('ring_exchange_date') && f['ring_exchange_date'].errors?.['required']">Please choose the ring exchange date.</p>
+          <p class="pb-error" role="alert" *ngIf="showError('ring_exchange_date') && f['ring_exchange_date'].errors?.['future']">This date can't be in the future.</p>
+          <p class="pb-error" role="alert" *ngIf="!f['ring_exchange_date'].errors && successstorybyuser.errors?.['ringAfterWedding'] && (submitted || f['ring_exchange_date'].touched)">The ring exchange should be on or before the wedding date.</p>
+        </div>
+        <div class="pb-as__field" [class.is-invalid]="showError('marriage_date')">
+          <label class="pb-label" for="as-wedding-date">Wedding date <span class="pb-req" aria-hidden="true">*</span></label>
+          <input id="as-wedding-date" type="date" class="pb-field" formControlName="marriage_date" [max]="maxDate" />
+          <p class="pb-error" role="alert" *ngIf="showError('marriage_date') && f['marriage_date'].errors?.['required']">Please choose your wedding date.</p>
+          <p class="pb-error" role="alert" *ngIf="showError('marriage_date') && f['marriage_date'].errors?.['future']">The wedding date can't be in the future.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- story -->
+    <section class="pb-as__card" aria-labelledby="as-story">
+      <h2 id="as-story" class="pb-as__title"><span><i class="fa-regular fa-heart" aria-hidden="true"></i></span> Your beautiful story</h2>
+      <div class="pb-as__field" [class.is-invalid]="showError('life_after_marriage')">
+        <label class="pb-label" for="as-text">Your story <span class="pb-req" aria-hidden="true">*</span></label>
+        <textarea id="as-text" class="pb-field pb-as__textarea" formControlName="life_after_marriage" rows="8"
+          [placeholder]="('Tell us how your beautiful journey began and how {brand} helped you find your life partner.' | brand)"></textarea>
+        <div class="pb-as__meta">
+          <p class="pb-error" role="alert" *ngIf="showError('life_after_marriage')">Please write a few lines about your journey.</p>
+          <span class="pb-as__count" aria-live="polite">{{ storyLength }} characters</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- photo -->
+    <section class="pb-as__card" aria-labelledby="as-photo">
+      <h2 id="as-photo" class="pb-as__title"><span><i class="fa-regular fa-image" aria-hidden="true"></i></span> Wedding photograph <span class="pb-req" aria-hidden="true">*</span></h2>
+      <pb-file-drop [accept]="['image/jpeg', 'image/png', 'image/webp']" acceptLabel="JPG, PNG or WebP, up to 5 MB" [maxBytes]="5242880" label="Drag & drop your wedding photo here"
+        icon="fa-solid fa-camera" [externalError]="showError('wedding_photo') ? 'Please add a wedding photograph.' : ''"
+        cropSlot="Wedding photo" (fileChange)="onPhoto($event)"></pb-file-drop>
+    </section>
+
+    <!-- publication -->
+    <p class="pb-as__review">
+      <i class="fa-solid fa-shield-heart" aria-hidden="true"></i>
+      <span>Your story, your names as entered above and the wedding photograph will be shown publicly on the Success Stories
+        page <strong>after our team reviews and approves it</strong>. Your contact details are never shown. See our
+        <a routerLink="/privacy-policy">privacy policy</a>.</span>
+    </p>
+
+    <div *ngIf="serverError" class="pb-as__alert" role="alert"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ serverError }}</div>
+
+    <div class="pb-as__actions">
+      <a class="pb-btn pb-btn--ghost" routerLink="/success_story">Cancel</a>
+      <button type="button" class="pb-btn pb-btn--secondary" (click)="reset()" [disabled]="busy"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reset</button>
+      <button type="submit" class="pb-btn pb-btn--primary" [disabled]="busy" [attr.aria-busy]="busy">
+        <span *ngIf="busy" class="pb-spinner" aria-hidden="true"></span>
+        <i *ngIf="!busy" class="fa-solid fa-heart" aria-hidden="true"></i>
+        {{ busy ? 'Submitting…' : 'Submit Success Story' }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,648 @@
+// =============================================================
+// My Profile — liquid-glass view/edit page.
+// Forms mirror the Profile Setup page (form-label / form-control /
+// pb-error / pb-subgroup / small-radio), scoped to .pb-mp-form.
+// Mobile first.
+// =============================================================
+
+:host { display: block; }
+
+.pb-mp {
+  display: grid;
+  gap: clamp(14px, 2.2vw, 20px);
+  padding-bottom: 32px;
+  min-width: 0;
+}
+
+// ---------- Glass surface (same recipe as the verification screen) ----------
+.pb-mp-glass {
+  position: relative;
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.66));
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 16px 40px rgba(140, 40, 60, 0.07),
+    0 3px 10px rgba(66, 71, 71, 0.05);
+
+  &::before { // top water-drop reflection
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(120% 45% at 12% -10%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 60%);
+    pointer-events: none;
+  }
+  > * { position: relative; }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: rgba(255, 255, 255, 0.96);
+  }
+}
+
+// ---------- Header ----------
+.pb-mp-head {
+  display: grid;
+  gap: 18px;
+  padding: clamp(18px, 3.5vw, 28px);
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(247, 210, 217, 0.55), rgba(247, 210, 217, 0) 60%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.7));
+
+  @media (min-width: 768px) {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    text-align: left;
+    column-gap: 24px;
+    .pb-mp-head__progress, .pb-mp-head__actions { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1200px) {
+    grid-template-columns: auto minmax(0, 1fr) minmax(260px, 0.8fr);
+    align-items: center;
+    .pb-mp-head__progress { grid-column: auto; }
+  }
+
+  // about twice the old size (116–148px): the photo is the focus of the header
+  &__avatar {
+    position: relative;
+    width: clamp(200px, 58vw, 260px);
+    @media (min-width: 768px) { width: clamp(200px, 22vw, 240px); }
+  }
+  &__info { min-width: 0; width: 100%; container: pbmpinfo / inline-size; }
+  &__name {
+    margin: 0;
+    font-size: clamp(1.35rem, 1.15rem + 1vw, 1.9rem);
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+  &__id {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 0;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(251, 238, 240, 0.9);
+    color: var(--primary-dark);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  // Verified | Private | Public — one compact row, no wrapping on phones
+  &__facts {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 6px;
+    max-width: 100%;
+    margin: 12px 0 0;
+    @media (min-width: 768px) { justify-content: flex-start; gap: 8px; flex-wrap: wrap; }
+  }
+}
+
+.pb-mp-fact {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 6px rgba(66, 71, 71, 0.06);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  i { flex: none; color: var(--primary); }
+  @media (max-width: 340px) { padding: 0 8px; gap: 4px; font-size: 0.72rem; }
+}
+// phones: concise labels ("Verified · Private · Public") so the row never wraps or clips;
+// screen readers still hear the full words
+@media (max-width: 399.98px) {
+  .pb-mp-fact__more {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+}
+// Private / Public switch: the current setting is highlighted; tap the other to change it
+.pb-mp-privacy {
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  i { color: inherit; }
+  &:hover:not(.is-on) { color: var(--primary); border-color: rgba(189, 38, 60, 0.3); }
+  &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+  &.is-on {
+    border: 1px dashed rgba(189, 38, 60, 0.45);
+    background: var(--primary-tint);
+    color: var(--primary-dark);
+    cursor: default;
+  }
+}
+// Profile actions: Upload Photo (primary red) + four white Water Drop glass buttons.
+// Phones: Upload full width, the other four in two equal columns. Tablet up: one wrapping row
+// (a single line wherever it fits).
+.pb-mp-head__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  @media (min-width: 768px) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+
+.pb-mp-act {
+  --btn-h: 46px;
+  min-width: 0;
+  width: 100%;
+  gap: 8px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s, color 0.2s, background 0.2s;
+  i { flex: none; font-size: 0.95em; }
+  span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+  // the four secondary actions: soft white glass
+  &:not(.pb-mp-act--main) {
+    border: 1px solid rgba(189, 38, 60, 0.14);
+    background: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.78));
+    color: var(--text-primary);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -2px 4px rgba(189, 38, 60, 0.04), 0 4px 12px rgba(66, 71, 71, 0.08);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    i { color: var(--primary); }
+    &:hover {
+      color: var(--primary);
+      border-color: rgba(189, 38, 60, 0.32);
+      background: linear-gradient(180deg, #fff, rgba(251, 238, 240, 0.9));
+      box-shadow: inset 0 1px 0 #fff, 0 8px 18px rgba(189, 38, 60, 0.12);
+      transform: translateY(-2px);
+    }
+    &:active { transform: scale(0.98); box-shadow: inset 0 2px 5px rgba(66, 71, 71, 0.1); }
+    &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+  }
+
+  &--main {
+    grid-column: 1 / -1;
+    &:active { transform: scale(0.98); }
+  }
+
+  @media (min-width: 768px) {
+    --btn-h: 44px;
+    width: auto;
+    padding: 0 18px;
+  }
+  @media (max-width: 359.98px) { gap: 6px; padding: 0 8px; font-size: 0.8125rem; }
+  @media (prefers-reduced-motion: reduce) { transition: none; &:hover, &:active { transform: none !important; } }
+}
+
+.pb-mp-status.is-ok { color: var(--success); i { color: var(--success); } }
+.pb-mp-status.is-wait { color: var(--gold); i { color: var(--gold); } }
+
+// Circular glass avatar frame
+.pb-mp-avatar {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 22%, #fff 0 18%, rgba(255, 255, 255, 0) 45%),
+    linear-gradient(145deg, rgba(251, 238, 240, 0.95), rgba(214, 56, 75, 0.25));
+  box-shadow: inset 0 -4px 10px rgba(189, 38, 60, 0.15), 0 12px 26px rgba(189, 38, 60, 0.18);
+  cursor: pointer;
+  &:disabled { cursor: default; }
+  &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 3px; }
+  img {
+    display: block !important;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fbeef0;
+  }
+}
+// Completion
+.pb-mp-head__progress { width: 100%; text-align: left; }
+.pb-mp-progress__label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  strong { color: var(--mp-bar, var(--primary)); transition: color 0.6s var(--ease); }
+}
+.pb-mp-progress {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(228, 229, 228, 0.9);
+  box-shadow: var(--shadow-inset-sm);
+  overflow: hidden;
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    // colour comes from completionColor (red -> amber -> green as the profile fills in)
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0)), var(--mp-bar, var(--primary));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    width: 100%;
+    transform: translateX(-100%);
+    will-change: transform;
+    transition: transform 0.6s var(--ease), background-color 0.6s var(--ease);
+  }
+}
+.pb-mp-missing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  &__title { font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); margin-right: 2px; }
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px dashed #e2b6be;
+    border-radius: var(--radius-pill);
+    background: rgba(251, 238, 240, 0.65);
+    color: var(--primary-dark);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    &:hover { background: #fff; color: var(--primary); }
+    i { font-size: 0.65rem; }
+  }
+}
+
+// ---------- Two tabs: Basic Information / Partner Preferences (Water Drop pill bar, scrolls with the page) ----------
+.pb-mp-tabs {
+  justify-self: center;
+  width: min(100%, 560px);
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-pill);
+  background: rgba(250, 250, 250, 0.88);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 #fff, 0 8px 20px rgba(66, 71, 71, 0.08);
+  @media (max-width: 767.98px) { width: 100%; }
+
+  &__track { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.22s var(--ease), color 0.22s, box-shadow 0.22s, transform 0.22s var(--ease);
+    i { flex: none; color: var(--primary); transition: color 0.22s; }
+    span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    &:hover:not(.is-active) { background: #fff; box-shadow: 0 2px 8px rgba(66, 71, 71, 0.08); }
+    &:active { transform: scale(0.98); }
+    &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: -3px; }
+    &.is-active {
+      background: var(--primary-gradient);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -2px 6px rgba(120, 20, 35, 0.2), 0 6px 14px rgba(189, 38, 60, 0.25);
+      i { color: #fff; }
+    }
+    @media (max-width: 380px) { gap: 6px; padding: 0 8px; font-size: 0.78rem; }
+    @media (max-width: 330px) { font-size: 0.74rem; padding: 0 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { &__item { transition: none; } }
+}
+
+// each tab panel keeps the page rhythm between its section cards; fades in when its tab is chosen
+.pb-mp-panel {
+  display: grid;
+  gap: inherit;
+  min-width: 0;
+  animation: pb-mp-panel-in 0.28s var(--ease) both;
+  &[hidden] { display: none; }
+}
+@keyframes pb-mp-panel-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pb-mp-panel { animation: none; } }
+.pb-mp-pref { min-width: 0; }
+
+// ---------- Sections ----------
+.pb-mp-sec {
+  padding: clamp(16px, 3vw, 26px);
+  scroll-margin-top: 150px;
+  transition: box-shadow 0.25s var(--ease);
+  &.is-editing { box-shadow: inset 0 1px 0 #fff, 0 0 0 2px rgba(214, 56, 75, 0.25), 0 18px 40px rgba(140, 40, 60, 0.1); }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      font-size: clamp(1.02rem, 0.96rem + 0.35vw, 1.2rem);
+      font-weight: 700;
+    }
+  }
+  &__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    background:
+      radial-gradient(circle at 30% 25%, #fff 0 14%, rgba(255, 255, 255, 0) 36%),
+      linear-gradient(145deg, rgba(251, 238, 240, 0.95), rgba(214, 56, 75, 0.22));
+    box-shadow: inset 0 -2px 5px rgba(189, 38, 60, 0.12), 0 4px 10px rgba(189, 38, 60, 0.12);
+    color: var(--primary);
+    font-size: 0.9rem;
+  }
+  &__edit { margin-left: auto; }
+}
+
+// View mode
+.pb-mp-dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px 18px;
+  margin: 0;
+  @media (min-width: 576px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 1440px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  &__row {
+    min-width: 0;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    background: rgba(241, 241, 241, 0.7);
+    box-shadow: var(--shadow-inset-sm);
+  }
+  dt {
+    margin: 0 0 2px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+  dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+    &.is-empty { color: #9a9e9e; font-weight: 500; font-style: italic; }
+  }
+
+  // Brothers / sisters counts: always two per row on wider screens, one on mobile
+  &--pairs {
+    margin-top: 10px;
+    @media (min-width: 1440px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}
+
+.pb-mp-about {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  &.is-empty { color: #9a9e9e; font-style: italic; }
+}
+.pb-mp-about__label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+
+.pb-mp-note { margin: 0 0 12px; color: var(--text-secondary); }
+
+// Photos
+.pb-mp-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 110px), 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+  &__item {
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    background: #fbeef0;
+    box-shadow: 0 6px 14px rgba(66, 71, 71, 0.08);
+    cursor: zoom-in;
+    img { display: block !important; width: 100%; height: 100%; object-fit: cover; }
+    &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+  }
+  // Upload / Manage side by side on one row at every width, equal width + height
+  &__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 10px;
+    max-width: 560px;
+    .pb-btn {
+      width: 100%;
+      min-width: 0;
+      height: auto;
+      min-height: 48px;
+      padding-inline: 12px;
+      white-space: normal;
+      line-height: 1.25;
+      text-align: center;
+      justify-content: center;
+      span { min-width: 0; }
+      i { flex: 0 0 auto; }
+    }
+  }
+  // new photos: shown straight after upload, labelled until an admin approves them
+  &__wait {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 3px 6px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.92);
+    color: #9a5b12;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(66, 71, 71, 0.12);
+  }
+}
+
+// ---------- Edit forms (same rules as the Profile Setup page) ----------
+.pb-mp-form {
+  .row { --bs-gutter-x: 1.25rem; }
+  .row > [class*='col'] { min-width: 0; }
+
+  .form-label { display: block; font-size: var(--fs-label); font-weight: 700; color: var(--text-primary); margin-bottom: 7px; }
+  .form-control { font-size: 0.9375rem; }
+  ::ng-deep .pb-select__trigger { font-size: 0.9375rem; }
+  textarea.form-control { min-height: 120px; line-height: 1.5; }
+  input[type='date'].form-control { min-height: 48px; }
+
+  .pb-error {
+    display: block;
+    margin: 6px 2px 0;
+    color: var(--primary-dark);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .form-control.ng-invalid.ng-touched:not(select) {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-field), 0 0 0 1px var(--primary);
+  }
+  .pb-hint { margin: 6px 0 0; color: var(--text-secondary); font-size: 0.8125rem; }
+
+  .small-radio { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  ::ng-deep .small-radio .mat-radio-button ~ .mat-radio-button { margin-left: 0; }
+  ::ng-deep .small-radio .mat-radio-label { min-height: 44px; }
+  mat-radio-group.ng-invalid.ng-touched { border-radius: var(--radius-sm); box-shadow: 0 0 0 1px var(--primary); }
+}
+
+.pb-subgroup {
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #e3e5e4;
+  border-radius: var(--radius-md);
+  background: rgba(250, 250, 250, 0.8);
+  min-width: 0;
+  > legend { float: none; width: auto; margin: 0 0 10px; padding: 0; }
+  @media (min-width: 768px) { padding: 16px 18px; }
+}
+
+// Read-only verified fields with a "Request change" button
+.pb-mp-locked {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  .form-control { flex: 1 1 auto; min-width: 0; background: rgba(241, 241, 241, 0.9); color: var(--text-secondary); }
+  .pb-btn { flex: none; }
+  @media (max-width: 420px) {
+    flex-direction: column;
+    .pb-btn { width: 100%; }
+  }
+}
+
+.pb-mp-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(226, 228, 227, 0.9);
+  .pb-btn { flex: 1 1 0; }
+  @media (min-width: 576px) {
+    justify-content: flex-end;
+    .pb-btn { flex: 0 0 auto; min-width: 150px; }
+  }
+  // Mobile: keep Save / Cancel reachable while scrolling a long form
+  @media (max-width: 767.98px) {
+    position: sticky;
+    bottom: calc(var(--pb-bottom-nav-h) + 10px + env(safe-area-inset-bottom));
+    z-index: 3;
+    margin-inline: -8px;
+    padding: 12px 8px;
+    border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 -6px 18px rgba(66, 71, 71, 0.08);
+  }
+}
+
+// Phones in landscape: the site header scrolls away there (nav-bar), so the section bar sticks
+// to the top of the screen instead of leaving an empty band where the header used to be.
+@media (orientation: landscape) and (max-height: 500px) {
+  .pb-mp-sec { scroll-margin-top: 70px; }
+}
+
+// Touch screens: 44px tap area for the Private / Public switch and the "Complete next" chips.
+// The extra area is an invisible overlay, so the chips look exactly the same.
+@media (pointer: coarse) {
+  .pb-mp-privacy,
+  .pb-mp-missing__item { position: relative; }
+  .pb-mp-privacy::after,
+  .pb-mp-missing__item::after { content: ''; position: absolute; inset: -6px 0; }
+  .pb-mp-missing__item::after { inset: -7px 0; }
+}
+
+// Narrow details column (e.g. 1200-1440px with the member sidebar, where the header has three
+// columns): use the short chip labels there too, so Verified / Private / Public never squeeze
+// into each other. Class doubled because selectors inside @container are not scoped.
+@container pbmpinfo (max-width: 399.98px) {
+  .pb-mp-fact__more.pb-mp-fact__more {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+}
+
+/* State of the change request of a verified detail (POST /member/requests) */
+.pb-mp-request {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: #475569;
+  b { color: #0f172a; overflow-wrap: anywhere; }
+  &__badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: #e2e8f0;
+    color: #334155;
+  }
+  &.is-pending &__badge { background: rgba(245, 158, 11, 0.15); color: #92400e; }
+  &.is-rejected { color: #991b1b; }
+  &.is-rejected &__badge { background: rgba(220, 38, 38, 0.12); color: #991b1b; }
+  &.is-approved &__badge { background: rgba(16, 185, 129, 0.14); color: #047857; }
+}
+
+// "(optional)" next to a label (Education & Occupation)
+.pb-mp-optional {
+  color: var(--text-muted, #6b7280);
+  font-weight: 400;
+}

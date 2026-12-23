@@ -1,0 +1,62 @@
+<footer class="pb-footer" [class.pb-footer--member]="isLogin">
+  <div class="pb-footer__inner">
+    <div class="pb-footer__brand">
+      <a class="pb-footer__logo" routerLink="/" [attr.aria-label]="('{brand} home' | brand)">
+        <span><img [src]="logoSrc" (error)="onLogoError($event)" alt="" width="44" height="44" loading="lazy" /></span>
+        <strong>{{ '{brand}' | brand }}</strong>
+      </a>
+      <p>
+        {{ description || 'A trusted matrimony platform helping families and individuals find meaningful life partners through tradition, trust and compatibility.' }}
+      </p>
+      <address class="pb-footer__contact" *ngIf="contactNumber || supportEmail || officeAddress">
+        <a *ngIf="contactNumber" [href]="'tel:' + contactNumber"><i class="fa-solid fa-phone" aria-hidden="true"></i> {{ contactNumber }}</a>
+        <a *ngIf="supportEmail" [href]="'mailto:' + supportEmail"><i class="fa-solid fa-envelope" aria-hidden="true"></i> {{ supportEmail }}</a>
+        <span *ngIf="officeAddress"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ officeAddress }}</span>
+      </address>
+      <div class="pb-footer__social" aria-label="Social media">
+        <a *ngIf="Facebook" [href]="Facebook" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+        <a *ngIf="Instagram" [href]="Instagram" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a *ngIf="YouTube" [href]="YouTube" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        <a *ngIf="Twitter" [href]="Twitter" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fa-brands fa-twitter"></i></a>
+        <a *ngIf="LinkedIn" [href]="LinkedIn" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+        <a *ngIf="whatsappthis" [href]="'https://wa.me/' + whatsappthis + '?text=Need%20Help'" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+      </div>
+    </div>
+
+    <nav class="pb-footer__col" aria-label="Quick links">
+      <h2>Quick Links</h2>
+      <a routerLink="/">Home</a>
+      <a routerLink="/about-us">About Us</a>
+      <a routerLink="/success_story">Success Stories</a>
+      <a routerLink="/contact-us">Contact Us</a>
+    </nav>
+
+    <nav class="pb-footer__col" aria-label="Membership">
+      <h2>Membership</h2>
+      <a routerLink="/subscription/plan">Membership Plans</a>
+      <ng-container *ngIf="!isLogin">
+        <a routerLink="/auth/register">Register Free</a>
+        <a routerLink="/auth/login">Member Login</a>
+      </ng-container>
+      <ng-container *ngIf="isLogin">
+        <a routerLink="/v1/my-plan">My Plan</a>
+        <a routerLink="/v1/my-profile">My Profile</a>
+      </ng-container>
+    </nav>
+
+    <nav class="pb-footer__col" aria-label="Legal and help">
+      <h2>Help &amp; Policies</h2>
+      <a routerLink="/privacy_policy">Privacy Policy</a>
+      <a routerLink="/terms_conditions">Terms &amp; Conditions</a>
+      <a *ngIf="isLogin" routerLink="/privacy-policy">Return Policy</a>
+      <a *ngIf="whatsappthis" [href]="'https://wa.me/' + whatsappthis + '?text=Need%20Help'" target="_blank" rel="noopener noreferrer">
+        WhatsApp Support
+      </a>
+    </nav>
+  </div>
+
+  <div class="pb-footer__bottom">
+    <span>{{ copyright }}</span>
+    <span>Made with care for meaningful matches.</span>
+  </div>
+</footer>

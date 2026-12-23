@@ -1,0 +1,11 @@
+<div class="pb-dash pb-container">
+  <aside class="pb-dash__side" aria-label="Member sidebar">
+    <!-- My Activity: desktop/laptop only (the verification screen shows this sidebar on smaller screens too) -->
+    <app-profile-activity class="pb-desktop-only"></app-profile-activity>
+    <!-- My Membership: desktop/laptop only, hidden on phones and tablets on every page -->
+    <app-package-information class="pb-desktop-only"></app-package-information>
+  </aside>
+  <div class="pb-dash__main">
+    <router-outlet></router-outlet>
+  </div>
+</div>

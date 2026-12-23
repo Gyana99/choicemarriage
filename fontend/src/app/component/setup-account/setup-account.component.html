@@ -1,0 +1,1171 @@
+<div class="coustom-margin"></div>
+<ng-container *ngIf="userAllData;else showSkeltonLoader">
+  <!-- Profile submitted: liquid-glass verification screen (pending / approved / any other backend status) -->
+  <ng-container *ngIf="userAllData && userAllData?.user_profile_status == 'Completed'">
+    <app-verification-status
+      [state]="verificationState"
+      [rawStatus]="userAllData?.user_info?.user_status || ''"
+      [profileId]="profile?.profile_id"
+      [phone]="phonenumber"
+      [whatsapp]="whatsappnumber"
+      [checking]="checkingStatus"
+      [checkMessage]="statusCheckMessage"
+      [checkError]="statusCheckError"
+      (checkStatus)="checkVerificationStatus()"
+      (findMatches)="goFoeMatch()"
+      (viewProfile)="goToMyProfile()"></app-verification-status>
+  </ng-container>
+  <ng-container *ngIf="userAllData && userAllData?.user_profile_status == 'Not Completed'">
+    <div class="pb-setup">
+    <header class="pb-setup-head">
+      <div class="pb-setup-head__top">
+        <h1 class="pb-setup-head__title">
+          <span class="pb-setup-head__icon" aria-hidden="true"><i class="fa-solid fa-address-card"></i></span>
+          {{ active_taitel }}
+        </h1>
+        <span class="pb-setup-head__count">Step {{ (stepper?.selectedIndex || 0) + 1 }} of {{ all_process_step.length }}</span>
+      </div>
+      <div class="pb-setup-progress" role="progressbar" aria-label="Profile setup progress"
+        [attr.aria-valuenow]="(stepper?.selectedIndex || 0) + 1" aria-valuemin="1" [attr.aria-valuemax]="all_process_step.length">
+        <span [style.transform]="'translateX(' + ((((stepper?.selectedIndex || 0) + 1) / all_process_step.length) * 100 - 100) + '%)'"></span>
+      </div>
+      <p class="pb-setup-head__hint">Fields are saved step by step. You can come back and finish later.</p>
+    </header>
+    <div class="pb-setup-card">
+    <mat-horizontal-stepper [linear]="true" #stepper (selectionChange)="onStepChange($event)">
+
+      <mat-step [stepControl]="education_occupationDetailsForm">
+        <ng-container *ngIf="stepper.selectedIndex==0">
+          <form [formGroup]="education_occupationDetailsForm">
+            <ng-template matStepLabel>Education &amp; Occupation Details</ng-template>
+            <div>
+              <div class="row">
+                <div class="col-12 col-md-12 mb-3">
+                  <label for="Highest_Education" class="form-label fs-12 fw-medium">Highest
+                    Education <span class="pb-req" aria-hidden="true">*</span></label>
+                  <div>
+                    <!-- <p-dropdown [options]="allDropDownList['aducationalOptions1']" formControlName="user_highest_education" variant="filled" optionLabel="name"
+                    placeholder="Select Highest Education" styleClass="w-100" ></p-dropdown> -->
+
+                    <select placeholder="Select Highest Education" formControlName="user_highest_education"
+                      id="user_highest_education" class="chosen-select form-control w-100" tabindex="-1" width="100px">
+                      <option value="" hidden>select</option>
+                      <option *ngFor="let value of aducationalOptions1;trackBy: trackByFn;let i=index "
+                        value="{{value.name}}">{{ value.name }}
+                      </option>
+                    </select>
+                    <div class="pb-error" role="alert"
+                      *ngIf="education_occupationDetailsForm.controls['user_highest_education']?.invalid && education_occupationDetailsForm.controls['user_highest_education']?.touched">
+                      Highest Education is required.
+                    </div>
+
+                  </div>
+                </div>
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="Additional_Degree" class="form-label fs-12 fw-medium">Additional
+                      Degree <span class="pb-optional">(optional)</span></label>
+                    <div class="d-block">
+                      <select placeholder="Select Additional Degree" id="Additional_Degree" name="AdditionalDegree[]"
+                        formControlName="user_additional_education" class="chosen-select form-control w-100"
+                        tabindex="-1" width="100px" multiselect-search="true" multiselect-hide-x="true">
+                        <option value="" hidden>select</option>
+                        <option *ngFor="let value of aducationalOptions2 ;trackBy: trackByFn " value="{{value.name}}">{{
+                          value.name }}
+                        </option>
+
+                      </select>
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-12 col-md-12 mb-3">
+                  <label for="Occupation" class="form-label fs-12 fw-medium">Occupation <span class="pb-req" aria-hidden="true">*</span></label>
+                  <div class="d-block">
+                    <select placeholder="Select Occupation" formControlName="user_occupation" id="Occupation"
+                      name="Occupation[]" class="chosen-select form-control w-100" tabindex="-1" width="100px"
+                      multiselect-search="true" multiselect-hide-x="true">
+                      <option value="" hidden>select</option>
+                      <option *ngFor="let value of ocupationOptions ;trackBy: trackByFn " value="{{value.name}}">{{
+                        value.name }}</option>
+                    </select>
+                    <div class="pb-error" role="alert"
+                      *ngIf="education_occupationDetailsForm.controls['user_occupation']?.invalid && education_occupationDetailsForm.controls['user_occupation']?.touched">
+                      Occupation is required.
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-12 mb-3" [class.pb-work-hidden]="workHidden()" [attr.aria-hidden]="workHidden() || null">
+                  <div>
+                    <label for="Employeed_in" class="form-label fs-12 fw-medium">Employed In <span class="pb-req" aria-hidden="true" *ngIf="eduRequired('user_employed_In')">*</span></label>
+                    <div class="d-block">
+                      <select placeholder="Select Employed In" formControlName="user_employed_In" id="Employeed_in"
+                        name="Employeed in[]" class="chosen-select form-control w-100" tabindex="-1" width="100px"
+                        multiselect-search="true" multiselect-hide-x="true">
+                        <option value="" hidden>select</option>
+                        <option *ngFor="let value of employeeInOptions ;trackBy: trackByFn " value="{{value.name}}">
+                          {{value.name}}</option>
+
+                      </select>
+                      <div class="pb-error" role="alert"
+                        *ngIf="education_occupationDetailsForm.controls['user_employed_In']?.invalid && education_occupationDetailsForm.controls['user_employed_In']?.touched">
+                        Employed In is required.
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <label for="user_deg" class="form-label fs-12 fw-medium">Designation <span class="pb-req" aria-hidden="true" *ngIf="eduRequired('user_deg')">*</span></label>
+                    <div class="d-block">
+                      <select placeholder="Select designation in" formControlName="user_deg" id="user_deg"
+                        name="designation" class="chosen-select form-control w-100" tabindex="-1" width="100px"
+                        multiselect-search="true" multiselect-hide-x="true">
+                        <option value="" hidden>select</option>
+                        <option *ngFor="let value of degOptions" value="{{value.name}}">{{value.name}}</option>
+                      </select>
+                      <div class="pb-error" role="alert"
+                        *ngIf="education_occupationDetailsForm.controls['user_deg']?.invalid && education_occupationDetailsForm.controls['user_deg']?.touched">
+                        Designation is required.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row" [class.pb-work-hidden]="workHidden()" [attr.aria-hidden]="workHidden() || null">
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="occupation-details" class="form-label fs-12 fw-medium">Details of Occupation <span class="pb-req" aria-hidden="true" *ngIf="eduRequired('user_occupation_details')">*</span></label>
+                    <input type="text" class="form-control" formControlName="user_occupation_details"
+                      id="occupation-details" placeholder="e.g. Software engineer at a private company">
+                    <div class="pb-error" role="alert"
+                      *ngIf="education_occupationDetailsForm.controls['user_occupation_details']?.invalid && education_occupationDetailsForm.controls['user_occupation_details']?.touched">
+                      Details of occupation are required.
+                    </div>
+                  </div>
+                </div>
+                <!-- <div class="col-12 col-md-12 mb-3">
+                <div>
+                  <label for="Job/business location" class="form-label fs-12 fw-medium">Job/business
+                    location <span style="color: red;"> (City Name Only)</span></label>
+                  <input type="text" class="form-control" formControlName="user_occupation_location"
+                    id="Job/business location" aria-describedby="Job/business location"
+                    placeholder="Job/business location">
+                  <div class="pb-error" role="alert"
+                    *ngIf="education_occupationDetailsForm.controls['user_occupation_location']?.invalid && education_occupationDetailsForm.controls['user_occupation_location']?.touched">
+                    Job/business location is required.
+                  </div>
+                </div>
+              </div> -->
+                <div class="col-12 mb-3">
+                <fieldset class="pb-subgroup">
+                <legend class="form-label fs-12 fw-medium">Job / business location <span class="pb-req" aria-hidden="true" *ngIf="eduRequired('user_occupation_location')">*</span></legend>
+                <div class="row g-3">
+                  <div class="col-12 col-md-4">
+                    <div>
+                      <label for="job-country" class="form-label fs-12 fw-medium">Country</label>
+                      <select placeholder="Select Country" id="job-country" #countrySelect
+                        class="chosen-select form-control w-100"
+                        (change)="onPlaceCountryChange(countrySelect.value, education_occupationDetailsForm, 'user_occupation_location', StateData1)"
+                        name="jobconty" tabindex="-1" width="100px" multiselect-search="true" multiselect-hide-x="true">
+                        <option value="" hidden>select</option>
+                        <option *ngFor="let value of countryOption" value="{{value.name}}">{{value.name}}</option>
+                      </select>
+                      <ng-container *ngTemplateOutlet="listError; context: { label: 'Countries', failed: countryFailed }"></ng-container>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-4">
+                    <div>
+                      <label for="job-state" class="form-label fs-12 fw-medium">State</label>
+                      <select [attr.placeholder]="liveStates.loading ? 'Loading…' : 'Select State'" id="job-state" name="lState"
+                        class="chosen-select form-control w-100" tabindex="-1" width="100px" multiselect-search="true"
+                        (change)="onPlaceStateChange(StateData1.value, education_occupationDetailsForm, 'user_occupation_location')" #StateData1 multiselect-hide-x="true">
+                        <option value="" hidden>select</option>
+                        <option *ngFor="let value of liveStates.options" value="{{value.name}}">{{value.name}}</option>
+                      </select>
+                      <ng-container *ngTemplateOutlet="listError; context: { label: 'States', list: liveStates }"></ng-container>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-4">
+                    <div>
+                      <label for="job-city" class="form-label fs-12 fw-medium">City</label>
+                      <select [attr.placeholder]="liveCities.loading ? 'Loading…' : 'Select City'" formControlName="user_occupation_location" id="job-city"
+                        name="lcity" class="chosen-select form-control w-100" tabindex="-1" width="100px"
+                        multiselect-search="true" multiselect-hide-x="true">
+                        <option value="" hidden>select</option>
+                        <option *ngFor="let value of liveCities.options" value="{{value.name}}">{{value.name}}</option>
+                      </select>
+                      <ng-container *ngTemplateOutlet="listError; context: { label: 'Cities', list: liveCities }"></ng-container>
+                      <div class="pb-error" role="alert"
+                        *ngIf="education_occupationDetailsForm.controls['user_occupation_location']?.invalid && education_occupationDetailsForm.controls['user_occupation_location']?.touched">
+                        City is required.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                </fieldset>
+                </div>
+              </div>
+              <div class="row" [class.pb-work-hidden]="workHidden()" [attr.aria-hidden]="workHidden() || null">
+
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="AnnualIncome" class="form-label fs-12 fw-medium">Annual
+                      Income <span class="pb-req" aria-hidden="true" *ngIf="eduRequired('user_anual_income')">*</span></label>
+                    <div class="d-block">
+                      <select placeholder="Select Annual Income" formControlName="user_anual_income" id="AnnualIncome"
+                        name="AnnualIncome[]" class="chosen-select form-control w-100" tabindex="-1" width="100px"
+                        multiselect-search="true" multiselect-hide-x="true">
+                        <option value="" hidden>select</option>
+                        <option *ngFor="let value of anualIncomeOptions" [value]="value.value">
+                          {{
+                          value.name }}
+                        </option>
+
+                      </select>
+                      <div class="pb-error" role="alert"
+                        *ngIf="education_occupationDetailsForm.controls['user_anual_income']?.invalid && education_occupationDetailsForm.controls['user_anual_income']?.touched">
+                        Annual Income is required.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </ng-container>
+      </mat-step>
+
+
+      <mat-step [stepControl]="physicalDeatilsForm">
+        <ng-container *ngIf="stepper.selectedIndex==1">
+          <form [formGroup]="physicalDeatilsForm">
+            <ng-template matStepLabel>Physical Details</ng-template>
+            <!-- Form fields for education_occupationDetailsForm -->
+            <div>
+              <div class="row">
+
+                <div class="col-12 mb-3">
+                  <label for="user_height" class="form-label fs-12 fw-medium">Height</label>
+                  <div class="add-input">
+                    <select class="form-control select-cust" id="user_height" placeholder="Select Height" formControlName="user_height">
+                      <option value="" hidden>Select Height</option>
+                      <option [value]="item.value" *ngFor="let item of heightOptions"
+                        [selected]="item.value==physicalDeatilsForm.value.user_height">{{item.name}}</option>
+                    </select>
+                    <div class="pb-error" role="alert"
+                      *ngIf="physicalDeatilsForm.controls['user_height']?.invalid && physicalDeatilsForm.controls['user_height']?.touched">
+                      Height is required.
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 mb-3">
+                  <label for="user_weight" class="form-label fs-12 fw-medium">Weight (Kg)</label>
+                  <div class="add-input">
+                    <select class="form-control select-cust" id="user_weight" placeholder="Select Weight" formControlName="user_weight"
+                      name="from_height">
+                      <option value="" hidden>Select Weight</option>
+                      <option [value]="item.name" *ngFor="let item of weightOptions"
+                        [selected]="item.name==physicalDeatilsForm.value.user_weight">{{item.name}}</option>
+                    </select>
+                    <div class="pb-error" role="alert"
+                      *ngIf="physicalDeatilsForm.controls['user_weight']?.invalid && physicalDeatilsForm.controls['user_weight']?.touched">
+                      Weight is required.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="Colour" class="form-label fs-12 fw-medium">Colour</label>
+                    <div class="d-block">
+                      <select placeholder="Select Colour" id="Colour" formControlName="user_complextion" name="colour[]"
+                        class="chosen-select form-control w-100" tabindex="-1" width="100px" multiselect-search="true"
+                        multiselect-hide-x="true">
+                        <option value="" hidden>select</option>
+                        <option value="Wheatish">Wheatish</option>
+                        <option value="Wheatish Brown">Wheatish Brown</option>
+                        <option value="Fair">Fair</option>
+                        <option value="Very Fair">Very Fair</option>
+                        <option value="Dark">Dark</option>
+                      </select>
+                      <div class="pb-error" role="alert"
+                        *ngIf="physicalDeatilsForm.controls['user_complextion']?.invalid && physicalDeatilsForm.controls['user_complextion']?.touched">
+                        Colour is required.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="body_type" class="form-label fs-12 fw-medium">Body Type</label>
+                    <div class="d-block">
+                      <select placeholder="Select Body type" formControlName="user_body_type" id="body_type"
+                        name="body_type[]" class="chosen-select form-control w-100" tabindex="-1" width="100px"
+                        multiselect-search="true" multiselect-hide-x="true">
+                        <option value="" hidden>select</option>
+                        <option value="Slim">Slim</option>
+                        <option value="Average">Average</option>
+                        <option value="Heavy">Heavy</option>
+                        <option value="Athletic">Athletic</option>
+                      </select>
+                      <div class="pb-error" role="alert"
+                        *ngIf="physicalDeatilsForm.controls['user_body_type']?.invalid && physicalDeatilsForm.controls['user_body_type']?.touched">
+                        Body type is required.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-12 mb-3">
+                  <label for="physical-status" class="form-label fs-12 fw-medium">Physical Status</label>
+                  <div class="add-input">
+                    <select placeholder="Select Physical Status" id="physical-status" formControlName="user_physical_status"
+                      name="state[]" class="chosen-select form-control" tabindex="-1" width="100px"
+                      multiselect-search="true" multiselect-hide-x="true">
+                      <option value="" hidden>select</option>
+                      <option value="Normal">Normal</option>
+                      <option value="Physical Chalenges">Physically Challenged</option>
+
+                    </select>
+                    <div class="pb-error" role="alert"
+                      *ngIf="physicalDeatilsForm.controls['user_physical_status']?.invalid && physicalDeatilsForm.controls['user_physical_status']?.touched">
+                      Physical Status is required.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </form>
+        </ng-container>
+      </mat-step>
+
+
+      <mat-step [stepControl]="horoscopeForm">
+        <ng-container *ngIf="stepper.selectedIndex==2">
+          <form [formGroup]="horoscopeForm">
+            <ng-template matStepLabel>Horoscope Details</ng-template>
+            <div>
+              <!-- <h2>Horoscope</h2> -->
+
+              <!-- Horoscope + Mangalik: native radios (same form controls, values 'Yes' / 'No')
+                   drawn as glass checkbox-style options (one choice per field). Side by side from 576px, stacked on phones. -->
+              <div class="pb-drop-row">
+                <fieldset class="pb-drop-field"
+                  [class.is-invalid]="horoscopeForm.controls['user_horoscope'].invalid && horoscopeForm.controls['user_horoscope'].touched">
+                  <legend class="form-label fs-12 fw-medium">Horoscope</legend>
+                  <div class="pb-drop-opts">
+                    <label class="pb-drop" *ngFor="let opt of ['Yes', 'No']">
+                      <input type="radio" class="pb-drop__input" formControlName="user_horoscope" [value]="opt" />
+                      <span class="pb-drop__box" aria-hidden="true">
+                        <svg class="pb-drop__check" viewBox="0 0 16 16" focusable="false"><path d="M3.5 8.5l3 3 6-6.5" /></svg>
+                      </span>
+                      <span class="pb-drop__text">{{ opt }}</span>
+                    </label>
+                  </div>
+                  <div class="pb-error" role="alert"
+                    *ngIf="horoscopeForm.controls['user_horoscope']?.invalid && horoscopeForm.controls['user_horoscope']?.touched">
+                    Please choose Yes or No.
+                  </div>
+                </fieldset>
+
+                <fieldset class="pb-drop-field"
+                  [class.is-invalid]="horoscopeForm.controls['user_mangalik'].invalid && horoscopeForm.controls['user_mangalik'].touched">
+                  <legend class="form-label fs-12 fw-medium">Mangalik</legend>
+                  <div class="pb-drop-opts">
+                    <label class="pb-drop" *ngFor="let opt of ['Yes', 'No']">
+                      <input type="radio" class="pb-drop__input" formControlName="user_mangalik" [value]="opt" />
+                      <span class="pb-drop__box" aria-hidden="true">
+                        <svg class="pb-drop__check" viewBox="0 0 16 16" focusable="false"><path d="M3.5 8.5l3 3 6-6.5" /></svg>
+                      </span>
+                      <span class="pb-drop__text">{{ opt }}</span>
+                    </label>
+                  </div>
+                  <div class="pb-error" role="alert"
+                    *ngIf="horoscopeForm.controls['user_mangalik']?.invalid && horoscopeForm.controls['user_mangalik']?.touched">
+                    Please choose Yes or No.
+                  </div>
+                </fieldset>
+              </div>
+              <div class="row">
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="Rashi" class="form-label fs-12 fw-medium">Rashi</label>
+                    <div class="d-block">
+                      <select placeholder="Select Rashi" id="Rashi" name="rashi[]"
+                        class="chosen-select form-control w-100" tabindex="-1" width="100px"
+                        formControlName="user_zodiacs" multiselect-search="true" multiselect-hide-x="true">
+                        <option value="" hidden>select</option>
+                        <option *ngFor="let value of zodiacsOptions" value="{{value.name}}">{{value.display}}</option>
+
+                      </select>
+                      <div class="pb-error" role="alert"
+                        *ngIf="horoscopeForm.controls['user_zodiacs']?.invalid && horoscopeForm.controls['user_zodiacs']?.touched">
+                        Rashi is required.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="nakhyatra" class="form-label fs-12 fw-medium">Nakhyatra</label>
+                    <div class="d-block">
+                      <select placeholder="Select Nakhyatra" id="nakhyatra" name="nakhyatra[]"
+                        class="chosen-select form-control w-100" tabindex="-1" width="100px"
+                        formControlName="user_nakhyatra" multiselect-search="true" multiselect-hide-x="true">
+                        <option value="" hidden>select</option>
+                        <option *ngFor="let value of nakhyatraOption" value="{{value.name}}">{{ value.name }}</option>
+                      </select>
+                      <div class="pb-error" role="alert"
+                        *ngIf="horoscopeForm.controls['user_nakhyatra']?.invalid && horoscopeForm.controls['user_nakhyatra']?.touched">
+                        Nakhyatra is required.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="Gotra" class="form-label fs-12 fw-medium">Gotra</label>
+                    <div class="d-block">
+                      <select placeholder="Select Gotra" id="Gotra" name="Gotra[]"
+                        class="chosen-select form-control w-100" tabindex="-1" width="100px"
+                        formControlName="user_gotra" multiselect-search="true" multiselect-hide-x="true">
+
+                        <option value="" hidden>select</option>
+                        <option *ngFor="let value of gotraOption" value="{{value.name}}">{{value.name}}</option>
+
+                      </select>
+                      <div class="pb-error" role="alert"
+                        *ngIf="horoscopeForm.controls['user_gotra']?.invalid && horoscopeForm.controls['user_gotra']?.touched">
+                        Gotra is required.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="time-of-birth" id="time-of-birth-label" class="form-label fs-12 fw-medium">Time of Birth</label>
+                    <pb-time-picker formControlName="user_dateoftime" inputId="time-of-birth"
+                      labelledby="time-of-birth-label"></pb-time-picker>
+                    <div class="pb-error" role="alert"
+                      *ngIf="horoscopeForm.controls['user_dateoftime']?.invalid && horoscopeForm.controls['user_dateoftime']?.touched">
+                      Time of Birth is required.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- <div class="row">
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="Place of Birth" class="form-label fs-12 fw-medium">Place of Birth <span
+                        style="color: red;">
+                        (City Name Only)</span></label>
+                    <input type="text" class="form-control" formControlName="user_dateofplace" id="Place of Birth"
+                      aria-describedby="Place of Birth" placeholder="Place of Birth">
+                    <div class="pb-error" role="alert"
+                      *ngIf="horoscopeForm.controls['user_dateofplace']?.invalid && horoscopeForm.controls['user_dateofplace']?.touched">
+                      Place of Birth is required.
+                    </div>
+                  </div>
+                </div>
+              </div> -->
+
+              <fieldset class="pb-subgroup mb-3">
+              <legend class="form-label fs-12 fw-medium">Place of Birth</legend>
+              <div class="row g-3">
+                <div class="col-12 col-md-4">
+                  <div>
+                    <label for="birth-country" class="form-label fs-12 fw-medium">Country</label>
+                    <select placeholder="Select Country" id="birth-country" #countrySelect2
+                      class="chosen-select form-control w-100"
+                      (change)="onPlaceCountryChange(countrySelect2.value, horoscopeForm, 'user_dateofplace', StateData2)"
+                      name="jobconty" tabindex="-1" width="100px" multiselect-search="true" multiselect-hide-x="true">
+                      <option value="" hidden>select</option>
+                      <option *ngFor="let value of countryOption" value="{{value.name}}">{{value.name}}</option>
+                    </select>
+                    <ng-container *ngTemplateOutlet="listError; context: { label: 'Countries', failed: countryFailed }"></ng-container>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <div>
+                    <label for="birth-state" class="form-label fs-12 fw-medium">State</label>
+                    <select [attr.placeholder]="liveStates.loading ? 'Loading…' : 'Select State'" id="birth-state" name="lState"
+                      class="chosen-select form-control w-100" tabindex="-1" width="100px" multiselect-search="true"
+                      (change)="onPlaceStateChange(StateData2.value, horoscopeForm, 'user_dateofplace')" #StateData2 multiselect-hide-x="true">
+                      <option value="" hidden>select</option>
+                      <option *ngFor="let value of liveStates.options" value="{{value.name}}">{{value.name}}</option>
+                    </select>
+                    <ng-container *ngTemplateOutlet="listError; context: { label: 'States', list: liveStates }"></ng-container>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <div>
+                    <label for="birth-city" class="form-label fs-12 fw-medium">City</label>
+                    <select [attr.placeholder]="liveCities.loading ? 'Loading…' : 'Select City'" formControlName="user_dateofplace" id="birth-city" name="lcity"
+                      class="chosen-select form-control w-100" tabindex="-1" width="100px" multiselect-search="true"
+                      multiselect-hide-x="true">
+                      <option value="" hidden>select</option>
+                      <option *ngFor="let value of liveCities.options" value="{{value.name}}">{{value.name}}</option>
+                    </select>
+                    <ng-container *ngTemplateOutlet="listError; context: { label: 'Cities', list: liveCities }"></ng-container>
+                    <div class="pb-error" role="alert"
+                      *ngIf="horoscopeForm.controls['user_dateofplace']?.invalid && horoscopeForm.controls['user_dateofplace']?.touched">
+                      Place of Birth is required.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              </fieldset>
+
+            </div>
+
+          </form>
+        </ng-container>
+      </mat-step>
+
+
+
+      <mat-step [stepControl]="userFamilyDetailsForm">
+        <ng-container *ngIf="stepper.selectedIndex==3">
+          <form [formGroup]="userFamilyDetailsForm">
+            <ng-template matStepLabel>Family Details</ng-template>
+            <div>
+              <div class="row">
+
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="family-value" class="form-label fs-12 fw-medium">Family Value</label>
+                    <div class="d-block">
+                      <select placeholder="Select Family Value" id="family-value" name="familyvalue[]"
+                        class="chosen-select form-control w-100" formControlName="user_family_value" tabindex="-1"
+                        width="100px" multiselect-search="true" multiselect-hide-x="true">
+                        <option value="" hidden>Select</option>
+                        <option value="Traditional">Traditional</option>
+                        <option value="Moderate">Moderate</option>
+                        <option value="Doesnot Matter">Does not matter</option>
+                      </select>
+                      <div class="pb-error" role="alert"
+                        *ngIf="userFamilyDetailsForm.controls['user_family_value']?.invalid && userFamilyDetailsForm.controls['user_family_value']?.touched">
+                        Family Value is required.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="family-status" class="form-label fs-12 fw-medium">Family Status</label>
+                    <div class="d-block">
+                      <select placeholder="Select Family Status" id="family-status" name="familystatus[]"
+                        class="chosen-select form-control w-100" formControlName="user_family_status" tabindex="-1"
+                        width="100px" multiselect-search="true" multiselect-hide-x="true">
+                        <option value="" hidden>Select</option>
+                        <option value="Rich">Rich [ ଧନୀ ]</option>
+                        <option value="Middle Class">Middle Class [ମଧ୍ୟବିତ୍ତ]</option>
+                        <option value="Upper Middle Class">Upper Middle Class [ଉଚ୍ଚ ମଧ୍ୟବିତ୍ତ]</option>
+                        <option value="Upper Class">Upper Class [ଉଚ୍ଚ ଶ୍ରେଣୀ]</option>
+                        <option value="Lower Middle Class">Lower Middle Class [ନିମ୍ନ ମଧ୍ୟବିତ୍ତ]</option>
+                        <option value="Upper-Lower Class">Upper-Lower Class [ଉପର-ନିମ୍ନ ଶ୍ରେଣୀ]</option>
+                        <option value="Lower Class">Lower Class [ନିମ୍ନ ଶ୍ରେଣୀ]</option>
+                      </select>
+                      <div class="pb-error" role="alert"
+                        *ngIf="userFamilyDetailsForm.controls['user_family_status']?.invalid && userFamilyDetailsForm.controls['user_family_status']?.touched">
+                        Family Status is required.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="family-type" class="form-label fs-12 fw-medium">Family Type</label>
+                    <div class="d-block">
+                      <select placeholder="Select Family Type" id="family-type" name="familytype[]"
+                        class="chosen-select form-control w-100" formControlName="user_family_type" tabindex="-1"
+                        width="100px" multiselect-search="true" multiselect-hide-x="true">
+                        <option value="" hidden>Select</option>
+                        <option value="Joint Family">Joint Family</option>
+                        <option value="Extended Family">Extended Family</option>
+                        <option value="Single-Parent Family">Single-Parent Family</option>
+                        <option value="Blended Family">Blended Family</option>
+                        <option value="Intercultural Family">Intercultural Family</option>
+                        <option value="Intergenerational Family">Intergenerational Family</option>
+                        <option value="Multigenerational Family">Multigenerational Family</option>
+                        <option value="Stay-at-Home Parent Family">Stay-at-Home Parent Family</option>
+                      </select>
+                      <div class="pb-error" role="alert"
+                        *ngIf="userFamilyDetailsForm.controls['user_family_type']?.invalid && userFamilyDetailsForm.controls['user_family_type']?.touched">
+                        Family type is required.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-12 mb-3">
+                  <label for="father-name" class="form-label fs-12 fw-medium">Father Name</label>
+                  <div class="d-block">
+                    <input type="text" formControlName="user_father_name" class="form-control" id="father-name"
+                      autocomplete="off" placeholder="Father Name">
+                    <div class="pb-error" role="alert"
+                      *ngIf="userFamilyDetailsForm.controls['user_father_name']?.invalid && userFamilyDetailsForm.controls['user_father_name']?.touched">
+                      Father Name is required.
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-12 mb-3">
+                  <label for="mother-name" class="form-label fs-12 fw-medium">Mother Name</label>
+                  <div class="d-block">
+                    <input type="text" formControlName="user_mother_name" class="form-control" id="mother-name"
+                      autocomplete="off" placeholder="Mother Name">
+                    <div class="pb-error" role="alert"
+                      *ngIf="userFamilyDetailsForm.controls['user_mother_name']?.invalid && userFamilyDetailsForm.controls['user_mother_name']?.touched">
+                      Mother Name is required.
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+
+                <div class="col-12 col-md-12 mb-3">
+                  <label for="father-occupation" class="form-label fs-12 fw-medium">Father Occupation</label>
+                  <div class="d-block">
+                    <select placeholder="Select Father Occupation" formControlName="user_father_occupation" id="father-occupation"
+                      name="Occupation[]" class="chosen-select form-control w-100" tabindex="-1" width="100px"
+                      multiselect-search="true" multiselect-hide-x="true">
+                      <option value="" hidden>select</option>
+                      <option *ngFor="let value of fathersoc" [value]="value">{{ value }}</option>
+                    </select>
+                    <div class="pb-error" role="alert"
+                      *ngIf="userFamilyDetailsForm.controls['user_father_occupation']?.invalid && userFamilyDetailsForm.controls['user_father_occupation']?.touched">
+                      Father Occupation is required.
+                    </div>
+                  </div>
+                </div>
+
+
+
+              </div>
+              <div class="row">
+                <div class="col-12 col-md-12 mb-3">
+                  <label for="mother-occupation" class="form-label fs-12 fw-medium">Mother Occupation</label>
+                  <div class="d-block">
+                    <select placeholder="Select Mother Occupation" formControlName="user_mothers_occupation"
+                      id="mother-occupation" name="Mother Occupation[]" class="chosen-select form-control w-100"
+                      tabindex="-1" width="100px" multiselect-search="true" multiselect-hide-x="true">
+                      <option value="" hidden>select</option>
+                      <option *ngFor="let value of mothersac" [value]="value">{{ value }}</option>
+                    </select>
+                    <div class="pb-error" role="alert"
+                      *ngIf="userFamilyDetailsForm.controls['user_mothers_occupation']?.invalid && userFamilyDetailsForm.controls['user_mothers_occupation']?.touched">
+                      Mother Occupation is required.
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="unmarried-brothers" class="form-label fs-12 fw-medium">Number of Unmarried Brothers</label>
+                    <div class="d-block">
+                      <select placeholder="Select Number of Unmarried brothers"
+                        formControlName="user_no_of_unmarried_brother" id="unmarried-brothers" name="familytype[]"
+                        class="chosen-select form-control w-100" tabindex="-1" width="100px" multiselect-search="true"
+                        multiselect-hide-x="true">
+                        <option value="" hidden>select</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <!-- <option value="">Doesnot Matter</option> -->
+                      </select>
+                      <div class="pb-error" role="alert"
+                        *ngIf="userFamilyDetailsForm.controls['user_no_of_unmarried_brother']?.invalid && userFamilyDetailsForm.controls['user_no_of_unmarried_brother']?.touched">
+                        Number of Unmarried brothers is required.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="married-brothers" class="form-label fs-12 fw-medium">Number of Married Brothers</label>
+                    <div class="d-block">
+                      <select placeholder="Select Number of married brothers" class="chosen-select form-control w-100"
+                        formControlName="user_no_of_married_brother" id="married-brothers" name="familytype[]"
+                        multiselect-hide-x="true">
+                        <option value="" hidden>select</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                      </select>
+                      <div class="pb-error" role="alert"
+                        *ngIf="userFamilyDetailsForm.controls['user_no_of_married_brother']?.invalid && userFamilyDetailsForm.controls['user_no_of_married_brother']?.touched">
+                        Number of married brothers is required.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="unmarried-sisters" class="form-label fs-12 fw-medium">Number of Unmarried Sisters</label>
+                    <div class="d-block">
+                      <select placeholder="Select Number of Unmarried sisters"
+                        formControlName="user_no_of_unmarried_sister" id="unmarried-sisters" name="familytype[]"
+                        class="chosen-select form-control w-100" tabindex="-1" width="100px" multiselect-search="true"
+                        multiselect-hide-x="true">
+                        <option value="" hidden>select</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                      </select>
+                      <div class="pb-error" role="alert"
+                        *ngIf="userFamilyDetailsForm.controls['user_no_of_unmarried_sister']?.invalid && userFamilyDetailsForm.controls['user_no_of_unmarried_sister']?.touched">
+                        Number of Unmarried sisters is required.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-12 col-md-12 mb-3">
+                  <div>
+                    <label for="married-sisters" class="form-label fs-12 fw-medium">Number of Married Sisters</label>
+                    <div class="d-block">
+                      <select placeholder="Select Number of Married sisters" id="married-sisters" name="familytype[]"
+                        class="chosen-select form-control w-100" formControlName="user_no_of_married_sister"
+                        tabindex="-1" width="100px" multiselect-search="true" multiselect-hide-x="true">
+                        <option value="" hidden>select</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                      </select>
+                      <div class="pb-error" role="alert"
+                        *ngIf="userFamilyDetailsForm.controls['user_no_of_married_sister']?.invalid && userFamilyDetailsForm.controls['user_no_of_married_sister']?.touched">
+                        Number of Married sisters is required.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </form>
+        </ng-container>
+      </mat-step>
+
+      <mat-step [stepControl]="locationDetailsForm">
+        <ng-container *ngIf="stepper.selectedIndex==4">
+          <form [formGroup]="locationDetailsForm">
+            <ng-template matStepLabel>Location Details</ng-template>
+            <div>
+
+              <!-- <div> -->
+              <div class="mb-3">
+                <label for="curent_Address" class="form-label fs-12 fw-medium">Current Address</label>
+                <textarea class="form-control py-2" formControlName="user_Address" placeholder="Current Address"
+                  rows="4" name="curent_Address" id="curent_Address" required="" aria-required="true"
+                  spellcheck="false"></textarea>
+                <div class="pb-error" role="alert"
+                  *ngIf="locationDetailsForm.controls['user_Address']?.invalid && locationDetailsForm.controls['user_Address']?.touched">
+                  Current Address is required.
+                </div>
+              </div>
+              <fieldset class="pb-subgroup mb-3">
+                <legend class="form-label fs-12 fw-medium">Current location</legend>
+                <div class="row g-3">
+                  <div class="col-12 col-md-4">
+                    <label for="live-country" class="form-label fs-12 fw-medium">Country Living In</label>
+                    <select id="live-country" #locationcountry placeholder="Select Country" formControlName="user_country"
+                      class="form-control w-100" (change)="onLiveCountryChange(locationcountry.value)">
+                      <option value="" hidden>Select</option>
+                      <option *ngFor="let country of countryOption" [value]="country.name">{{ country.name }}</option>
+                    </select>
+                    <ng-container *ngTemplateOutlet="listError; context: { label: 'Countries', failed: countryFailed }"></ng-container>
+                    <div class="pb-error" role="alert"
+                      *ngIf="locationDetailsForm.controls['user_country']?.invalid && locationDetailsForm.controls['user_country']?.touched">
+                      Country Living In is required.
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label for="live-state" class="form-label fs-12 fw-medium">State Living In</label>
+                    <select id="live-state" #locationStateData1 [attr.placeholder]="liveStates.loading ? 'Loading…' : 'Select State'" formControlName="user_state"
+                      class="form-control w-100" (change)="onLiveStateChange(locationStateData1.value)">
+                      <option value="" hidden>Select</option>
+                      <option *ngFor="let value of liveStates.options" [value]="value.name">{{ value.name }}</option>
+                    </select>
+                    <ng-container *ngTemplateOutlet="listError; context: { label: 'States', list: liveStates }"></ng-container>
+                    <div class="pb-error" role="alert"
+                      *ngIf="locationDetailsForm.controls['user_state']?.invalid && locationDetailsForm.controls['user_state']?.touched">
+                      State Living In is required.
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label for="live-city" class="form-label fs-12 fw-medium">City Living In</label>
+                    <select id="live-city" [attr.placeholder]="liveCities.loading ? 'Loading…' : 'Select City'" formControlName="user_city" class="form-control w-100">
+                      <option value="" hidden>Select</option>
+                      <option *ngFor="let value of liveCities.options" [value]="value.name">{{ value.name }}</option>
+                    </select>
+                    <ng-container *ngTemplateOutlet="listError; context: { label: 'Cities', list: liveCities }"></ng-container>
+                    <div class="pb-error" role="alert"
+                      *ngIf="locationDetailsForm.controls['user_city']?.invalid && locationDetailsForm.controls['user_city']?.touched">
+                      City Living In is required.
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+              <!-- </div>
+              <div> -->
+
+              <div>
+                <span class="form-label fs-12 fw-medium d-block">Is your permanent address the same as your current address?</span>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" (change)="onchangeAddress()" type="radio"
+                    formControlName="user_current_and_permanent_address_same" id="inlineRadio1" value="Yes">
+                  <label class="form-check-label" for="inlineRadio1">Yes</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" (change)="onchangeAddress()" type="radio"
+                    formControlName="user_current_and_permanent_address_same" id="inlineRadio2" value="No">
+                  <label class="form-check-label" for="inlineRadio2">No</label>
+                </div>
+                <div class="pb-error" role="alert"
+                  *ngIf="locationDetailsForm.controls['user_current_and_permanent_address_same']?.invalid && locationDetailsForm.controls['user_current_and_permanent_address_same']?.touched">
+                  Please choose Yes or No.
+                </div>
+              </div>
+              <!-- <fieldset [disabled]="locationDetailsForm.value.user_current_and_permanent_address_same=='Yes'"> -->
+                <div class="row">
+                  <div class="col-12">
+                    <label for="PermanentAddress" class="form-label fs-12 fw-medium">Permanent Address</label>
+                    <textarea class="form-control py-2" formControlName="user_Permanent_Address"
+                      placeholder="Permanent Address" rows="4" name="permanent_Address" id="PermanentAddress" required=""
+                      aria-required="true" spellcheck="false" [readonly]="locationDetailsForm.value.user_current_and_permanent_address_same=='Yes'"></textarea>
+                    <div class="pb-error" role="alert"
+                      *ngIf="locationDetailsForm.controls['user_Permanent_Address']?.invalid && locationDetailsForm.controls['user_Permanent_Address']?.touched">
+                      Permanent Address is required.
+                    </div>
+                  </div>
+
+
+                </div>
+                <fieldset class="pb-subgroup mt-3">
+                  <legend class="form-label fs-12 fw-medium">Permanent location</legend>
+                  <div class="row g-3">
+                    <div class="col-12 col-md-4">
+                      <label for="perm-country" class="form-label fs-12 fw-medium">Permanent Country</label>
+                      <select id="perm-country" #countrySelect1 placeholder="Select Country" formControlName="user_Permanent_country"
+                        class="form-control w-100" (change)="onPermanentCountryChange(countrySelect1.value)"
+                        [attr.disabled]="locationDetailsForm.value.user_current_and_permanent_address_same=='Yes' ? '' : null">
+                        <option value="" hidden>Select</option>
+                        <option *ngFor="let value of countryOption" [value]="value.name">{{ value.name }}</option>
+                      </select>
+                      <ng-container *ngTemplateOutlet="listError; context: { label: 'Countries', failed: countryFailed }"></ng-container>
+                      <div class="pb-error" role="alert"
+                        *ngIf="locationDetailsForm.controls['user_Permanent_country']?.invalid && locationDetailsForm.controls['user_Permanent_country']?.touched">
+                        Permanent Country is required.
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <label for="perm-state" class="form-label fs-12 fw-medium">Permanent State</label>
+                      <select id="perm-state" #StateData [attr.placeholder]="permanentStates.loading ? 'Loading…' : 'Select State'" formControlName="user_Permanent_state"
+                        class="form-control w-100" (change)="onPermanentStateChange(StateData.value)"
+                        [attr.disabled]="locationDetailsForm.value.user_current_and_permanent_address_same=='Yes' ? '' : null">
+                        <option value="" hidden>Select</option>
+                        <option *ngFor="let value of permanentStates.options" [value]="value.name">{{ value.name }}</option>
+                      </select>
+                      <ng-container *ngTemplateOutlet="listError; context: { label: 'States', list: permanentStates }"></ng-container>
+                      <div class="pb-error" role="alert"
+                        *ngIf="locationDetailsForm.controls['user_Permanent_state']?.invalid && locationDetailsForm.controls['user_Permanent_state']?.touched">
+                        Permanent State is required.
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <label for="perm-city" class="form-label fs-12 fw-medium">Permanent City</label>
+                      <select id="perm-city" [attr.placeholder]="permanentCities.loading ? 'Loading…' : 'Select City'" formControlName="user_Permanent_city" class="form-control w-100"
+                        [attr.disabled]="locationDetailsForm.value.user_current_and_permanent_address_same=='Yes' ? '' : null">
+                        <option value="" hidden>Select</option>
+                        <option *ngFor="let value of permanentCities.options" [value]="value.name">{{ value.name }}</option>
+                      </select>
+                      <ng-container *ngTemplateOutlet="listError; context: { label: 'Cities', list: permanentCities }"></ng-container>
+                      <div class="pb-error" role="alert"
+                        *ngIf="locationDetailsForm.controls['user_Permanent_city']?.invalid && locationDetailsForm.controls['user_Permanent_city']?.touched">
+                        Permanent City is required.
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+              <!-- </fieldset> -->
+            </div>
+            <!-- </div> -->
+
+          </form>
+        </ng-container>
+      </mat-step>
+
+
+      <mat-step [stepControl]="habitHobbiesForm">
+        <ng-container *ngIf="stepper.selectedIndex==5">
+          <form [formGroup]="habitHobbiesForm">
+            <ng-template matStepLabel>Habits &amp; Hobbies</ng-template>
+            <div>
+
+              <div class="row">
+                <div class="col-md-6 col-12 mb-3">
+                  <label for="diet" class="form-label fs-12 fw-medium">Diet</label>
+                  <div class="add-input">
+                    <select placeholder="Select Diet" formControlName="user_diet" id="diet" name="state[]"
+                      class="chosen-select form-control" tabindex="-1" width="100px" multiselect-search="true"
+                      multiselect-hide-x="true">
+                      <option value="" hidden>Select </option>
+                      <option value="Full Vegetarian">Full Vegetarian</option>
+                      <option value="Non Vegetarian">Non Vegetarian</option>
+                      <option value="Occasional Nonveg">Occasional Nonveg</option>
+                      <option value="Eggiterian">Eggiterian</option>
+
+                    </select>
+                    <div class="pb-error" role="alert"
+                      *ngIf="habitHobbiesForm.controls['user_diet']?.invalid && habitHobbiesForm.controls['user_diet']?.touched">
+                      Diet is required.
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 col-12 mb-3">
+                  <label for="drinking" class="form-label fs-12 fw-medium">Drinking</label>
+                  <div class="add-input">
+                    <select placeholder="Select Drinking" formControlName="user_drinking" id="drinking" name="state[]"
+                      class="chosen-select form-control" tabindex="-1" width="100px" multiselect-search="true"
+                      multiselect-hide-x="true">
+                      <option value="" hidden>Select </option>
+                      <option value="Yes">Yes</option>
+                      <option value="No">No</option>
+                      <option value="Sometime">Sometime</option>
+                    </select>
+                    <div class="pb-error" role="alert"
+                      *ngIf="habitHobbiesForm.controls['user_drinking']?.invalid && habitHobbiesForm.controls['user_drinking']?.touched">
+                      Drinking is required.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+
+                <div class="col-md-6 col-12 mb-3">
+                  <label for="smoking" class="form-label fs-12 fw-medium">Smoking</label>
+                  <div class="add-input">
+                    <select placeholder="Select Smoking" formControlName="user_smoking" id="smoking" name="state[]"
+                      class="chosen-select form-control" tabindex="-1" width="100px" multiselect-search="true"
+                      multiselect-hide-x="true">
+                      <option value="" hidden>Select </option>
+                      <option value="Yes">Yes</option>
+                      <option value="No">No</option>
+                      <option value="Sometime">Sometime</option>
+                    </select>
+                    <div class="pb-error" role="alert"
+                      *ngIf="habitHobbiesForm.controls['user_smoking']?.invalid && habitHobbiesForm.controls['user_smoking']?.touched">
+                      Smoking is required.
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 col-12 mb-3">
+                  <label for="YouLike" class="form-label fs-12 fw-medium">You Like</label>
+                  <div class="add-input">
+                    <select placeholder="Select You Like" formControlName="user_like" id="YouLike" name="YouLike[]"
+                      class="chosen-select form-control" tabindex="-1" width="100px" multiselect-search="true"
+                      multiselect-hide-x="true">
+                      <option value="" hidden>Select </option>
+                      <option *ngIf="unlistedLike" [value]="unlistedLike">{{ unlistedLike }}</option>
+                      <option *ngFor="let val of likedata" [value]="val.name">{{ val.name }}</option>
+                    </select>
+                    <div class="pb-error" role="alert"
+                      *ngIf="habitHobbiesForm.controls['user_like']?.invalid && habitHobbiesForm.controls['user_like']?.touched">
+                      You Like is required.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+            </div>
+
+          </form>
+        </ng-container>
+      </mat-step>
+
+
+      <mat-step [stepControl]="userAboutDetailsForm">
+        <ng-container *ngIf="stepper.selectedIndex==6">
+          <form [formGroup]="userAboutDetailsForm">
+            <ng-template matStepLabel>About You</ng-template>
+            <div>
+
+              <!-- Add your fields for Step 5 here -->
+              <div class="mb-3">
+                <label for="description" class="form-label fs-12 fw-medium">About Me</label>
+                <textarea class="form-control py-2" placeholder="About Me" rows="8" name="description" id="description"
+                  formControlName="user_about" required aria-required="true" spellcheck="false"></textarea>
+                <div class="pb-error" role="alert"
+                  *ngIf="userAboutDetailsForm.controls['user_about']?.invalid && userAboutDetailsForm.controls['user_about']?.touched">
+                  About Me is required.
+                </div>
+              </div>
+
+              <button type="button" (click)="generateAboutUs()" class="pb-btn pb-btn--outline pb-btn--sm">
+                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Auto Generate
+              </button>
+              <p class="pb-hint">Fills in a template — replace the [bracketed] parts with your own details.</p>
+
+
+
+            </div>
+          </form>
+        </ng-container>
+      </mat-step>
+
+      <mat-step>
+        <ng-container *ngIf="stepper.selectedIndex==7">
+          <div class="text-center">
+            <ng-container *ngIf="userAllData['user_profile_images'].length > 0">
+              <a routerLink="/v1/upload_photo" class="pb-btn pb-btn--outline mb-3">
+                <i class="fa-solid fa-images" aria-hidden="true"></i> View Uploaded Photo
+              </a>
+              <div class="pb-photo-ok" role="status">
+                <div class="flex items-center">
+                  <!-- Checkmark Icon -->
+                  <svg class="w-6 h-6 mr-2 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <!-- Message Text -->
+                  <span class="font-semibold text-lg">Profile Picture Uploaded Successfully!</span>
+                </div>
+              </div>
+            </ng-container>
+            <br>
+            <ng-container *ngIf="userAllData['user_profile_images'].length == 0">
+              <!-- 1. Choose a photo -->
+              <ng-container *ngIf="!fileSelected">
+                <input type="file" (change)="fileChangeEvent($event)" id="photoInput" class="hidden" accept="image/jpeg,image/png">
+                <label for="photoInput" class="pb-photo-drop">
+                  <img class="pb-photo-pick" src="../../../assets/images/dashboard/camera.jpg" alt="" aria-hidden="true">
+                  <span class="pb-photo-drop__title">No profile picture yet</span>
+                  <span class="pb-btn pb-btn--primary pb-btn--sm">
+                    <i class="fa-solid fa-file-import" aria-hidden="true"></i> Choose Photo
+                  </span>
+                  <span class="pb-hint">JPG or PNG, up to 5 MB. You can crop it on the next screen.</span>
+                </label>
+              </ng-container>
+              <p class="pb-error text-center" role="alert" *ngIf="photoError">{{ photoError }}</p>
+
+              <!-- 2. Crop the photo -->
+              <ng-container *ngIf="fileSelected">
+                <div class="pb-crop-box pb-crop-box--preview pb-crop-box--single">
+                  <p class="pb-crop-tag pb-crop-tag--ok"><i class="fa-regular fa-eye" aria-hidden="true"></i> Preview</p>
+                  <img *ngIf="croppedImage" [src]="croppedImage" class="pb-crop-preview" alt="Cropped profile photo preview" />
+                  <p class="pb-hint">This is how your photo will appear on your profile.</p>
+                  <button type="button" class="pb-btn pb-btn--secondary pb-btn--sm" (click)="cropPhoto()">
+                    <i class="fa-solid fa-crop-simple" aria-hidden="true"></i> Crop &amp; Scroll
+                  </button>
+                </div>
+
+                <div class="pb-crop-footer">
+                  <input type="file" (change)="fileChangeEvent($event)" id="photoInput1" class="hidden" accept="image/jpeg,image/png">
+                  <label class="pb-btn pb-btn--secondary pb-btn--sm" for="photoInput1">
+                    <i class="fa-solid fa-image" aria-hidden="true"></i> Choose another photo
+                  </label>
+                  <span class="pb-hint">Press <strong>Save &amp; Next</strong> to upload the cropped photo.</span>
+                </div>
+              </ng-container>
+            </ng-container>
+          </div>
+        </ng-container>
+
+
+      </mat-step>
+
+      <mat-step>
+        <ng-container *ngIf="stepper.selectedIndex==8">
+
+          <app-partner-preference [showOnlyRegistrationPage]="true"></app-partner-preference>
+
+        </ng-container>
+      </mat-step>
+
+
+
+
+
+    </mat-horizontal-stepper>
+
+    <div class="pb-setup-nav" *ngIf="stepper.selectedIndex!=8">
+      <button type="button" class="pb-btn pb-btn--secondary" *ngIf="stepper.selectedIndex > 0"
+        (click)="goToPrevioudStep()" [disabled]="saving">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back
+      </button>
+      <button type="button" class="pb-btn pb-btn--primary" (click)="saveAndNext()"
+        [class.is-loading]="saving" [disabled]="saving" [attr.aria-busy]="saving">
+        Save &amp; Next <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </button>
+    </div>
+    </div>
+    </div>
+
+  </ng-container>
+</ng-container>
+
+
+
+
+
+<!-- A location list could not be loaded: same inline error style as the validation messages -->
+<ng-template #listError let-label="label" let-list="list" let-failed="failed">
+  <div class="pb-error" role="alert" *ngIf="list ? list.failed : failed">
+    {{ label }} could not be loaded.
+    <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="list ? list.retry() : retryCountries()">Retry</button>
+  </div>
+</ng-template>
+
+<ng-template #showSkeltonLoader>
+
+  <div class="p-fluid">
+    <p-skeleton width="100%" height="2rem"></p-skeleton>
+    <p-skeleton width="100%" height="2rem" styleClass="mt-2"></p-skeleton>
+    <p-skeleton width="100%" height="2rem" styleClass="mt-2"></p-skeleton>
+    <p-skeleton width="100%" height="2rem" styleClass="mt-4"></p-skeleton>
+
+    <p-skeleton width="100%" height="2rem" styleClass="mt-2"></p-skeleton>
+    <p-skeleton width="100%" height="2rem" styleClass="mt-2"></p-skeleton>
+
+    <p-skeleton width="100%" height="2rem" styleClass="mt-2"></p-skeleton>
+    <p-skeleton width="100%" height="2rem" styleClass="mt-2"></p-skeleton>
+    <p-skeleton width="100%" height="2rem" styleClass="mt-4"></p-skeleton>
+    <p-skeleton width="100%" height="2rem" styleClass="mt-2"></p-skeleton>
+    <p-skeleton width="100%" height="2rem" styleClass="mt-2"></p-skeleton>
+
+    <p-skeleton width="100%" height="2rem" styleClass="mt-2"></p-skeleton>
+    <p-skeleton width="100%" height="2rem" styleClass="mt-2"></p-skeleton>
+    <p-skeleton width="100%" height="2rem" styleClass="mt-4"></p-skeleton>
+  </div>
+</ng-template>

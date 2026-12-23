@@ -1,0 +1,80 @@
+@use '../../../shared/dashboard-kit/pb-theme' as *;
+
+.ep {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  max-width: 100%;
+  color: $ink;
+}
+
+.ep__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 0.8rem;
+    color: $muted;
+  }
+}
+
+.ep__current {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  background: #f6f7fa;
+  overflow-wrap: anywhere;
+
+  i {
+    width: 18px;
+    color: $brand;
+  }
+}
+
+.ep__choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.ep__section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid $line;
+}
+
+.ep__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+
+.ep__code {
+  flex: 0 1 170px;
+  min-width: 140px;
+}
+
+.ep__grow {
+  flex: 1 1 200px;
+  width: 100%;
+}
+
+.ep__actions {
+  display: flex;
+  justify-content: flex-end;
+}

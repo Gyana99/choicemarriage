@@ -1,0 +1,129 @@
+// Design tokens of the admin dashboards. Brand: the coral red of the sign-in page and the banner.
+$brand: #ff4742;
+$brand-deep: #e2331f;
+$brand-pink: #ff6a88;
+$ink: #1e293b;
+$ink-2: #334155;
+$muted: #64748b;
+$line: #eef0f4;
+$surface: #ffffff;
+$radius: 16px;
+$shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+$shadow-hover: 0 2px 4px rgba(15, 23, 42, 0.06), 0 16px 32px -14px rgba(255, 71, 66, 0.35);
+$brand-gradient: linear-gradient(120deg, $brand-deep, $brand);
+
+$tones: (
+  "brand": ($brand, rgba(255, 71, 66, 0.12)),
+  "blue": (#3b82f6, rgba(59, 130, 246, 0.12)),
+  "pink": (#ec4899, rgba(236, 72, 153, 0.12)),
+  "green": (#10b981, rgba(16, 185, 129, 0.12)),
+  "amber": (#f59e0b, rgba(245, 158, 11, 0.14)),
+  "teal": (#14b8a6, rgba(20, 184, 166, 0.12)),
+  "red": (#ef4444, rgba(239, 68, 68, 0.12)),
+  "slate": (#64748b, rgba(100, 116, 139, 0.12)),
+  "sky": (#0ea5e9, rgba(14, 165, 233, 0.12)),
+  "gold": (#d97706, rgba(217, 119, 6, 0.13)),
+  "violet": (#8b5cf6, rgba(139, 92, 246, 0.12)),
+  "emerald": (#059669, rgba(5, 150, 105, 0.12)),
+  "orange": (#f97316, rgba(249, 115, 22, 0.12)),
+  "rose": (#e11d48, rgba(225, 29, 72, 0.11)),
+);
+
+/** .tone-<name> sets --tone / --tone-soft for the element and its children. */
+@mixin tone-classes {
+  @each $name, $pair in $tones {
+    .tone-#{$name} {
+      --tone: #{nth($pair, 1)};
+      --tone-soft: #{nth($pair, 2)};
+    }
+  }
+}
+
+@mixin icon-badge($size: 38px) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: $size;
+  height: $size;
+  border-radius: 11px;
+  font-size: 1rem;
+  color: var(--tone, #{$brand});
+  background: var(--tone-soft, rgba(255, 71, 66, 0.12));
+}
+
+@mixin growth-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &.up {
+    color: #047857;
+    background: rgba(16, 185, 129, 0.12);
+  }
+
+  &.down {
+    color: #b91c1c;
+    background: rgba(239, 68, 68, 0.12);
+  }
+
+  &.flat {
+    color: $muted;
+    background: #f1f5f9;
+  }
+}
+
+@mixin toggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: #f4f5f8;
+
+  button {
+    border: 0;
+    background: transparent;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: $muted;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+
+    &:hover {
+      color: $ink;
+    }
+
+    &.active {
+      color: $brand-deep;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+  }
+}
+
+@keyframes pb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pb-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}

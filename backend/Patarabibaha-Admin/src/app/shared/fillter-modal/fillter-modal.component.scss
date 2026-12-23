@@ -1,0 +1,19 @@
+.modal-body{
+    position: relative;
+    display: -webkit-box;
+    display: flex;
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    flex-direction: column;
+    width: 100%;
+    pointer-events: auto;
+    background-color: #fff;
+    background-clip: padding-box;
+    border-radius: 0.3rem;
+    outline: 0;
+    min-height: 250px;
+   
+}
+.custom-backdrop {
+    background-color: rgba(0, 0, 0, 0.5); /* Light black with some transparency */
+}

@@ -1,0 +1,18 @@
+.pb-dash {
+  display: grid;
+  gap: clamp(18px, 2.5vw, 28px);
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: clamp(16px, 3vw, 28px);
+  padding-bottom: clamp(24px, 5vw, 56px);
+
+  @media (min-width: 1024px) { grid-template-columns: 280px minmax(0, 1fr); align-items: start; }
+
+  &__side {
+    display: none;
+    @media (min-width: 1024px) { display: block; }
+    // sticky only when the whole sidebar (activity + membership, ~760px) fits under the header;
+    // on 768px-tall laptops/tablets a sticky sidebar would hide its own bottom until the page ends
+    @media (min-width: 1024px) and (min-height: 880px) { position: sticky; top: 104px; }
+  }
+  &__main { min-width: 0; }
+}

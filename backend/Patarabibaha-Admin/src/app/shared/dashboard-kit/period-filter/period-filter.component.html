@@ -1,0 +1,12 @@
+<div class="pb-filter" aria-label="Date range">
+  <div class="pb-segment" role="group">
+    <button *ngFor="let p of presets" type="button" [class.active]="preset === p.id" [attr.aria-pressed]="preset === p.id" (click)="select(p.id)">
+      {{ p.label }}
+    </button>
+  </div>
+  <div class="pb-custom" *ngIf="preset === 'custom'">
+    <label>From <input type="date" [(ngModel)]="customFrom" [max]="customTo || maxDate"></label>
+    <label>To <input type="date" [(ngModel)]="customTo" [min]="customFrom" [max]="maxDate"></label>
+    <button type="button" class="pb-apply" [disabled]="!customValid || busy" (click)="apply()">Apply</button>
+  </div>
+</div>

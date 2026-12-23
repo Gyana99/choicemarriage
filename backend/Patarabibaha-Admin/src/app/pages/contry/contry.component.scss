@@ -1,0 +1,20 @@
+.card {
+  box-shadow: 0.063rem 0 1.25rem 0 #c1c3c5;
+  // border-radius: 14px;
+  // margin-bottom: ;
+  border: none;
+  background: #fff;
+  color:black;
+}
+.outline {
+  display: flex;
+  justify-content: right;
+}
+.commen {
+  cursor: pointer;
+  margin: 9px;
+}
+.scroll {
+  //overflow-y: scroll;
+  overflow-x: scroll;
+}

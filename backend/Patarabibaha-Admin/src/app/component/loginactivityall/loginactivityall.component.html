@@ -1,0 +1,97 @@
+<div class="user-card">
+  <div class="info">
+    <div>
+      <span class="label">ID:</span>
+      <a (click)="userpage(userdata?.user_id)" href="javascript:void(0);">
+        <span>{{ userdata?.user_id }}</span>
+      </a>
+    </div>
+    <div>
+      <span class="label">Name:</span>
+      <span>{{ userdata?.user_fname + ' ' + userdata?.user_lname }}</span>
+    </div>
+  </div>
+  <div class="info">
+    <div>
+      <span class="label">Gender:</span>
+      <span>{{ userdata?.user_gender }}</span>
+    </div>
+    <div>
+      <span class="label">Email:</span>
+      <span>{{ userdata?.user_email }}</span>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-xl-12 order-lg-1 order-xl-1">
+    <div class="table-holder kt-portlet kt-portlet--height-fluid  ">
+      <div class="table-caption-holder">
+        <div class="dropdown-container">
+          <select id="dropdown" (change)="changepaginetdata($event)">
+            <option *ngFor="let option of options" [value]="option">{{ option }}</option>
+          </select>
+        </div>
+        <div class="kt-portlet__head-toolbar">
+          <app-search (getSerachText)="getSearchText($event)" [search_btn]="true" [fillter_btn]="false"
+            (clickSearch)="search($event)"></app-search>
+        </div>
+      </div>
+      <div class="table-content-holder kt-portlet__body kt-portlet__body--fit ps ps--active-y" id="grid_scroll_body"
+        style="max-height: 50vh; position: relative;">
+        <div class="inbox-body inbox-body-table">
+          <div class="table-scroll">
+            <table class="custom-table table  table-bordered table-striped">
+              <thead class="flip-content">
+                <tr>
+                  <th style="cursor: pointer; width:5%" title="Select Member">#SI</th>
+                  <th style="cursor: pointer;width:10%" title="Member Name">User Id</th>
+                  <th style="cursor: pointer; width:25%" title="Profile ID">Login date Time</th>
+                  <th style="cursor: pointer; width:25%" title="Profile ID">Logout date Time</th>
+                  <th style="cursor: pointer; width:25%" title="Profile ID">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container
+                  *ngFor="let data of login_activity | fillter:['user_fname','user_id','user_email','auth_phone_no']:filterText ; index as i">
+
+                  <tr>
+                    <td>{{i+1}}</td>
+                    <td>
+                      {{ data.user_id }}
+                    </td>
+                    <td>{{ data.login_date_time }}</td>
+                    <td>{{ data.logout_date_time }}</td>
+                    <td>
+                      <div *ngIf="data.current_login_states == 1" class="btn btn-bold btn-sm btn-font-sm btn-label-success dueLabel">
+                        Online
+                      </div>
+                      <div *ngIf="data.current_login_states == 0" class="btn btn-bold btn-sm btn-font-sm btn-label-danger dueLabel">
+                        Offline
+                      </div>
+                    </td>
+                  </tr>
+                </ng-container>
+
+
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+
+      </div>
+      <div class="table-footer-holder">
+        <div>
+          <ngb-pagination [collectionSize]="collectionSize" [(page)]="page" [maxSize]="10" [rotate]="false"
+            [ellipses]="false" [boundaryLinks]="false" class="" (pageChange)="onpageChnage()"></ngb-pagination>
+        </div>
+        <div>
+          <span style="white-space: nowrap; padding-right: 20px;font-weight: bold;">Showing Record's
+            {{offset}} to {{totalFetchrecord}} of
+            {{totalDataCount}}</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

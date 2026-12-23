@@ -1,0 +1,114 @@
+<div class="pb-acc pb-acc--wide">
+  <header class="pb-acc__head">
+    <span class="pb-acc__drop pb-acc__drop--danger" aria-hidden="true"><i class="fa-solid fa-user-xmark"></i></span>
+    <div>
+      <h1>Delete Your Profile</h1>
+      <p>Review the information below before deleting your {{ '{brand}' | brand }} profile.</p>
+    </div>
+  </header>
+
+  <!-- profile summary -->
+  <section class="pb-acc__card pb-del__summary" aria-label="Your profile">
+    <img pbFallback="profile" [pbGender]="gender" [src]="image" alt="" width="64" height="64" />
+    <div class="pb-del__who">
+      <strong>{{ name || userid }}</strong>
+      <span>{{ userid }}</span>
+      <span *ngIf="profileStatus" class="pb-del__status">Profile status: {{ profileStatus }}</span>
+    </div>
+    <span *ngIf="planLabel" class="pb-del__plan" [ngStyle]="planVars">
+      <i [class]="planTheme?.icon" aria-hidden="true"></i> {{ planLabel }}
+      <small *ngIf="planDays !== null">· {{ planDays === 0 ? 'expired' : planDays + ' days left' }}</small>
+    </span>
+  </section>
+
+  <div *ngIf="state === 'loading'" class="pb-acc__card" aria-busy="true"><div class="pb-skeleton" style="height: 120px"></div></div>
+
+  <div *ngIf="state === 'error'" class="pb-empty" role="alert">
+    <span class="pb-empty__icon" aria-hidden="true"><i class="fa-solid fa-cloud-bolt"></i></span>
+    <h3>We couldn't load this page</h3>
+    <p>Please check your connection and try again.</p>
+    <button type="button" class="pb-btn pb-btn--primary pb-btn--sm" (click)="loadRequest()"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Try again</button>
+  </div>
+
+  <!-- request already sent (existing state) -->
+  <section *ngIf="state === 'pending'" class="pb-acc__card pb-acc__done" role="status">
+    <span class="pb-acc__state-icon pb-acc__state-icon--ok" aria-hidden="true"><i class="fa-solid fa-envelope-circle-check"></i></span>
+    <h2>{{ justSubmitted ? 'Profile Deletion Request Submitted' : 'Your Deletion Request Is Pending' }}</h2>
+    <p>Our team will review your request. Your profile stays as it is until the request is approved.</p>
+    <div class="pb-acc__done-actions">
+      <a class="pb-btn pb-btn--secondary" routerLink="/v1/my-profile"><i class="fa-regular fa-user" aria-hidden="true"></i> Back to my profile</a>
+    </div>
+  </section>
+
+  <ng-container *ngIf="state === 'form'">
+    <!-- the last request was rejected: show why; the member may ask again -->
+    <section *ngIf="rejected" class="pb-acc__card pb-del__rejected" role="status">
+      <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>
+      <div>
+        <strong>Your earlier delete request was not approved{{ rejected.reviewedAt ? ' on ' + (rejected.reviewedAt | date: 'd MMM y') : '' }}.</strong>
+        <p>{{ rejected.note ? 'Reason: ' + rejected.note : 'No reason was given.' }} Your profile is unchanged. You can send a new request below.</p>
+      </div>
+    </section>
+    <!-- what happens -->
+    <section class="pb-del__warn" aria-labelledby="del-warn-title">
+      <h2 id="del-warn-title"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> What happens when you delete your profile</h2>
+      <ol class="pb-del__steps">
+        <li><strong>Your request goes to our team.</strong> Nothing is removed straight away; your profile stays active until it is approved.</li>
+        <li><strong>When approved</strong>, your profile, login, photo list, partner preferences and likes are removed. You will no longer be able to log in or appear in searches.</li>
+        <li *ngIf="paidPlan"><strong>Your {{ planLabel }} membership</strong> can no longer be used once the profile is removed. Please contact us first if you have questions about your plan.</li>
+        <li><strong>Some information is kept:</strong> your name, e-mail, phone and WhatsApp number are saved with the deletion record, and messages or activity already shared with other members may remain.</li>
+      </ol>
+    </section>
+
+    <!-- alternative (existing feature) -->
+    <section class="pb-acc__card pb-del__alt">
+      <i class="fa-solid fa-lock" aria-hidden="true"></i>
+      <div><strong>Need a break instead?</strong><span>You can make your profile private from My Profile and keep your account.</span></div>
+      <a class="pb-btn pb-btn--secondary pb-btn--sm" routerLink="/v1/my-profile">Go to My Profile</a>
+    </section>
+
+    <!-- reason (existing, required) -->
+    <section class="pb-acc__card" aria-labelledby="del-reason-label">
+      <div class="pb-del__field" [class.is-invalid]="reasonError">
+        <label id="del-reason-label" class="pb-label" for="del-reason">Why do you want to delete your profile? <span class="pb-req" aria-hidden="true">*</span></label>
+        <textarea #reasonBox id="del-reason" class="pb-field pb-del__textarea" rows="5" [(ngModel)]="reason" (blur)="touched = true"
+          [maxlength]="maxReason" placeholder="For example: I found my life partner." [attr.aria-invalid]="!!reasonError || null"
+          aria-describedby="del-reason-msg"></textarea>
+        <div class="pb-del__meta">
+          <p id="del-reason-msg" class="pb-error" role="alert" *ngIf="reasonError">{{ reasonError }}</p>
+          <span class="pb-del__count">{{ reason.length }}/{{ maxReason }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="serverError" class="pb-acc__alert" role="alert"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ serverError }}</div>
+
+      <div class="pb-acc__actions">
+        <a class="pb-btn pb-btn--secondary" routerLink="/v1/my-profile"><i class="fa-regular fa-heart" aria-hidden="true"></i> Keep My Profile</a>
+        <button type="button" class="pb-btn pb-del__danger" (click)="openConfirm()" [disabled]="busy">
+          <i class="fa-solid fa-user-xmark" aria-hidden="true"></i> Delete My Profile
+        </button>
+      </div>
+    </section>
+  </ng-container>
+</div>
+
+<!-- confirmation dialog -->
+<div *ngIf="confirmOpen" class="pb-del__backdrop" (click)="closeConfirm()">
+  <div #dlg class="pb-del__dialog" role="alertdialog" aria-modal="true" aria-labelledby="del-dlg-title" aria-describedby="del-dlg-desc"
+    (click)="$event.stopPropagation()" (keydown)="trapFocus($event, dlg)">
+    <span class="pb-acc__state-icon pb-acc__state-icon--danger" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></span>
+    <h2 id="del-dlg-title">Confirm Profile Deletion</h2>
+    <p id="del-dlg-desc">
+      You're asking us to delete <strong>{{ name || userid }}</strong> ({{ userid }}). After our team approves it, your profile and login are removed
+      and can't be restored.
+    </p>
+    <div class="pb-del__dlg-actions">
+      <button #dialogCancel type="button" class="pb-btn pb-btn--secondary" (click)="closeConfirm()" [disabled]="busy">Cancel</button>
+      <button type="button" class="pb-btn pb-del__danger" (click)="confirmDelete()" [disabled]="busy" [attr.aria-busy]="busy">
+        <span *ngIf="busy" class="pb-spinner" aria-hidden="true"></span>
+        <i *ngIf="!busy" class="fa-solid fa-user-xmark" aria-hidden="true"></i>
+        {{ busy ? 'Sending request…' : 'Confirm Delete Profile' }}
+      </button>
+    </div>
+  </div>
+</div>

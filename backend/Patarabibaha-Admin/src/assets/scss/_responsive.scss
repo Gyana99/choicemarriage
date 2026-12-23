@@ -1,0 +1,279 @@
+/*
+ * Shared responsive rules for the whole admin panel (imported last by src/custom.scss).
+ * Layout only: colours, fonts and the desktop appearance stay with the theme and the components.
+ * Bootstrap breakpoints: 576 / 768 / 992 / 1200 / 1400.
+ */
+
+/* ---------- Shell: header and side bar ---------- */
+
+/* The theme switches to its small-screen header at max-width 992px, but shows the fixed side bar from
+   min-width 992px, so at exactly 992px the header slid under the side bar. */
+@media (width: 992px) {
+  .container-scroller .navbar {
+    left: 300px !important; /* the theme's own rule is !important */
+  }
+  .container-scroller.sidebar-icon-only .navbar {
+    left: 70px !important;
+  }
+  .container-scroller .sidebar > .nav {
+    padding-top: 70px;
+  }
+  .container-scroller .page-body-wrapper {
+    width: calc(100% - 300px) !important; /* the theme's own rule is !important */
+  }
+  .container-scroller.sidebar-icon-only .page-body-wrapper {
+    width: calc(100% - 70px) !important;
+  }
+}
+
+@media (min-width: 992px) {
+  /* The collapsed side bar was 90px wide next to a page that starts at 70px. */
+  .container-scroller.sidebar-icon-only .sidebar {
+    width: 70px;
+  }
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .sidebar.sidebar-offcanvas {
+    max-width: 85vw;
+    z-index: 1031;
+    overscroll-behavior: contain;
+
+    &.active {
+      right: 0;
+    }
+    &:not(.active) {
+      visibility: hidden;
+    }
+  }
+
+  /* Dims the page behind the open menu; a tap on it closes the menu. */
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 70px 0 0;
+    z-index: 1029;
+  }
+
+  .navbar .navbar-menu-wrapper {
+    margin-left: auto;
+  }
+  /* The profile menu stretched over the whole header. */
+  .navbar .navbar-menu-wrapper .navbar-nav .nav-item.dropdown .dropdown-menu.navbar-dropdown {
+    top: 66px;
+    right: 15px;
+    width: auto;
+    min-width: 200px;
+  }
+}
+
+/* Flex children may shrink below the width of a wide table or chart inside them. */
+.main-panel,
+.content-wrapper,
+.stretch-card > .card {
+  min-width: 0;
+}
+
+@media (max-width: 575.98px) {
+  .main-panel > .content-wrapper {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .card .card-body {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+}
+
+/* ---------- Tables and listings ---------- */
+
+.table-holder {
+  .table-caption-holder {
+    gap: 8px;
+  }
+  .dropdown-container {
+    flex-shrink: 0;
+  }
+  .kt-portlet__head-toolbar {
+    min-width: 0;
+  }
+  .caption-header {
+    min-width: 0;
+  }
+  /* These listings had no scroll container, so their last columns were cut off. */
+  .data-view-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .table-footer-holder {
+    flex-wrap: wrap;
+    gap: 8px;
+
+    > div {
+      max-width: 100%;
+    }
+  }
+}
+
+.pagination {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 767.98px) {
+  .table-holder {
+    .table-caption-holder {
+      flex-wrap: wrap;
+    }
+    .kt-portlet__head-toolbar {
+      flex: 1 1 260px;
+    }
+    .table-footer-holder {
+      flex-direction: column;
+      justify-content: center;
+      padding: 12px 8px;
+
+      .pagination {
+        justify-content: center;
+        margin-bottom: 0;
+      }
+      span {
+        padding-right: 0 !important; /* inline style in every listing */
+      }
+    }
+    /* A pinned action column covers most of a phone screen: let it scroll with its row. */
+    .table-content-holder table .fixed-column {
+      right: auto;
+    }
+  }
+
+  /* Touch-friendly targets (status labels also use .btn-sm and stay as they are). */
+  .btn-sm:not(.btn-label-danger):not(.btn-label-success) {
+    min-height: 36px;
+  }
+  .table-holder input[type="checkbox"],
+  .form-check-input {
+    min-width: 18px;
+    min-height: 18px;
+  }
+}
+
+/* Old search bar: never wider than the screen. */
+.search {
+  --width: min(350px, 100vw - 5rem);
+}
+
+/* ---------- Forms, buttons and media ---------- */
+
+.content-wrapper,
+.modal-body,
+.mat-dialog-container {
+  textarea,
+  input,
+  select {
+    max-width: 100%;
+  }
+}
+
+.content-wrapper .mat-raised-button,
+.content-wrapper .mat-flat-button,
+.modal-body .mat-raised-button {
+  max-width: 100%;
+}
+
+@media (max-width: 575.98px) {
+  /* Long button texts wrap instead of being cut. */
+  .content-wrapper,
+  .modal-body {
+    .mat-raised-button,
+    .mat-flat-button,
+    .mat-stroked-button {
+      white-space: normal;
+      line-height: 1.4;
+      min-height: 36px;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+  }
+}
+
+/* ---------- Dropdown panels, dialogs and alerts ---------- */
+
+.p-dropdown-panel,
+.p-multiselect-panel {
+  max-width: calc(100vw - 2rem);
+
+  .p-dropdown-item,
+  .p-multiselect-item {
+    white-space: normal;
+  }
+}
+
+/* Long dialogs scroll inside, so the header and the action buttons stay in view. */
+@media (max-width: 991.98px) {
+  .modal-dialog .modal-body {
+    max-height: calc(100vh - 11rem);
+    max-height: calc(100dvh - 11rem);
+    overflow-y: auto;
+  }
+}
+
+.mat-dialog-container {
+  max-height: 90vh;
+}
+
+@media (max-width: 575.98px) {
+  .cdk-overlay-pane.mat-dialog-panel,
+  .cdk-global-overlay-wrapper > .cdk-overlay-pane {
+    max-width: calc(100vw - 1.5rem) !important; /* Material writes 80vw inline */
+  }
+  .mat-dialog-container {
+    padding: 16px;
+  }
+  .modal-footer {
+    justify-content: center;
+  }
+  .swal2-popup {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+}
+
+/* Plan and payment dialogs: the fixed-height one-line buttons grow with their text. */
+@media (max-width: 991.98px) {
+  .modal-body {
+    .button-30,
+    .button-89,
+    .button-91 {
+      height: auto;
+      min-height: 44px;
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.3;
+    }
+  }
+}
+
+/* Member cards (dashboard, chat): long names wrap instead of being cut at the card edge. */
+.product-container .mat-button.text-break {
+  min-height: 36px;
+  line-height: 1.4;
+}
+
+@media (max-width: 575.98px) {
+  .pagination-lg .page-link {
+    padding: 0.5rem 0.9rem;
+    font-size: 1rem;
+  }
+}
+
+/* Long check box labels, e.g. the permission list, wrap instead of leaving the dialog. */
+@media (max-width: 575.98px) {
+  .modal-body .mat-checkbox-layout {
+    white-space: normal;
+  }
+}

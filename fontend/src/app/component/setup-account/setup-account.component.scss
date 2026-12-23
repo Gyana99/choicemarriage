@@ -1,0 +1,1169 @@
+.alert-success {
+  width: 100%;
+  height: 100%;
+}
+
+.custom-border {
+  background: #ffffff 0% 0% no-repeat padding-box;
+  box-shadow: 0px 3px 6px rgba(66, 71, 71, 0.1607843137);
+  position: relative;
+}
+
+.card {
+  box-shadow: 0.063rem 0 1.25rem 0 #fff;
+  border-radius: 14px;
+  border: none;
+}
+.mat-radio-button ~ .mat-radio-button {
+  margin-left: 16px;
+}
+.mat-form-field-infix {
+  display: flex !important;
+}
+.mat-form-field-wrapper {
+  padding: unset !important;
+}
+
+.pre-view-image {
+  position: relative;
+  width: 100%;
+  // max-width: 400px;
+
+  .icon {
+    color: white;
+    font-size: 100px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    -ms-transform: translate(-50%, -50%);
+    text-align: center;
+  }
+}
+.overlay {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  transition: 0.3s ease;
+  background-color: rgba(69, 92, 113, 0.59);
+}
+
+.pre-view-image:hover .overlay {
+  opacity: 1;
+}
+
+.custom-file-input {
+  cursor: pointer;
+}
+
+.custom-file-label {
+  border-radius: 0;
+}
+
+// HTML font size can define checkbox size
+
+// Sample container
+.main-container {
+  // margin-top: 5rem;
+  width: 100%;
+  // height: 100vh;
+  // min-height: 50vh;s
+  display: flex;
+  flex-flow: column;
+  justify-content: center;
+  align-items: center;
+}
+// .main-body {
+//   // margin-top: 5rem;
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+//   min-height: 50vh;
+// }
+.congratulation {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  /* Vertical centering */
+  justify-content: center; /* Horizontal centering */
+  height: 100vh;
+  z-index: 2;
+}
+// Main CSS
+.check-container {
+  width: 6.25rem;
+  height: 7.5rem;
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  justify-content: space-between;
+
+  .check-background {
+    width: 100%;
+    height: calc(100% - 1.25rem);
+    background: linear-gradient(to bottom right, #5de593, #41d67c);
+    box-shadow: 0px 0px 0px 65px rgba(255, 255, 255, 0.25) inset,
+      0px 0px 0px 65px rgba(255, 255, 255, 0.25) inset;
+    transform: scale(0.84);
+    border-radius: 50%;
+    animation: animateContainer 0.75s ease-out forwards 0.75s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+
+    svg {
+      width: 65%;
+      transform: translateY(0.25rem);
+      stroke-dasharray: 80;
+      stroke-dashoffset: 80;
+      animation: animateCheck 0.35s forwards 1.25s ease-out;
+    }
+  }
+
+  .pending-background {
+    width: 100%;
+    height: calc(100% - 1.25rem);
+    background: linear-gradient(to bottom right, #d8ca6d, #e8d82a);
+    box-shadow: 0px 0px 0px 65px rgba(255, 255, 255, 0.25) inset,
+      0px 0px 0px 65px rgba(255, 255, 255, 0.25) inset;
+    transform: scale(0.84);
+    border-radius: 50%;
+    animation: animateContainer 0.75s ease-out forwards 0.75s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+
+    svg {
+      width: 65%;
+      transform: translateY(0.25rem);
+      stroke-dasharray: 80;
+      stroke-dashoffset: 80;
+      animation: animateCheck 0.35s forwards 1.25s ease-out;
+    }
+  }
+
+  .pending-shadow {
+    bottom: calc(-15% - 5px);
+    left: 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(245, 241, 15), transparent);
+    animation: animateShadow 0.75s ease-out forwards 0.75s;
+  }
+
+  .check-shadow {
+    bottom: calc(-15% - 5px);
+    left: 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgba(73, 218, 131, 1),
+      transparent
+    );
+    animation: animateShadow 0.75s ease-out forwards 0.75s;
+  }
+}
+
+@keyframes animateContainer {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+    box-shadow: 0px 0px 0px 65px rgba(255, 255, 255, 0.25) inset,
+      0px 0px 0px 65px rgba(255, 255, 255, 0.25) inset;
+  }
+  25% {
+    opacity: 1;
+    transform: scale(0.9);
+    box-shadow: 0px 0px 0px 65px rgba(255, 255, 255, 0.25) inset,
+      0px 0px 0px 65px rgba(255, 255, 255, 0.25) inset;
+  }
+  43.75% {
+    transform: scale(1.15);
+    box-shadow: 0px 0px 0px 43.334px rgba(255, 255, 255, 0.25) inset,
+      0px 0px 0px 65px rgba(255, 255, 255, 0.25) inset;
+  }
+  62.5% {
+    transform: scale(1);
+    box-shadow: 0px 0px 0px 0px rgba(255, 255, 255, 0.25) inset,
+      0px 0px 0px 21.667px rgba(255, 255, 255, 0.25) inset;
+  }
+  81.25% {
+    box-shadow: 0px 0px 0px 0px rgba(255, 255, 255, 0.25) inset,
+      0px 0px 0px 0px rgba(255, 255, 255, 0.25) inset;
+  }
+  100% {
+    opacity: 1;
+    box-shadow: 0px 0px 0px 0px rgba(255, 255, 255, 0.25) inset,
+      0px 0px 0px 0px rgba(255, 255, 255, 0.25) inset;
+  }
+}
+
+@keyframes animateCheck {
+  from {
+    stroke-dashoffset: 80;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes animateShadow {
+  0% {
+    opacity: 0;
+    width: 100%;
+    height: 15%;
+  }
+  25% {
+    opacity: 0.25;
+  }
+  43.75% {
+    width: 40%;
+    height: 7%;
+    opacity: 0.35;
+  }
+  100% {
+    width: 85%;
+    height: 15%;
+    opacity: 0.25;
+  }
+}
+
+// Party Animation Css
+
+@keyframes confetti-slow {
+  0% {
+    transform: translate3d(0, 0, 0) rotateX(0) rotateY(0);
+  }
+
+  100% {
+    transform: translate3d(25px, 105vh, 0) rotateX(360deg) rotateY(180deg);
+  }
+}
+
+@keyframes confetti-medium {
+  0% {
+    transform: translate3d(0, 0, 0) rotateX(0) rotateY(0);
+  }
+
+  100% {
+    transform: translate3d(100px, 105vh, 0) rotateX(100deg) rotateY(360deg);
+  }
+}
+
+@keyframes confetti-fast {
+  0% {
+    transform: translate3d(0, 0, 0) rotateX(0) rotateY(0);
+  }
+
+  100% {
+    transform: translate3d(-50px, 105vh, 0) rotateX(10deg) rotateY(250deg);
+  }
+}
+
+.confetti-container {
+  perspective: 700px;
+  position: absolute;
+  overflow: hidden;
+  height: 100vh;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.confetti {
+  position: absolute;
+  z-index: 1;
+  top: -10px;
+  border-radius: 0%;
+
+  &--animation-slow {
+    animation: confetti-slow 2.25s linear 1 forwards;
+  }
+
+  &--animation-medium {
+    animation: confetti-medium 1.75s linear 1 forwards;
+  }
+
+  &--animation-fast {
+    animation: confetti-fast 1.25s linear 1 forwards;
+  }
+}
+
+/* Checkmark */
+.checkmark-circle {
+  width: 150px;
+  height: 150px;
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  margin-left: auto;
+  margin-right: auto;
+}
+.checkmark-circle .background {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: #00c09d;
+  position: absolute;
+}
+.checkmark-circle .checkmark {
+  border-radius: 5px;
+}
+.checkmark-circle .checkmark.draw:after {
+  -webkit-animation-delay: 100ms;
+  -moz-animation-delay: 100ms;
+  animation-delay: 100ms;
+  -webkit-animation-duration: 3s;
+  -moz-animation-duration: 3s;
+  animation-duration: 3s;
+  -webkit-animation-timing-function: ease;
+  -moz-animation-timing-function: ease;
+  animation-timing-function: ease;
+  -webkit-animation-name: checkmark;
+  -moz-animation-name: checkmark;
+  animation-name: checkmark;
+  -webkit-transform: scaleX(-1) rotate(135deg);
+  -moz-transform: scaleX(-1) rotate(135deg);
+  -ms-transform: scaleX(-1) rotate(135deg);
+  -o-transform: scaleX(-1) rotate(135deg);
+  transform: scaleX(-1) rotate(135deg);
+  -webkit-animation-fill-mode: forwards;
+  -moz-animation-fill-mode: forwards;
+  animation-fill-mode: forwards;
+}
+.checkmark-circle .checkmark:after {
+  opacity: 1;
+  height: 75px;
+  width: 37.5px;
+  -webkit-transform-origin: left top;
+  -moz-transform-origin: left top;
+  -ms-transform-origin: left top;
+  -o-transform-origin: left top;
+  transform-origin: left top;
+  border-right: 15px solid white;
+  border-top: 15px solid white;
+  border-radius: 2.5px !important;
+  content: "";
+  left: 25px;
+  top: 75px;
+  position: absolute;
+}
+
+@-webkit-keyframes checkmark {
+  0% {
+    height: 0;
+    width: 0;
+    opacity: 1;
+  }
+  20% {
+    height: 0;
+    width: 37.5px;
+    opacity: 1;
+  }
+  40% {
+    height: 75px;
+    width: 37.5px;
+    opacity: 1;
+  }
+  100% {
+    height: 75px;
+    width: 37.5px;
+    opacity: 1;
+  }
+}
+@-moz-keyframes checkmark {
+  0% {
+    height: 0;
+    width: 0;
+    opacity: 1;
+  }
+  20% {
+    height: 0;
+    width: 37.5px;
+    opacity: 1;
+  }
+  40% {
+    height: 75px;
+    width: 37.5px;
+    opacity: 1;
+  }
+  100% {
+    height: 75px;
+    width: 37.5px;
+    opacity: 1;
+  }
+}
+@keyframes checkmark {
+  0% {
+    height: 0;
+    width: 0;
+    opacity: 1;
+  }
+  20% {
+    height: 0;
+    width: 37.5px;
+    opacity: 1;
+  }
+  40% {
+    height: 75px;
+    width: 37.5px;
+    opacity: 1;
+  }
+  100% {
+    height: 75px;
+    width: 37.5px;
+    opacity: 1;
+  }
+}
+
+.submit-btn {
+  height: 45px;
+  width: 200px;
+  font-size: 15px;
+  background-color: #00c09d;
+  border: 1px solid #00ab8c;
+  color: #fff;
+  border-radius: 5px;
+  box-shadow: 0 2px 4px 0 rgba(87, 71, 81, 0.2);
+  cursor: pointer;
+  transition: background-color 0.2s ease-out, box-shadow 0.2s ease-out, transform 0.2s ease-out;
+}
+
+.submit-btn:hover {
+  background-color: #2ca893;
+  transition: background-color 0.2s ease-out;
+}
+
+.no-hover-color:hover {
+  color: #fff !important; /* Set color to inherit to prevent hover color change */
+  text-decoration: none !important; /* Optionally, remove underline on hover */
+}
+
+.brd-radius-img {
+  border: 2px dotted #424747; /* Creates a dotted border with a 2px thickness */
+  border-radius: 10px; /* Adjust the radius as per your design */
+}
+
+/* Apply white background and remove borders for the entire form container */
+.custom-form-container {
+  background-color: white;
+  border-radius: 5px; /* Optional: Adds rounded corners */
+  box-shadow: none; /* Remove any shadows */
+}
+
+/* Remove borders and background shadow of mat-form-field */
+.custom-form-field .mat-form-field-flex {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.custom-form-field .mat-form-field-underline {
+  display: none; /* Removes the underline border */
+}
+
+.custom-form-field .mat-form-field-outline {
+  display: none; /* Removes the outline border */
+}
+
+/* Remove mat-select dropdown arrow border and box shadow */
+.mat-select-trigger {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Remove any focus outlines */
+.custom-form-field.mat-focused .mat-select-trigger {
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+// =============================================================
+// Profile setup – layout polish (keeps the site theme: rose primary,
+// soft raised cards, recessed fields). Mobile first.
+// =============================================================
+
+.pb-setup {
+  max-width: 880px;
+  margin: 0 auto;
+  padding-bottom: 24px;
+}
+
+// ---- Header: title + step counter + progress ----
+.pb-setup-head {
+  margin-bottom: 16px;
+  padding: clamp(14px, 3vw, 22px);
+  border-radius: var(--radius-lg);
+  background: var(--primary-gradient);
+  box-shadow: var(--shadow-primary);
+  color: #fff;
+
+  &__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.05rem, 0.98rem + 0.5vw, 1.3rem);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  &__icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.18);
+  }
+  &__count {
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.2);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  &__hint {
+    margin: 10px 0 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.8125rem;
+  }
+}
+
+.pb-setup-progress {
+  height: 8px;
+  margin-top: 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #fff;
+    width: 100%;
+    transform: translateX(-100%);
+    will-change: transform;
+    transition: transform 0.3s var(--ease);
+  }
+}
+
+// ---- Card around the active step ----
+.pb-setup-card {
+  padding: clamp(16px, 3.5vw, 28px);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+}
+
+// Hide Material's step header (it listed 9 cramped, mislabelled steps); the
+// progress header above replaces it. Labels stay in the DOM for assistive tech.
+// Component uses ViewEncapsulation.None, so scope by the host element instead of :host.
+app-setup-account {
+  .mat-horizontal-stepper-header-container { display: none !important; }
+  .mat-horizontal-content-container { padding: 0 !important; }
+  .mat-stepper-horizontal { background: transparent; }
+
+  // Bootstrap .row gutters + negative margins inside the card
+  .pb-setup-card .row { --bs-gutter-x: 1.25rem; }
+  .pb-setup-card .row > [class*='col'] { min-width: 0; }
+
+  .form-label { font-size: var(--fs-label); font-weight: 700; color: var(--text-primary); margin-bottom: 7px; }
+  .form-control, .pb-select__trigger { font-size: 0.9375rem; }
+  textarea.form-control { min-height: 120px; line-height: 1.5; }
+
+  // Radio groups (Horoscope / Mangalik) as touch-friendly pills
+  .small-radio { display: flex !important; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 16px; }
+  .mat-radio-button ~ .mat-radio-button { margin-left: 0; }
+  .mat-radio-label { min-height: 40px; }
+
+  // ---- Horoscope / Mangalik: glass checkbox-style single choice ----
+  // Native radios (one choice per field, keyboard + form binding unchanged) drawn as
+  // water-drop glass options with a rounded checkbox indicator.
+  .pb-drop-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr); // phones: one field per row
+    gap: 4px clamp(16px, 4vw, 40px);
+    margin-bottom: 8px;
+    @media (min-width: 576px) { grid-template-columns: repeat(2, minmax(0, 1fr)); } // tablet+: two equal columns
+  }
+
+  .pb-drop-field {
+    min-width: 0;
+    margin: 0 0 10px;
+    padding: 0;
+    border: 0;
+    > legend { float: none; width: auto; padding: 0; margin-bottom: 7px; }
+    .pb-error { margin-top: 6px; overflow-wrap: anywhere; }
+  }
+
+  // Yes / No: two equal containers side by side, kept compact
+  .pb-drop-opts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 340px;
+  }
+
+  // the whole container is the click target (the label wraps the input)
+  .pb-drop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 46px; // touch-friendly
+    margin: 0;
+    padding: 0 14px;
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid #dcdfe0;
+    // water-drop edges: round everywhere, one tighter "tip" corner
+    border-radius: 20px 20px 20px 7px;
+    // pearl-white glass
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(246, 244, 245, 0.72));
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: inset 0 1px 0 #fff, 0 2px 6px rgba(66, 71, 71, 0.06);
+    color: var(--text-primary);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+
+    // soft inner reflection, top-left
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      left: 8px;
+      top: 4px;
+      width: 46%;
+      height: 42%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 40% 30%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+    }
+
+    &:hover { border-color: rgba(189, 38, 60, 0.45); }
+
+    // selected: crimson border, soft rose gradient, highlighted label
+    &:has(.pb-drop__input:checked) {
+      border-color: var(--primary);
+      background: linear-gradient(145deg, rgba(253, 243, 245, 0.96), rgba(247, 210, 217, 0.78));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 12px rgba(189, 38, 60, 0.14);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    // keyboard focus ring on the whole option
+    &:has(.pb-drop__input:focus-visible) { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+  }
+
+  // visually hidden, still focusable and announced as a radio
+  .pb-drop__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  // rounded checkbox indicator
+  .pb-drop__box {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid #c5cacc;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.9);
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+
+    // ripple, played once when the option becomes selected
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      background: rgba(189, 38, 60, 0.25);
+      opacity: 0;
+      transform: scale(0.4);
+      pointer-events: none;
+    }
+  }
+
+  .pb-drop__check {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 0.18s ease, transform 0.22s ease;
+  }
+
+  .pb-drop__text { min-width: 0; overflow-wrap: anywhere; }
+
+  .pb-drop__input:checked + .pb-drop__box {
+    border-color: var(--primary-dark);
+    background: var(--primary-gradient);
+    transform: scale(1.05);
+    &::after { animation: pb-drop-ripple 0.5s ease-out; }
+    .pb-drop__check { opacity: 1; transform: none; }
+  }
+  // fallback focus ring for browsers without :has()
+  .pb-drop__input:focus-visible + .pb-drop__box { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--focus-color); }
+
+  // validation: crimson border on the empty options
+  .pb-drop-field.is-invalid .pb-drop { border-color: var(--primary); }
+
+  @keyframes pb-drop-ripple {
+    0% { opacity: 0.6; transform: scale(0.4); }
+    100% { opacity: 0; transform: scale(1.6); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pb-drop,
+    .pb-drop__box,
+    .pb-drop__check { transition: none; }
+    .pb-drop__input:checked + .pb-drop__box { transform: none; &::after { animation: none; } }
+  }
+}
+
+// Grouped Country / State / City pickers
+.pb-subgroup {
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #e3e5e4;
+  border-radius: var(--radius-md);
+  background: var(--surface-page);
+  min-width: 0;
+
+  > legend {
+    float: none;
+    width: auto;
+    margin: 0 0 10px;
+    padding: 0;
+    font-size: var(--fs-label);
+  }
+  @media (min-width: 768px) { padding: 16px 18px; }
+}
+
+.pb-hint { margin: 6px 0 0; color: var(--text-secondary); font-size: 0.8125rem; }
+
+// ---- Step navigation ----
+.pb-setup-nav {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #eceeed;
+
+  .pb-btn { flex: 1 1 0; }
+  @media (min-width: 576px) {
+    justify-content: flex-end;
+    .pb-btn { flex: 0 0 auto; min-width: 160px; }
+  }
+}
+
+// ---- Photo step ----
+.pb-photo-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px auto 0;
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  background: var(--success-tint);
+  color: var(--success);
+  font-weight: 600;
+  svg { color: var(--success) !important; }
+  span { font-size: 1rem !important; }
+}
+
+.pb-photo-pick { max-width: min(260px, 100%); height: auto; cursor: pointer; }
+
+.pb-crop-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 560px;
+  margin-inline: auto;
+  @media (min-width: 576px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.pb-crop-box {
+  min-width: 0;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface-page);
+  box-shadow: var(--shadow-inset-sm);
+  text-align: left;
+}
+.pb-crop-tag {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-tint);
+  color: var(--primary-dark);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  &--ok { background: var(--success-tint); color: var(--success); }
+}
+.pb-crop-preview {
+  display: block !important; // a site-wide rule forces img { display: inline }
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+// ---- Pending / approved status ----
+.pb-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+  .pb-btn { flex: 1 1 180px; max-width: 260px; }
+}
+
+// ---- Field-level validation (shown after touch or a "Save & Next" attempt) ----
+app-setup-account {
+  // Message sits directly under its field; wraps on narrow screens, never overlaps.
+  .pb-setup-card .pb-error {
+    display: block;
+    margin: 6px 2px 0;
+    color: var(--primary-dark);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .pb-setup-card .mb-3 > .pb-error:last-child { margin-bottom: 0; }
+
+  // Red border on invalid text inputs / textareas (selects get it via the themed trigger)
+  .pb-setup-card .form-control.ng-invalid.ng-touched:not(select) {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-field), 0 0 0 1px var(--primary);
+  }
+
+  // Radio groups: red ring around the options when invalid
+  .pb-setup-card mat-radio-group.ng-invalid.ng-touched,
+  .pb-setup-card .form-check-input.ng-invalid.ng-touched {
+    border-radius: var(--radius-sm);
+    box-shadow: 0 0 0 1px var(--primary);
+  }
+
+  // No leftover gap where Material's step header used to be
+  .mat-horizontal-stepper-header-container,
+  .mat-stepper-horizontal-line,
+  .mat-step-header { display: none !important; }
+}
+
+// ---- Profile Pictures: choose + crop editor ----
+app-setup-account {
+  .pb-photo-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 20px 16px;
+    border: 2px dashed #d3d7d6;
+    border-radius: var(--radius-lg);
+    background: var(--surface-page);
+    cursor: pointer;
+    transition: border-color var(--dur) var(--ease), background var(--dur);
+    &:hover, &:focus-within { border-color: var(--primary); background: var(--primary-tint); }
+    .pb-photo-pick { width: 120px; max-width: 40vw; border-radius: var(--radius-md); }
+    .pb-hint { text-align: center; }
+  }
+  .pb-photo-drop__title { font-weight: 700; color: var(--text-primary); }
+
+  .pb-crop-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 16px;
+    margin: 0 auto 14px;
+    padding: 10px 12px;
+    max-width: 760px;
+    border-radius: var(--radius-md);
+    background: var(--surface-page);
+    box-shadow: var(--shadow-inset-sm);
+  }
+  .pb-crop-zoom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 220px;
+    max-width: 320px;
+    input[type='range'] {
+      flex: 1 1 auto;
+      min-width: 0;
+      accent-color: var(--primary);
+      height: 32px;
+      cursor: pointer;
+    }
+  }
+  .pb-crop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+  .pb-crop-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-raised-sm);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+    &:hover:not(:disabled) { color: var(--primary); border-color: var(--primary); }
+    &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+    &:disabled { opacity: 0.45; cursor: not-allowed; }
+    &.is-on { background: var(--primary-tint); border-color: var(--primary); color: var(--primary-dark); }
+  }
+
+  // Cropper gets the room; preview is a smaller side panel (stacked on phones)
+  .pb-crop-grid {
+    max-width: 760px;
+    gap: 14px;
+    @media (min-width: 768px) { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; }
+  }
+  .pb-crop-box image-cropper { max-height: min(60vh, 480px); border-radius: var(--radius-sm); background: #e9ebea; }
+  .pb-crop-box--preview {
+    .pb-crop-preview { max-width: 220px; margin: 0 auto 6px; box-shadow: var(--shadow-raised-sm); }
+    @media (max-width: 767.98px) { .pb-crop-preview { max-width: 160px; } }
+  }
+  .pb-crop-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 14px;
+    margin-top: 14px;
+  }
+}
+
+// =============================================================
+// Profile verification screen — liquid-glass sidebar, membership and page background.
+// Applied ONLY while the verification screen is shown: SetupAccountComponent toggles
+// `body.pb-verify-screen`. (This file uses ViewEncapsulation.None, so the selectors are
+// deliberately specific enough to override the sidebar components' own scoped styles.)
+// =============================================================
+body.pb-verify-screen {
+  background:
+    radial-gradient(900px 520px at 85% -10%, rgba(247, 210, 217, 0.55), transparent 70%),
+    radial-gradient(700px 480px at -10% 40%, rgba(214, 56, 75, 0.07), transparent 70%),
+    linear-gradient(180deg, #f8f6f6, #f1f0f0) fixed;
+
+  // Phones/tablets: My Activity and My Membership are both desktop-only (.pb-desktop-only),
+  // so the sidebar stays hidden below 1024px, as on every other page.
+
+  // ---- Shared glass surface for both sidebar cards ----
+  .pb-dash .pb-side.pb-card,
+  .pb-dash .pb-pack.pb-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 28px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.58));
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    backdrop-filter: blur(16px) saturate(1.5);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 18px 44px rgba(140, 40, 60, 0.08),
+      0 4px 12px rgba(66, 71, 71, 0.05);
+
+    // top reflection
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(120% 50% at 15% -8%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 60%);
+      pointer-events: none;
+    }
+    > * { position: relative; }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      background: rgba(255, 255, 255, 0.95);
+    }
+  }
+
+  // ---- My Activity ----
+  .pb-dash .pb-side.pb-card .pb-side__title i,
+  .pb-dash .pb-pack.pb-card .pb-pack__title i {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    background:
+      radial-gradient(circle at 30% 25%, #fff 0 14%, rgba(255, 255, 255, 0) 36%),
+      linear-gradient(145deg, rgba(251, 238, 240, 0.95), rgba(214, 56, 75, 0.22));
+    box-shadow: inset 0 -2px 5px rgba(189, 38, 60, 0.12), 0 4px 10px rgba(189, 38, 60, 0.12);
+    color: var(--primary);
+    font-size: 0.9rem;
+  }
+
+  .pb-dash .pb-side.pb-card a {
+    border: 1px solid transparent;
+    border-radius: 16px;
+    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+
+    i { color: var(--primary); }
+
+    // count badge = small water drop
+    b {
+      min-width: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background:
+        radial-gradient(circle at 30% 22%, #fff 0 16%, rgba(255, 255, 255, 0) 40%),
+        linear-gradient(145deg, rgba(251, 238, 240, 0.95), rgba(247, 210, 217, 0.85));
+      box-shadow: inset 0 -2px 4px rgba(189, 38, 60, 0.1), 0 2px 6px rgba(189, 38, 60, 0.1);
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    &:hover {
+      transform: translateX(2px);
+      border-color: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 1px 0 #fff, 0 6px 14px rgba(66, 71, 71, 0.07);
+      color: var(--primary-dark);
+    }
+    &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+
+    &.is-active {
+      border-color: rgba(255, 255, 255, 0.35);
+      background: var(--primary-gradient);
+      box-shadow: inset 0 -3px 8px rgba(120, 20, 35, 0.22), 0 8px 18px rgba(189, 38, 60, 0.25);
+      color: #fff;
+      i { color: #fff; }
+      b { background: rgba(255, 255, 255, 0.24); border-color: rgba(255, 255, 255, 0.4); box-shadow: none; color: #fff; }
+    }
+  }
+
+  // ---- My Membership ----
+  .pb-dash .pb-pack.pb-card {
+    // a soft decorative drop in the corner
+    &::after {
+      content: '';
+      position: absolute;
+      // top-right, clear of the title text and the View Plans button
+      right: -22px;
+      top: -22px;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0 9%, rgba(255, 255, 255, 0) 24%),
+        radial-gradient(circle, rgba(255, 255, 255, 0.3) 0 55%, rgba(214, 56, 75, 0.14) 80%, rgba(189, 38, 60, 0.2) 100%);
+      pointer-events: none;
+    }
+    .pb-pack__title i { color: var(--gold); background:
+      radial-gradient(circle at 30% 25%, #fff 0 14%, rgba(255, 255, 255, 0) 36%),
+      linear-gradient(145deg, rgba(255, 244, 222, 0.95), rgba(240, 180, 76, 0.35)); }
+    .pb-pack__grid > div,
+    .pb-pack__none {
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.6);
+      box-shadow: inset 0 1px 0 #fff, 0 3px 8px rgba(66, 71, 71, 0.05);
+    }
+    .pb-pack__none { padding: 12px 14px; }
+    .pb-btn--primary {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-pill);
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 1px 1px 50% 1px;
+        border-radius: inherit;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
+        pointer-events: none;
+      }
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .pb-dash .pb-side.pb-card,
+    .pb-dash .pb-pack.pb-card {
+      -webkit-backdrop-filter: blur(10px) saturate(1.3);
+      backdrop-filter: blur(10px) saturate(1.3);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pb-dash .pb-side.pb-card a { transition: none; &:hover { transform: none; } }
+  }
+}
+
+// Cropped photo (from the Crop & Save popup): one centred preview card
+.pb-crop-box--single {
+  max-width: 300px;
+  margin: 0 auto;
+  text-align: center;
+  .pb-crop-tag { margin-inline: auto; }
+  .pb-crop-preview { aspect-ratio: 3 / 3.65; }
+  .pb-btn { margin-top: 8px; }
+}
+
+// Education & Occupation: "*" follows the field's current rule (shared/occupation-rules.ts)
+.pb-req {
+  color: var(--primary);
+  margin-left: 2px;
+}
+.pb-optional {
+  color: var(--text-muted, #6b7280);
+  font-weight: 400;
+}
+
+/* Work fields hidden for an occupation without a job (Preparing for job, Study continue, Not Working):
+   the whole container goes, so the next fields move up with no gap. Kept in the page (not *ngIf)
+   so the country / state choices of the job location survive a switch back. */
+.pb-work-hidden {
+  display: none !important;
+}

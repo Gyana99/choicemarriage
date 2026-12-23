@@ -1,0 +1,563 @@
+<!-- <div class="container"> -->
+  <div class="mt-3 p-3">
+    <!-- <div class="d-flex">
+              <h2 class="fw-bold fs-4 text-muted">Partner Preference</h2>
+              <ng-container *ngIf="partnerPreferenceForm.valid">
+                  <span class="ms-2"><img src="/assets/img/icons/checkmark.png" alt="checkmark.png" srcset="" width="25px"
+                          height="25px" /></span>
+              </ng-container>
+              <ng-container *ngIf="!partnerPreferenceForm.valid">
+                  <span class="ms-2"><img src="/assets/img/icons/notdone.png" alt="notdone.png" srcset="" width="25px"
+                          height="25px" /></span>
+              </ng-container>
+          </div>
+          <div class="mb-3">
+              <mat-progress-bar mode="determinate" color="accent"
+                  [value]="partnerPreferenceForm.valid ? 100 : 0"></mat-progress-bar>
+          </div> -->
+    <div class="card p-3">
+
+      <div class="pp-state" *ngIf="loading" role="status">
+        <i class="fa-solid fa-spinner fa-spin"></i> Loading the saved partner preference…
+      </div>
+      <div class="pp-state is-error" *ngIf="!loading && loadError" role="alert">
+        <i class="fa-solid fa-triangle-exclamation"></i> {{ loadError }}
+        <button type="button" class="btn btn-sm btn-outline-secondary ms-2" (click)="load()">Try again</button>
+      </div>
+      <ng-container *ngIf="!showOnlyRegistrationPage">
+        <form [formGroup]="partnerPreferenceForm" [hidden]="loading">
+          <div class="row mb-3">
+            <div class="form-group col-md-6">
+              <label class="mb-1">Marital Status</label>
+
+              <p-multiSelect [options]="maritalOptions" placeholder="Select" formControlName="user_marital_status"
+                optionLabel="name" optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_marital_status"></p-multiSelect>
+                <!-- (onChange)="onFromAgeChange($event)" -->
+            </div>
+            <div class="form-group col-md-6">
+              <label class="mb-1">From Age</label>
+
+              <p-dropdown [options]="ageOptions" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+                placeholder="Select" [style]="{ width: '100%' }" formControlName="from_user_age" optionValue="name"
+                >
+                <ng-template pTemplate="selectedItem">
+                  <div class="country-item country-item-value">
+                    <div>
+                      {{
+                      partnerPreferenceForm.value
+                      .from_user_age | formatdropdown
+                      }}
+                    </div>
+                  </div>
+                </ng-template>
+                <ng-template let-item pTemplate="item">
+                  <div class="country-item">
+                    <div>
+                      {{ item.name }}
+                    </div>
+                  </div>
+                </ng-template>
+              </p-dropdown>
+              <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                *ngIf="partnerPreferenceForm.controls['from_user_age']?.invalid && partnerPreferenceForm.controls['from_user_age']?.touched">
+                From Age is required.
+              </div>
+            </div>
+            <div class="form-group col-md-6">
+              <!-- (onChange)="onToAgeChange($event)" -->
+              <label class="mb-1">To Age</label>
+              <p-dropdown [options]="ageOptions" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+                placeholder="Select" [style]="{ width: '100%' }" formControlName="to_user_age" optionValue="name"
+                >
+                <ng-template pTemplate="selectedItem">
+                  <div class="country-item country-item-value">
+                    <div>
+                      {{
+                      partnerPreferenceForm.value
+                      .to_user_age | formatdropdown
+                      }}
+                    </div>
+                  </div>
+                </ng-template>
+                <ng-template let-item pTemplate="item">
+                  <div class="country-item">
+                    <div>
+                      {{ item.name }}
+                    </div>
+                  </div>
+                </ng-template>
+              </p-dropdown>
+              <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                *ngIf="!(ageerrormsg) &&partnerPreferenceForm.controls['to_user_age']?.invalid && partnerPreferenceForm.controls['to_user_age']?.touched">
+                To Age is required.
+              </div>
+              <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] " *ngIf="ageerrormsg">
+                To Age should be greater than From Age.
+              </div>
+            </div>
+            <!-- (onChange)="onMinHeightChange($event)" -->
+            <div class="form-group col-md-6">
+              <label class="mb-1">Min Height</label>
+              <p-dropdown [options]="heightOptions" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+                placeholder="Select" [style]="{ width: '100%' }" formControlName="user_min_height" optionValue="value"
+                >
+                <ng-template pTemplate="selectedItem">
+                  <div class="country-item country-item-value">
+                    <div>
+                      {{
+                      partnerPreferenceForm.value
+                      .user_min_height | formatannual:heightOptions
+                      }}
+                    </div>
+                  </div>
+                </ng-template>
+                <ng-template let-item pTemplate="item">
+                  <div class="country-item">
+                    <div>
+                      {{ item.name }}
+                    </div>
+                  </div>
+                </ng-template>
+              </p-dropdown>
+              <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                *ngIf="partnerPreferenceForm.controls['user_min_height']?.invalid && partnerPreferenceForm.controls['user_min_height']?.touched">
+                Min Height is required.
+              </div>
+            </div>
+            <div class="form-group col-md-6">
+              <!-- (onChange)="onMaxHeightChange($event)" -->
+              <label class="mb-1">Max Height</label>
+              <p-dropdown [options]="heightOptions" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+                placeholder="Select" [style]="{ width: '100%' }" formControlName="user_max_height" optionValue="value"
+                >
+                <ng-template pTemplate="selectedItem">
+                  <div class="country-item country-item-value">
+                    <div>
+                      {{
+                      partnerPreferenceForm.value
+                      .user_max_height | formatannual:heightOptions
+                      }}
+                    </div>
+                  </div>
+                </ng-template>
+                <ng-template let-item pTemplate="item">
+                  <div class="country-item">
+                    <div>
+                      {{ item.name }}
+                    </div>
+                  </div>
+                </ng-template>
+              </p-dropdown>
+              <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                *ngIf="!(highterror) && partnerPreferenceForm.controls['user_max_height']?.invalid && partnerPreferenceForm.controls['user_max_height']?.touched">
+                Max Height is required.
+              </div>
+              <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] " *ngIf="highterror">
+                Max Height should be greater than  Min Height.
+              </div>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="mb-1">Qulification</label>
+              <p-multiSelect [options]="Qulification" placeholder="Select" formControlName="user_highest_education"
+                optionLabel="name" optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_body_type"></p-multiSelect>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="mb-1">Occupation</label>
+              <p-multiSelect [options]="ocupationOptions" placeholder="Select" formControlName="user_occupation"
+                optionLabel="name" optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_occupation"></p-multiSelect>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="mb-1">Designation</label>
+              <p-multiSelect [options]="Designation" placeholder="Select" formControlName="user_deg" optionLabel="name"
+                optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_body_type"></p-multiSelect>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="mb-1">Min Annual Income</label>
+              <!-- (onChange)="onMinIncomeChange($event)" -->
+              <p-dropdown [options]="anualIncomeOptions" optionLabel="name" [filter]="true" filterBy="value"
+                [showClear]="true" placeholder="Min Annual Income" [style]="{ width: '100%' }"
+                formControlName="user_min_anual_income" optionValue="value" >
+                <ng-template pTemplate="selectedItem">
+                  <div class="country-item country-item-value">
+                    <div>
+                      {{
+                      partnerPreferenceForm.value
+                      .user_min_anual_income | formatannual:anualIncomeOptions
+                      }}
+                    </div>
+                  </div>
+                </ng-template>
+                <ng-template let-anualincome pTemplate="item">
+                  <div class="country-item">
+                    <div>
+                      {{ anualincome.name }}
+                    </div>
+                  </div>
+                </ng-template>
+              </p-dropdown>
+            </div>
+            <div class="form-group col-md-6">
+              <!-- (onChange)="onMaxIncomeChange($event)" -->
+              <label class="mb-1">Max Annual Income</label>
+              <p-dropdown [options]="anualIncomeOptions" optionLabel="name" [filter]="true" filterBy="name"
+                [showClear]="true" placeholder="Max Annual Income" [style]="{ width: '100%' }"
+                formControlName="user_max_anual_income" optionValue="value" >
+                <ng-template pTemplate="selectedItem">
+                  <div class="country-item country-item-value">
+                    <div>
+                      {{
+                      partnerPreferenceForm.value
+                      .user_max_anual_income | formatannual:anualIncomeOptions
+                      }}
+                    </div>
+                  </div>
+                </ng-template>
+                <ng-template let-anualincome pTemplate="item">
+                  <div class="country-item">
+                    <div>
+                      {{ anualincome.name }}
+                    </div>
+                  </div>
+                </ng-template>
+              </p-dropdown>
+              <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] " *ngIf="anualincomeerroe">
+                Max Annual Income should be greater than Min Annual Income.
+              </div>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="mb-1">Colour</label>
+              <p-multiSelect [options]="Colouroption" placeholder="Select" formControlName="user_complextion"
+                optionLabel="name" optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_complextion"></p-multiSelect>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="mb-1">Body
+                Type</label>
+              <p-multiSelect [options]="Bodytypeoption" placeholder="Select" formControlName="user_body_type"
+                optionLabel="name" optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_body_type"></p-multiSelect>
+            </div>
+            <!-- <div class="form-group col-md-6">
+              <label class="mb-1">Employed In</label>
+              <p-multiSelect [options]="employeeInOptions" placeholder="Select" formControlName="user_employed_In"
+                optionLabel="name" optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_employed_In"></p-multiSelect>
+            </div> -->
+            <div class="form-group col-md-6">
+              <label class="mb-1">Religion</label>
+              <p-multiSelect [options]="religionOptions" placeholder="Select" formControlName="user_religion"
+                optionLabel="name" optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_religion"></p-multiSelect>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="mb-1">Cast</label>
+              <p-multiSelect [options]="cast" placeholder="Select" formControlName="user_cast" optionLabel="name"
+                optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_cast"></p-multiSelect>
+            </div>
+            <!-- <div class="form-group col-md-6">
+              <label class="mb-1">Mother Tounge</label>
+              <p-multiSelect [options]="motherTounghOptions" placeholder="Select" formControlName="user_mother_toungh"
+                optionLabel="name" optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_mother_toungh"></p-multiSelect>
+            </div> -->
+            <div class="form-group col-md-6">
+              <label class="mb-1">Country Living In</label>
+
+              <p-multiSelect [options]="countryOption" placeholder="Select" formControlName="user_country"
+                optionLabel="name" optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_country"
+                (onChange)="getstatefilter(partnerPreferenceForm.value.user_country)"
+                (onRemove)="getstatefilter(partnerPreferenceForm.value.user_country)"></p-multiSelect>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="mb-1">
+                State Living In</label>
+              <p-multiSelect [options]="stateOption" placeholder="Select" formControlName="user_state" optionLabel="name"
+                optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_state"
+                (onChange)="getcityfilter(partnerPreferenceForm.value.user_state)"
+                (onRemove)="getcityfilter(partnerPreferenceForm.value.user_state)"></p-multiSelect>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="mb-1">City Living In</label>
+              <p-multiSelect [options]="cityOption" placeholder="Select" formControlName="user_city" optionLabel="name"
+                optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_city"></p-multiSelect>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="mb-1">Mangalik</label>
+              <p-dropdown [options]="Mangalik" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+                placeholder="Select" [style]="{ width: '100%' }" formControlName="user_mangalik" optionValue="name">
+                <ng-template let-selectedItem pTemplate="selectedItem">
+                  <div class="country-item country-item-value">
+                    <div>
+                      {{ selectedItem.name }}
+                    </div>
+                  </div>
+                </ng-template>
+                <ng-template let-item pTemplate="item">
+                  <div class="country-item">
+                    <div>
+                      {{ item.name }}
+                    </div>
+                  </div>
+                </ng-template>
+              </p-dropdown>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="mb-1">Zodiacs</label>
+              <p-multiSelect [options]="zodiacsOptions" placeholder="Select" formControlName="user_zodiacs"
+                optionLabel="display" optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_zodiacs"></p-multiSelect>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="mb-1">Nakshatra</label>
+              <p-multiSelect [options]="nakshatraOptions" placeholder="Select" formControlName="user_nakshatra"
+                optionLabel="name" optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_nakshatra"></p-multiSelect>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="mb-1">Gotra</label>
+              <p-multiSelect [options]="gotraOptions" placeholder="Select" formControlName="user_gotra" optionLabel="name"
+                optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_gotra"></p-multiSelect>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="mb-1">Family Value</label>
+              <p-multiSelect [options]="FamilyValue" placeholder="Select" formControlName="user_family_value"
+                optionLabel="name" optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_gotra"></p-multiSelect>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="mb-1">Family Status</label>
+              <p-multiSelect [options]="FamilyStatus" placeholder="Select" formControlName="user_family_status"
+                optionLabel="name" optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_gotra"></p-multiSelect>
+            </div>
+
+
+          </div>
+
+        </form>
+      </ng-container>
+      <ng-container *ngIf="showOnlyRegistrationPage">
+        <form [formGroup]="partnerPreferenceForm">
+          <div class="row mb-3">
+            <div class="form-group col-md-12">
+              <label class="mb-1">Marital Status</label>
+              <p-multiSelect [options]="maritalOptions" placeholder="Select" formControlName="user_marital_status"
+                optionLabel="name" optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_marital_status"></p-multiSelect>
+              <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                *ngIf="partnerPreferenceForm.controls['user_marital_status']?.invalid && partnerPreferenceForm.controls['user_marital_status']?.touched">
+                Marital Status is required.
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="form-group col-md-6">
+              <label class="mb-1">Religion</label>
+              <p-multiSelect [options]="religionOptions" placeholder="Select" formControlName="user_religion"
+                optionLabel="name" optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_religion"></p-multiSelect>
+              <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                *ngIf="partnerPreferenceForm.controls['user_religion']?.invalid && partnerPreferenceForm.controls['user_religion']?.touched">
+                Religion is required.
+              </div>
+
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="form-group col-md-12">
+              <label class="mb-1">Cast</label>
+              <p-multiSelect [options]="cast" placeholder="Select" formControlName="user_cast" optionLabel="name"
+                optionValue="name" [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_cast"></p-multiSelect>
+              <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                *ngIf="partnerPreferenceForm.controls['user_cast']?.invalid && partnerPreferenceForm.controls['user_cast']?.touched">
+                Cast is required.
+              </div>
+            </div>
+          </div>
+          <!-- age -->
+          <div class="row mb-3">
+            <div class="form-group col-md-6">
+              <label class="mb-1">From Age</label>
+              <!-- (onChange)="onFromAgeChange($event)" -->
+              <p-dropdown [options]="ageOptions" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+                placeholder="Select" [style]="{ width: '100%' }" formControlName="from_user_age" optionValue="name"
+                >
+                <ng-template pTemplate="selectedItem">
+                  <div class="country-item country-item-value">
+                    <div>
+                      {{
+                      partnerPreferenceForm.value
+                      .from_user_age | formatdropdown
+                      }}
+                    </div>
+                  </div>
+                </ng-template>
+                <ng-template let-item pTemplate="item">
+                  <div class="country-item">
+                    <div>
+                      {{ item.name }}
+                    </div>
+                  </div>
+                </ng-template>
+              </p-dropdown>
+              <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                *ngIf="partnerPreferenceForm.controls['from_user_age']?.invalid && partnerPreferenceForm.controls['from_user_age']?.touched">
+                From Age is required.
+              </div>
+            </div>
+            <!-- (onChange)="onToAgeChange($event)" -->
+            <div class="form-group col-md-6">
+              <label class="mb-1">To Age</label>
+              <p-dropdown [options]="ageOptions" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+                placeholder="Select" [style]="{ width: '100%' }" formControlName="to_user_age" optionValue="name"
+                >
+                <ng-template pTemplate="selectedItem">
+                  <div class="country-item country-item-value">
+                    <div>
+                      {{
+                      partnerPreferenceForm.value
+                      .to_user_age | formatdropdown
+                      }}
+                    </div>
+                  </div>
+                </ng-template>
+                <ng-template let-item pTemplate="item">
+                  <div class="country-item">
+                    <div>
+                      {{ item.name }}
+                    </div>
+                  </div>
+                </ng-template>
+              </p-dropdown>
+              <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                *ngIf="!(ageerrormsg) &&partnerPreferenceForm.controls['to_user_age']?.invalid && partnerPreferenceForm.controls['to_user_age']?.touched">
+                To Age is required.
+              </div>
+
+              <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] " *ngIf="ageerrormsg">
+                To Age should be greater than From Age.
+              </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+              <!-- <p-multiSelect [options]="ageOptions" placeholder="Select" formControlName="user_age"
+                  [style]="{ width: '100%' }" display="chip"
+                  [title]="partnerPreferenceForm.value.user_age"></p-multiSelect> -->
+            </div>
+          </div>
+           <!-- age -->
+           <!-- hight -->
+          <div class="row mb-3">
+            <div class="form-group col-md-6">
+              <!-- (onChange)="onMinHeightChange($event)" -->
+              <label class="mb-1">Min Height</label>
+              <p-dropdown [options]="heightOptions" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+                placeholder="Select" [style]="{ width: '100%' }" formControlName="user_min_height" optionValue="value"
+                >
+                <ng-template pTemplate="selectedItem">
+                  <div class="country-item country-item-value">
+                    <div>
+                      {{
+                      partnerPreferenceForm.value
+                      .user_min_height | formatannual:heightOptions
+                      }}
+                    </div>
+                  </div>
+                </ng-template>
+                <ng-template let-item pTemplate="item">
+                  <div class="country-item">
+                    <div>
+                      {{ item.name }}
+                    </div>
+                  </div>
+                </ng-template>
+              </p-dropdown>
+              <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                *ngIf="partnerPreferenceForm.controls['user_min_height']?.invalid && partnerPreferenceForm.controls['user_min_height']?.touched">
+                Min Height is required.
+              </div>
+            </div>
+            <div class="form-group col-md-6">
+              <!-- (onChange)="onMaxHeightChange($event)" -->
+              <label class="mb-1">Max Height</label>
+              <p-dropdown [options]="heightOptions" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+                placeholder="Select" [style]="{ width: '100%' }" formControlName="user_max_height" optionValue="value"
+                >
+                <ng-template pTemplate="selectedItem">
+                  <div class="country-item country-item-value">
+                    <div>
+                      {{
+                      partnerPreferenceForm.value
+                      .user_max_height | formatannual:heightOptions
+                      }}
+                    </div>
+                  </div>
+                </ng-template>
+                <ng-template let-item pTemplate="item">
+                  <div class="country-item">
+                    <div>
+                      {{ item.name }}
+                    </div>
+                  </div>
+                </ng-template>
+              </p-dropdown>
+              <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                *ngIf="!(highterror) && partnerPreferenceForm.controls['user_max_height']?.invalid && partnerPreferenceForm.controls['user_max_height']?.touched">
+                Max Height is required.
+              </div>
+              <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] " *ngIf="highterror">
+                Max Height should be greater than  Min Height.
+              </div>
+            </div>
+          </div>
+          <!-- hight -->
+          <button type="button" [disabled]="!partnerPreferenceForm.valid"
+            class="btn w-100 text-center py-2 border border-transparent rounded-[5px] shadow-sm text-[14px] text-[#FFFFFF] font-semibold bg-[#D10A11] hover:bg-[#D10A11]  focus:outline-none focus:ring-2 hover:text-[#fff] focus:ring-offset-2 next"
+            (click)="userupartnerpreferenceFormSubmitForReg()">Save</button>
+        </form>
+      </ng-container>
+      <ng-container *ngIf="!showOnlyRegistrationPage">
+        <div class="row">
+          <div class="col-sm-12">
+            <button type="button" (click)="userupartnerpreferenceForm_submit()" class="btn btn-outline-primary btn-lg"
+              [disabled]="saving || loading">
+              <i class="fa-solid me-1" [ngClass]="saving ? 'fa-spinner fa-spin' : 'fa-floppy-disk'"></i>
+              {{ saving ? 'Saving…' : 'Update' }}
+            </button>
+            <span class="ms-2 text-warning small" *ngIf="partnerPreferenceForm.dirty && !saving">Unsaved changes</span>
+          </div>
+        </div>
+        <!-- <div class="row mt-2">
+          <div class="col-sm-12">
+            <button class="btn bg-branding text-white px-5 mt-4 btn-lg" type="button"
+              (click)="userupartnerpreferenceForm_submit()">Save</button>
+          </div>
+        </div> -->
+      </ng-container>
+    </div>
+
+  </div>
+  <!-- </div> -->

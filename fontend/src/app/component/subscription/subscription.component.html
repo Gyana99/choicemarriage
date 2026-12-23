@@ -1,0 +1,77 @@
+<div class="pb-sub">
+  <header class="pb-sub__head">
+    <span class="pb-sub__drop" aria-hidden="true"><i class="fa-solid fa-crown"></i></span>
+    <div class="pb-sub__intro">
+      <h1>Choose Your Perfect Membership Plan</h1>
+      <p>Unlock more membership benefits and take the next step towards finding your ideal life partner. Plans are activated after our team confirms your payment.</p>
+    </div>
+  </header>
+
+  <p *ngIf="currentPlanName" class="pb-sub__current">
+    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+    Your current plan: <strong>{{ currentPlanName }}</strong>
+    <ng-container *ngIf="currentDaysLeft !== null"> · {{ currentDaysLeft === 0 ? 'expired' : currentDaysLeft + ' days left' }}</ng-container>
+    · <a routerLink="/v1/my-plan">View my plan</a>
+  </p>
+
+  <!-- loading -->
+  <div *ngIf="state === 'loading'" class="pb-sub__grid" aria-busy="true" aria-label="Loading plans">
+    <div *ngFor="let s of skeletons" class="pb-sub__skel">
+      <div class="pb-skeleton" style="height: 48px; width: 60%"></div>
+      <div class="pb-skeleton" style="height: 86px"></div>
+      <div class="pb-skeleton" style="height: 220px"></div>
+      <div class="pb-skeleton" style="height: 48px"></div>
+    </div>
+  </div>
+
+  <div *ngIf="state === 'error'" class="pb-empty" role="alert">
+    <span class="pb-empty__icon" aria-hidden="true"><i class="fa-solid fa-cloud-bolt"></i></span>
+    <h3>We couldn't load the plans</h3>
+    <p>Please check your connection and try again.</p>
+    <button type="button" class="pb-btn pb-btn--primary pb-btn--sm" (click)="getAllData()">
+      <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Try again
+    </button>
+  </div>
+
+  <div *ngIf="state === 'empty'" class="pb-empty">
+    <span class="pb-empty__icon" aria-hidden="true"><i class="fa-regular fa-gem"></i></span>
+    <h3>No plans available right now</h3>
+    <p>Please check back soon or contact our team for help.</p>
+    <a class="pb-btn pb-btn--secondary pb-btn--sm" routerLink="/contact-us">Contact us</a>
+  </div>
+
+  <ng-container *ngIf="state === 'ready'">
+    <div class="pb-sub__grid">
+      <pb-plan-card *ngFor="let p of plan; trackBy: trackById" [plan]="p" [theme]="themes[p.membership_plan_id]"
+        [current]="isCurrent(p)" [ctaLabel]="ctaFor(p)" [link]="'/subscription/payment/' + p.membership_plan_id"></pb-plan-card>
+    </div>
+
+    <!-- comparison: same data, no extra request -->
+    <section *ngIf="(plan?.length || 0) > 1" class="pb-sub__compare" aria-labelledby="sub-compare-title">
+      <h2 id="sub-compare-title"><i class="fa-solid fa-table-columns" aria-hidden="true"></i> Compare plans</h2>
+      <div class="pb-sub__table-wrap" tabindex="0" role="region" aria-labelledby="sub-compare-title">
+        <table class="pb-sub__table">
+          <thead>
+            <tr>
+              <th scope="col"><span class="pb-sr-only">Feature</span></th>
+              <th *ngFor="let h of compareHeads" scope="col" [ngStyle]="h.vars">
+                <span class="pb-sub__th">{{ h.name }}</span>
+                <small *ngIf="h.current">Current</small>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of compareRows">
+              <th scope="row"><i [class]="r.icon" aria-hidden="true"></i> {{ r.label }}</th>
+              <td *ngFor="let c of r.cells; let i = index" [ngStyle]="compareHeads[i].vars" [ngClass]="'is-' + c.state">
+                <i *ngIf="c.state === 'unavailable'" class="fa-solid fa-minus" aria-hidden="true"></i>
+                {{ c.value }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="pb-sub__note">Amounts include any plan discount. Membership is activated after our team verifies your payment.</p>
+    </section>
+  </ng-container>
+</div>

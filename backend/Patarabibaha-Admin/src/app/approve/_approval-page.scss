@@ -1,0 +1,1161 @@
+@use '../shared/dashboard-kit/pb-theme' as *;
+
+// Shared look of the approval pages (Delete Requests, Success Stories): header, summary cards,
+// toolbar, table → cards on small screens, badges, skeletons, states, footer and details modal.
+// Same tokens as the admin dashboards (coral brand, slate ink).
+
+:host {
+  display: block;
+  color: $ink;
+}
+
+@include tone-classes;
+
+.ap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 16px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+// ------------------------------------------------------------------ buttons
+
+.ap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(255, 71, 66, 0.3);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &--sm {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 0.78rem;
+    border-radius: 8px;
+  }
+
+  &--primary {
+    color: #fff;
+    background: $brand-gradient;
+
+    &:hover:not(:disabled) {
+      box-shadow: $shadow-hover;
+    }
+  }
+
+  &--ghost {
+    color: $ink-2;
+    background: #fff;
+    border-color: #e2e8f0;
+
+    &:hover:not(:disabled) {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+  }
+
+  &--link {
+    min-height: 32px;
+    padding: 0 6px;
+    color: $brand-deep;
+    background: transparent;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &--success {
+    color: #fff;
+    background: #10b981;
+
+    &:hover:not(:disabled) {
+      background: #059669;
+    }
+  }
+
+  &--danger-outline {
+    color: #dc2626;
+    background: #fff;
+    border-color: rgba(220, 38, 38, 0.35);
+
+    &:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.08);
+      border-color: #dc2626;
+    }
+
+    &.is-off {
+      color: $muted;
+      border-color: #e2e8f0;
+    }
+  }
+}
+
+.ap-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: $ink-2;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.18s ease;
+
+  &:hover {
+    color: $brand-deep;
+    border-color: rgba(255, 71, 66, 0.4);
+    background: rgba(255, 71, 66, 0.06);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(255, 71, 66, 0.3);
+  }
+}
+
+// ------------------------------------------------------------------ header
+
+.ap-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  h1 {
+    margin: 4px 0 2px;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: $ink;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: $muted;
+  }
+}
+
+.ap-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: $brand-deep;
+}
+
+// ------------------------------------------------------------------ summary
+
+.ap-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ap-stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid $line;
+  border-radius: $radius;
+  background: $surface;
+  box-shadow: $shadow;
+  text-align: left;
+  cursor: pointer;
+  animation: pb-rise 0.35s ease both;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: $shadow-hover;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--tone-soft);
+  }
+
+  &.is-active {
+    border-color: var(--tone);
+    box-shadow: 0 0 0 1px var(--tone), $shadow;
+  }
+
+  &__icon {
+    @include icon-badge(42px);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    b {
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: $ink;
+    }
+
+    small {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: $muted;
+    }
+  }
+
+  &--skeleton {
+    cursor: default;
+
+    &:hover {
+      transform: none;
+      box-shadow: $shadow;
+    }
+  }
+}
+
+.ap-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+
+  i {
+    margin-top: 3px;
+  }
+
+  code {
+    color: inherit;
+    font-weight: 600;
+  }
+}
+
+// ------------------------------------------------------------------ card + toolbar
+
+.ap-card {
+  border: 1px solid $line;
+  border-radius: $radius;
+  background: $surface;
+  box-shadow: $shadow;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.ap-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-bottom: 1px solid $line;
+}
+
+.ap-tabs {
+  @include toggle;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+
+  &__count {
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    text-align: center;
+    color: $muted;
+    background: rgba(100, 116, 139, 0.12);
+  }
+
+  button.active .ap-tabs__count {
+    color: $brand-deep;
+    background: rgba(255, 71, 66, 0.12);
+  }
+}
+
+.ap-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ap-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0;
+
+  > i {
+    position: absolute;
+    left: 12px;
+    font-size: 0.8rem;
+    color: $muted;
+    pointer-events: none;
+  }
+
+  input {
+    width: 260px;
+    height: 38px;
+    padding: 0 32px 0 34px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    color: $ink;
+    background: #fff;
+
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+
+  button {
+    position: absolute;
+    right: 6px;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 6px;
+    color: $muted;
+    background: transparent;
+    cursor: pointer;
+
+    &:hover {
+      color: $ink;
+      background: #f1f5f9;
+    }
+  }
+}
+
+.ap-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: $muted;
+
+  input {
+    height: 38px;
+    padding: 0 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 0.83rem;
+    color: $ink;
+    background: #fff;
+  }
+}
+
+.ap-search input,
+.ap-date input,
+.ap-size select {
+  &:focus {
+    outline: none;
+    border-color: rgba(255, 71, 66, 0.55);
+    box-shadow: 0 0 0 3px rgba(255, 71, 66, 0.15);
+  }
+}
+
+// ------------------------------------------------------------------ table
+
+.ap-table-wrap {
+  overflow-x: auto;
+}
+
+.ap-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.85rem;
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 11px 14px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+    color: $muted;
+    background: #f8fafc;
+    border-bottom: 1px solid $line;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      color: inherit;
+      background: none;
+      cursor: pointer;
+
+      i {
+        font-size: 0.7rem;
+        opacity: 0.6;
+      }
+
+      &:hover {
+        color: $ink;
+      }
+    }
+
+    &[aria-sort='ascending'] button,
+    &[aria-sort='descending'] button {
+      color: $brand-deep;
+
+      i {
+        opacity: 1;
+      }
+    }
+  }
+
+  td {
+    padding: 12px 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid $line;
+    color: $ink-2;
+  }
+
+  tbody tr {
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: #fafbfd;
+    }
+
+    &:last-child td {
+      border-bottom: 0;
+    }
+
+    &.is-done td {
+      color: $muted;
+    }
+  }
+
+  .col-sl {
+    width: 48px;
+    color: $muted;
+  }
+
+  .col-reason {
+    max-width: 260px;
+  }
+
+  .col-actions {
+    width: 1%;
+    white-space: nowrap;
+  }
+}
+
+.ap-member {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 180px;
+
+  img {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #f1f5f9;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px $line;
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  &__name {
+    font-weight: 600;
+    color: $ink;
+
+    &.is-missing {
+      font-weight: 500;
+      font-style: italic;
+      color: $muted;
+    }
+  }
+}
+
+.ap-acc {
+  display: inline-block;
+  width: max-content;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: $muted;
+  background: #f1f5f9;
+
+  &.acc-active {
+    color: #047857;
+    background: rgba(16, 185, 129, 0.12);
+  }
+
+  &.acc-suspended {
+    color: #b45309;
+    background: rgba(245, 158, 11, 0.14);
+  }
+
+  &.acc-removed {
+    color: #b91c1c;
+    background: rgba(239, 68, 68, 0.1);
+  }
+}
+
+.ap-id {
+  padding: 0;
+  border: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $brand-deep;
+  background: none;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &.is-plain {
+    color: $ink-2;
+    cursor: default;
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
+}
+
+.ap-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 230px;
+
+  span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  i {
+    width: 12px;
+    font-size: 0.72rem;
+    color: $muted;
+  }
+}
+
+.ap-date-main {
+  display: block;
+  white-space: nowrap;
+}
+
+.ap-muted {
+  color: $muted;
+  font-size: 0.78rem;
+}
+
+.ap-reason {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.ap-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &.is-pending {
+    color: #b45309;
+    background: rgba(245, 158, 11, 0.14);
+  }
+
+  &.is-approved {
+    color: #047857;
+    background: rgba(16, 185, 129, 0.12);
+  }
+
+  &.is-rejected {
+    color: #b91c1c;
+    background: rgba(239, 68, 68, 0.11);
+  }
+}
+
+.ap-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ap-done {
+  white-space: nowrap;
+}
+
+// ------------------------------------------------------------------ skeleton
+
+.ap-sk {
+  position: relative;
+  display: inline-block;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #eef1f5;
+  vertical-align: middle;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+    animation: pb-shimmer 1.2s infinite;
+  }
+
+  &--xs { width: 18px; }
+  &--sm { width: 72px; }
+  &--md { width: 120px; }
+  &--lg { display: block; width: 100%; max-width: 220px; margin-bottom: 8px; }
+  &--avatar { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; }
+  &--icon { width: 42px; height: 42px; border-radius: 11px; flex-shrink: 0; }
+  &--text { width: 90px; height: 28px; }
+}
+
+// ------------------------------------------------------------------ empty / error states
+
+.ap-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 48px 20px;
+  text-align: center;
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 6px;
+    border-radius: 16px;
+    font-size: 1.35rem;
+    color: $muted;
+    background: #f1f5f9;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: $ink;
+  }
+
+  p {
+    max-width: 420px;
+    margin: 0 0 8px;
+    font-size: 0.86rem;
+    color: $muted;
+  }
+
+  &--error .ap-state__icon {
+    color: #dc2626;
+    background: rgba(239, 68, 68, 0.1);
+  }
+
+  &--inline {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    font-size: 0.86rem;
+    color: #b91c1c;
+    background: rgba(239, 68, 68, 0.07);
+  }
+}
+
+// ------------------------------------------------------------------ footer
+
+.ap-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-top: 1px solid $line;
+  font-size: 0.82rem;
+  color: $muted;
+
+  &__info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+
+    b {
+      color: $ink;
+    }
+  }
+
+  ::ng-deep .pagination {
+    margin: 0;
+    flex-wrap: wrap;
+
+    .page-link {
+      color: $ink-2;
+      border-color: #e2e8f0;
+    }
+
+    .page-item.active .page-link {
+      color: #fff;
+      border-color: $brand;
+      background: $brand;
+    }
+
+    .page-link:focus {
+      box-shadow: 0 0 0 3px rgba(255, 71, 66, 0.2);
+    }
+  }
+}
+
+.ap-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+
+  select {
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: $ink;
+    background: #fff;
+  }
+}
+
+// ------------------------------------------------------------------ details modal
+
+// NgbModal `scrollable` caps .modal-content at the window height and only scrolls a .modal-body:
+// head and footer stay in view and the body scrolls, so the action buttons are never cut off.
+.ap-modal {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+  color: $ink;
+
+  > .ap-modal__head,
+  > .ap-modal__foot {
+    flex-shrink: 0;
+  }
+
+  > .ap-modal__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid $line;
+
+    h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+  }
+
+  &__body {
+    padding: 18px 20px;
+  }
+
+  &__foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 14px 20px;
+    border-top: 1px solid $line;
+    background: #fafbfd;
+  }
+}
+
+.ap-spacer {
+  flex: 1;
+}
+
+.ap-profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+
+  img {
+    width: 84px;
+    height: 84px;
+    flex-shrink: 0;
+    border-radius: 18px;
+    object-fit: cover;
+    background: #f1f5f9;
+    box-shadow: $shadow;
+  }
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+}
+
+.ap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: #f8fafc;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  span {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: $muted;
+  }
+
+  b {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: $ink;
+
+    &.is-wrap {
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+.ap-block {
+  margin-bottom: 16px;
+
+  h4 {
+    margin: 0 0 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $muted;
+  }
+}
+
+.ap-quote {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid rgba(255, 71, 66, 0.45);
+  border-radius: 0 10px 10px 0;
+  font-size: 0.9rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: $ink-2;
+  background: #fff7f6;
+}
+
+.ap-review {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0 0 8px;
+  font-size: 0.86rem;
+}
+
+.ap-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 0.85rem;
+
+    p {
+      margin: 2px 0 0;
+    }
+
+    small {
+      margin-left: 6px;
+    }
+  }
+}
+
+.ap-dot {
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #cbd5e1;
+
+  &.is-pending { background: #f59e0b; }
+  &.is-approved { background: #10b981; }
+  &.is-rejected { background: #ef4444; }
+  &.is-admin { background: #3b82f6; }
+}
+
+// ------------------------------------------------------------------ responsive
+
+@media (max-width: 1199.98px) {
+  .ap-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ap-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ap-filters {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 991.98px) {
+  // table → cards
+  .ap-table {
+    thead {
+      display: none;
+    }
+
+    tbody,
+    tr,
+    td {
+      display: block;
+      width: 100%;
+    }
+
+    tbody tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+      padding: 14px 16px;
+      border-bottom: 1px solid $line;
+
+      &:last-child {
+        border-bottom: 0;
+      }
+    }
+
+    td {
+      padding: 0;
+      border: 0;
+      min-width: 0;
+
+      &::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 2px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: $muted;
+      }
+
+      &.col-sl {
+        display: none;
+      }
+
+      &[data-label='Member'],
+      &[data-label='Reason'],
+      &[data-label='Action'] {
+        grid-column: 1 / -1;
+      }
+
+      &[data-label='Member']::before,
+      &[data-label='Action']::before {
+        display: none;
+      }
+    }
+
+    .col-reason {
+      max-width: none;
+    }
+
+    .col-actions {
+      width: auto;
+    }
+  }
+
+  .ap-contact {
+    max-width: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .ap-stats {
+    gap: 10px;
+  }
+
+  .ap-stat {
+    padding: 12px;
+
+    &__icon {
+      width: 36px;
+      height: 36px;
+    }
+
+    &__body b {
+      font-size: 1.15rem;
+    }
+  }
+
+  .ap-tabs {
+    width: 100%;
+
+    button {
+      flex: 1;
+      justify-content: center;
+      padding: 6px 6px;
+    }
+  }
+
+  .ap-search,
+  .ap-search input {
+    width: 100%;
+  }
+
+  .ap-date {
+    flex: 1;
+
+    input {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+
+  .ap-table tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ap-actions {
+    flex-wrap: wrap;
+
+    .ap-btn {
+      flex: 1;
+    }
+  }
+
+  .ap-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ap-profile img {
+    width: 64px;
+    height: 64px;
+  }
+
+  .ap-modal__foot .ap-btn {
+    flex: 1;
+  }
+
+  .ap-spacer {
+    display: none;
+  }
+
+  .ap-foot {
+    justify-content: center;
+  }
+}

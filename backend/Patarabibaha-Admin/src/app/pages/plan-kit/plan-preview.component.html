@@ -1,0 +1,35 @@
+<article class="pb-pc" [ngStyle]="vars" [attr.aria-label]="name + ' membership plan preview'">
+  <span class="pb-pc__drop pb-pc__drop--a" aria-hidden="true"></span>
+  <span class="pb-pc__drop pb-pc__drop--b" aria-hidden="true"></span>
+
+  <header class="pb-pc__head">
+    <span class="pb-pc__icon" aria-hidden="true"><i [class]="icon"></i></span>
+    <div class="pb-pc__title">
+      <h3>{{ name }}</h3>
+      <p *ngIf="description" [title]="description">{{ description }}</p>
+    </div>
+  </header>
+
+  <div class="pb-pc__price">
+    <span *ngIf="discount" class="pb-pc__off">{{ discount }}% off</span>
+    <div class="pb-pc__amount">
+      <strong>{{ free ? 'Free' : payable }}</strong>
+      <del *ngIf="discount && !free">{{ original }}</del>
+    </div>
+    <span *ngIf="validity" class="pb-pc__validity"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Valid for {{ validity }}</span>
+  </div>
+
+  <ul class="pb-specs">
+    <li *ngFor="let s of specs; trackBy: trackKey" class="pb-specs__row" [ngClass]="'is-' + s.state">
+      <span class="pb-specs__icon" aria-hidden="true"><i [class]="s.icon"></i></span>
+      <span class="pb-specs__label">{{ s.label }}</span>
+      <span class="pb-specs__value">
+        <i *ngIf="s.state === 'available'" class="fa-solid fa-circle-check" aria-hidden="true"></i>
+        <i *ngIf="s.state === 'unavailable'" class="fa-solid fa-minus" aria-hidden="true"></i>
+        <span>{{ s.value }}</span>
+      </span>
+    </li>
+  </ul>
+
+  <span class="pb-pc__cta" aria-hidden="true">{{ free ? 'Get started' : 'Buy now' }} <i class="fa-solid fa-arrow-right"></i></span>
+</article>

@@ -1,0 +1,153 @@
+<div class="pb-myplan" [ngStyle]="vars">
+  <header class="pb-myplan__head">
+    <h1>My Plan</h1>
+    <div class="pb-myplan__head-actions">
+      <button type="button" class="pb-btn pb-btn--secondary pb-btn--sm" (click)="load(true)" [disabled]="refreshing || state === 'loading'"
+        [attr.aria-busy]="refreshing" aria-label="Refresh plan usage">
+        <i [class]="refreshing ? 'fa-solid fa-rotate-right fa-spin' : 'fa-solid fa-rotate-right'" aria-hidden="true"></i>
+        <span class="pb-myplan__hide-xs">Refresh</span>
+      </button>
+      <a class="pb-btn pb-btn--secondary pb-btn--sm" routerLink="/subscription/plan"><i class="fa-regular fa-gem" aria-hidden="true"></i> View all plans</a>
+    </div>
+  </header>
+
+  <div *ngIf="state === 'loading'" class="pb-myplan__skel" aria-busy="true" aria-label="Loading your plan">
+    <div class="pb-skeleton" style="height: 210px; border-radius: 24px"></div>
+    <div class="pb-myplan__usage">
+      <div class="pb-skeleton" style="height: 140px; border-radius: 18px"></div>
+      <div class="pb-skeleton" style="height: 140px; border-radius: 18px"></div>
+      <div class="pb-skeleton" style="height: 140px; border-radius: 18px"></div>
+    </div>
+  </div>
+
+  <div *ngIf="state === 'error'" class="pb-empty" role="alert">
+    <span class="pb-empty__icon" aria-hidden="true"><i class="fa-solid fa-cloud-bolt"></i></span>
+    <h3>We couldn't load your plan</h3>
+    <p>Please check your connection and try again.</p>
+    <button type="button" class="pb-btn pb-btn--primary pb-btn--sm" (click)="load()"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Try again</button>
+  </div>
+
+  <div *ngIf="state === 'none'" class="pb-empty">
+    <span class="pb-empty__icon" aria-hidden="true"><i class="fa-solid fa-crown"></i></span>
+    <h3>Unlock More with a Premium Membership</h3>
+    <p>You don't have an active membership plan. Choose a plan to view contacts, send messages and more.</p>
+    <a class="pb-btn pb-btn--primary pb-btn--sm" routerLink="/subscription/plan"><i class="fa-solid fa-crown" aria-hidden="true"></i> View membership plans</a>
+  </div>
+
+  <ng-container *ngIf="state === 'ready'">
+    <!-- ===== current membership ===== -->
+    <section class="pb-myplan__card" aria-labelledby="myplan-name">
+      <span class="pb-myplan__drop" aria-hidden="true"></span>
+      <div class="pb-myplan__top">
+        <span class="pb-myplan__icon" aria-hidden="true"><i [class]="theme?.icon || 'fa-solid fa-crown'"></i></span>
+        <div class="pb-myplan__title">
+          <span class="pb-myplan__eyebrow">Current membership</span>
+          <h2 id="myplan-name">{{ name }}</h2>
+        </div>
+        <span class="pb-myplan__status" [class.is-expired]="status === 'expired'" role="status">
+          <i [class]="status === 'expired' ? 'fa-solid fa-circle-xmark' : 'fa-solid fa-circle-check'" aria-hidden="true"></i>
+          {{ status === 'expired' ? 'Expired' : 'Active' }}
+        </span>
+      </div>
+
+      <dl class="pb-myplan__facts">
+        <div *ngIf="startDate"><dt><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Activated on</dt><dd>{{ startDate | date: 'd MMM y' }}</dd></div>
+        <div *ngIf="endDate"><dt><i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i> {{ status === 'expired' ? 'Expired on' : 'Expires on' }}</dt><dd>{{ endDate | date: 'd MMM y' }}</dd></div>
+        <div><dt><i class="fa-regular fa-hourglass-half" aria-hidden="true"></i> Days left</dt><dd [class.is-low]="renewFirst">{{ daysLeft | number }}</dd></div>
+        <div *ngIf="totalDays"><dt><i class="fa-regular fa-clock" aria-hidden="true"></i> Validity</dt><dd>{{ totalDays | number }} days</dd></div>
+      </dl>
+
+      <div class="pb-myplan__validity" *ngIf="progress !== null">
+        <div class="pb-myplan__validity-row">
+          <span>{{ status === 'expired' ? 'Your plan has expired' : 'Validity used' }}</span>
+          <strong *ngIf="status !== 'expired'">{{ daysLeft }} {{ daysLeft === 1 ? 'day' : 'days' }} left</strong>
+        </div>
+        <div class="pb-myplan__bar" role="progressbar" aria-label="Plan validity used"
+          aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progress | number: '1.0-0'">
+          <span [style.width.%]="progress"></span>
+        </div>
+      </div>
+
+      <div class="pb-myplan__actions">
+        <a class="pb-myplan__cta" routerLink="/subscription/plan" [class.is-secondary]="renewFirst && !free">
+          <i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Upgrade
+        </a>
+        <a *ngIf="!free" class="pb-myplan__cta" routerLink="/subscription/plan" [class.is-secondary]="!renewFirst">
+          <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Renew
+        </a>
+      </div>
+    </section>
+
+    <section *ngIf="free || status === 'expired'" class="pb-myplan__promo" aria-label="Upgrade">
+      <i class="fa-solid fa-crown" aria-hidden="true"></i>
+      <div>
+        <strong>{{ status === 'expired' ? 'Renew to keep connecting' : 'Unlock More with a Premium Membership' }}</strong>
+        <span>{{ status === 'expired' ? 'Your activities are paused until the plan is renewed or upgraded.' : 'See all plans and what each one includes.' }}</span>
+      </div>
+      <a class="pb-btn pb-btn--primary pb-btn--sm" routerLink="/subscription/plan">View plans</a>
+    </section>
+
+    <!-- ===== usage ===== -->
+    <section aria-labelledby="myplan-usage">
+      <h2 id="myplan-usage" class="pb-myplan__h2">Your usage</h2>
+      <div class="pb-myplan__legend" aria-hidden="true">
+        <span class="is-available">Available</span><span class="is-low">Almost used up</span>
+        <span class="is-exhausted">Used up</span><span class="is-not_included">Not included</span>
+      </div>
+      <div class="pb-myplan__usage">
+        <ng-container *ngTemplateOutlet="cards; context: { $implicit: usage }"></ng-container>
+      </div>
+    </section>
+
+    <section *ngIf="received.length" aria-labelledby="myplan-received">
+      <h2 id="myplan-received" class="pb-myplan__h2">Shown to other members</h2>
+      <div class="pb-myplan__usage">
+        <ng-container *ngTemplateOutlet="cards; context: { $implicit: received }"></ng-container>
+      </div>
+    </section>
+
+    <section *ngIf="data?.unrestricted?.length" class="pb-myplan__free" aria-labelledby="myplan-free">
+      <h2 id="myplan-free" class="pb-myplan__h2">Always included</h2>
+      <ul>
+        <li *ngFor="let f of data?.unrestricted"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ f.label }}</li>
+      </ul>
+    </section>
+
+    <section *ngIf="history.length" class="pb-myplan__free" aria-labelledby="myplan-history">
+      <h2 id="myplan-history" class="pb-myplan__h2">Previous plans</h2>
+      <ol class="pb-myplan__history">
+        <li *ngFor="let h of history">
+          <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+          <strong>{{ h.name }}</strong>
+          <span>{{ h.activatedAt | date: 'd MMM y' }}<ng-container *ngIf="h.expiresAt"> – {{ h.expiresAt.replace(' ', 'T') | date: 'd MMM y' }}</ng-container></span>
+        </li>
+      </ol>
+    </section>
+  </ng-container>
+</div>
+
+<ng-template #cards let-list>
+  <article *ngFor="let u of list; trackBy: trackByKey" class="pb-usage" [ngClass]="'pb-usage--' + u.state">
+    <div class="pb-usage__top">
+      <span class="pb-usage__icon" aria-hidden="true"><i [class]="u.icon"></i></span>
+      <span class="pb-usage__label">{{ u.label }}</span>
+    </div>
+    <div class="pb-usage__nums" *ngIf="u.included && !u.unlimited">
+      <strong>{{ u.remaining | number }}</strong>
+      <span>left of {{ u.allocated | number }}</span>
+    </div>
+    <div class="pb-usage__nums" *ngIf="u.unlimited">
+      <strong><i class="fa-solid fa-infinity" aria-hidden="true"></i></strong><span>Unlimited</span>
+    </div>
+    <div class="pb-usage__nums" *ngIf="!u.included">
+      <strong>—</strong><span>Not included</span>
+    </div>
+    <div class="pb-usage__bar" role="progressbar" [attr.aria-label]="u.label + ' used'" aria-valuemin="0" aria-valuemax="100"
+      [attr.aria-valuenow]="u.included && !u.unlimited ? u.percent : null" [attr.aria-valuetext]="u.note">
+      <span [style.width.%]="u.percent"></span>
+    </div>
+    <small>
+      <ng-container *ngIf="u.included && !u.unlimited">{{ u.used | number }} used · </ng-container>{{ u.note }}
+    </small>
+  </article>
+</ng-template>

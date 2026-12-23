@@ -1,0 +1,25 @@
+<!-- After sign-in: only a loader until the member area opens -->
+<div *ngIf="redirecting" class="pb-route-loader" role="status" aria-live="polite">
+  <span class="pb-spinner" aria-hidden="true"></span>
+  <span>Signing you in…</span>
+</div>
+
+<section class="pb-auth">
+  <div class="pb-auth__card pb-card" [class.pb-auth__card--wide]="isRegister">
+    <header class="pb-auth__head" *ngIf="showTabs">
+      <h1>{{ isRegister ? 'Create your free profile' : 'Welcome back' }}</h1>
+      <p>{{ isRegister ? 'It takes about two minutes. Your details stay private.' : 'Sign in to see your matches and messages.' }}</p>
+    </header>
+
+    <nav class="pb-segmented pb-auth__tabs" *ngIf="showTabs" aria-label="Account">
+      <a class="pb-segmented__tab" routerLink="/auth/register" routerLinkActive="is-active"
+        [attr.aria-current]="isRegister ? 'page' : null">Register</a>
+      <a class="pb-segmented__tab" routerLink="/auth/login" routerLinkActive="is-active"
+        [attr.aria-current]="!isRegister ? 'page' : null">Sign In</a>
+    </nav>
+
+    <div class="pb-auth__body pb-fade">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</section>

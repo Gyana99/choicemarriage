@@ -1,0 +1,119 @@
+// Document upload pages — only what differs from the shared studio frames (src/styles/_studio.scss).
+
+:host {
+  display: block;
+  min-width: 0;
+  container: pbdst / inline-size;
+}
+
+// 2 frames per row on phones, 3 side by side once there is room (all frames the same size)
+@container pbdst (min-width: 520px) {
+  .pb-dst-grid.pb-dst-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+}
+
+// header-pill style overall status
+.pb-dst-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+  &.is-none { border: 1px solid var(--st-border); background: var(--st-soft); color: var(--text-secondary); }
+  &.is-pending { border: 1px solid rgba(216, 135, 34, 0.3); background: #fdf4e7; color: #9a5b12; }
+  &.is-verified { border: 1px solid rgba(47, 125, 85, 0.28); background: #eaf6ef; color: var(--success); }
+  &.is-rejected { border: 1px solid rgba(220, 38, 38, 0.28); background: #fdecec; color: #b42318; }
+}
+.pb-dst-alert { margin-bottom: 12px; }
+
+// filled frame: status + Replace along the bottom, both visible
+.pb-dst-controls { gap: 6px; }
+.pb-dst-slot .pb-st-slot__set.is-ok { background: rgba(47, 125, 85, 0.9); cursor: default; }
+.pb-dst-slot .pb-st-slot__set.is-wait { cursor: default; }
+.pb-dst-slot .pb-st-slot__set i { margin-right: 3px; }
+.pb-dst-eye { color: var(--text-primary); }
+// crop button sits under the eye button when both are shown
+.pb-dst-crop.is-second { top: 50px; }
+@media (pointer: coarse) { .pb-dst-crop.is-second { top: 58px; } }
+
+// sensitive documents (ID proof) stay blurred until "show"
+.pb-dst-slot.is-blurred .pb-st-slot__screen img { filter: blur(14px) saturate(0.8); transform: scale(1.08); }
+.pb-dst-slot .pb-st-slot__screen img { transition: filter 0.3s var(--ease), transform 0.3s var(--ease); }
+
+// non-image files (e.g. PDF): icon + file name instead of a broken image
+.pb-dst-file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 12px 56px;
+  color: var(--primary);
+  text-decoration: none;
+  i { font-size: 2.4rem; }
+  span {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// locked frames (the server keeps one file for now)
+.pb-dst-locked {
+  cursor: not-allowed;
+  opacity: 0.7;
+  .pb-st-plus { color: var(--text-secondary); box-shadow: none; background: #f1eff0; }
+  @media (hover: hover) { &:hover { transform: none; border-color: var(--st-border); } }
+}
+
+// upload overlay: local preview under a ring and the measured percentage
+// (doubled class: beats the shared `.pb-st-slot--empty > *` position rule)
+.pb-dst-progress.pb-dst-progress {
+  position: absolute;
+  inset: 5px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  color: var(--primary);
+  animation: pb-dst-fade 0.2s var(--ease) both;
+  img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+  strong { font-size: 0.85rem; font-weight: 800; }
+}
+.pb-dst-progress__ring {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(189, 38, 60, 0.2);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: pb-spin 0.8s linear infinite;
+}
+@keyframes pb-dst-fade { from { opacity: 0; } to { opacity: 1; } }
+
+// frames appear with a soft pop
+.pb-dst-grid > li { animation: pb-dst-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.pb-dst-grid > li:nth-child(2) { animation-delay: 0.05s; }
+.pb-dst-grid > li:nth-child(3) { animation-delay: 0.1s; }
+@keyframes pb-dst-pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+
+.pb-st-src:disabled { opacity: 0.6; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-dst-grid > li, .pb-dst-progress { animation: none; }
+}
+
+.pb-dst-rejected { border-color: rgba(220, 38, 38, 0.28) !important; background: #fdecec !important; color: #8f1d14 !important; }
+:host ::ng-deep .pb-st-slot__set.is-bad { background: #fdecec; color: #b42318; }

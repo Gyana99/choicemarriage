@@ -1,0 +1,112 @@
+@use '../pb-theme' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.pb-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.pb-segment {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 12px;
+  background: $surface;
+  box-shadow: $shadow;
+
+  button {
+    border: 0;
+    background: transparent;
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-size: 0.79rem;
+    font-weight: 600;
+    color: $muted;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+
+    &:hover {
+      color: $ink;
+      background: #f6f7f9;
+    }
+
+    &.active {
+      color: #fff;
+      background: $brand-gradient;
+      box-shadow: 0 4px 10px -4px rgba(255, 71, 66, 0.6);
+    }
+  }
+}
+
+.pb-custom {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  animation: pb-rise 0.25s ease both;
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: $muted;
+  }
+
+  input {
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid #e2e5ec;
+    border-radius: 9px;
+    font-size: 0.8rem;
+    color: $ink;
+    background: #fff;
+
+    &:focus {
+      outline: none;
+      border-color: $brand;
+      box-shadow: 0 0 0 3px rgba(255, 71, 66, 0.15);
+    }
+  }
+}
+
+.pb-apply {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #fff;
+  background: $brand-gradient;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .pb-segment {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,7 @@
+Local test login (database mig_choicemarriage only, created 2026-12-08)
+Site:        http://localhost:4300
+Profile ID:  PataraBibaha4551
+Password:    Teste89a84#cm
+
+Restore this member's original Patarabibaha password afterwards:
+  D:\xampp\mysql\bin\mysql.exe -u root mig_choicemarriage < D:\xampp\htdocs\migretedchoesmarrage\DB\_work\restore_test_login.sql

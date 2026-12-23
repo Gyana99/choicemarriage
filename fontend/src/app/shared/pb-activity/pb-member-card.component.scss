@@ -1,0 +1,194 @@
+// Compact horizontal candidate card (photo left, details + actions right).
+// Height follows the content — nothing is clipped; long values wrap.
+:host { display: block; min-width: 0; height: 100%; }
+
+.pb-cc {
+  position: relative;
+  display: grid;
+  // photo column wide enough for a near-square photo; actions get their own row below
+  grid-template-columns: 148px minmax(0, 1fr);
+  grid-template-areas: 'photo main' 'actions actions';
+  grid-template-rows: auto auto;
+  gap: 10px 14px;
+  height: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 16px;
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba(252, 231, 240, 0.55), rgba(252, 231, 240, 0) 60%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.86));
+  box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(66, 71, 71, 0.07);
+  transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+
+  &:hover { box-shadow: inset 0 1px 0 #fff, 0 10px 22px rgba(189, 38, 60, 0.1); }
+  &.is-busy { opacity: 0.7; pointer-events: none; }
+  &.is-plan { border-color: rgba(212, 175, 55, 0.5); }
+
+  @media (max-width: 480px) { grid-template-columns: clamp(108px, 34vw, 136px) minmax(0, 1fr); gap: 10px 12px; padding: 10px; }
+  @media (max-width: 340px) { grid-template-columns: 100px minmax(0, 1fr); gap: 10px; }
+}
+
+// ---- photo: near-square (at least as tall as wide), stretches with the details, faces kept in frame ----
+.pb-cc__photo {
+  grid-area: photo;
+  position: relative;
+  display: block;
+  align-self: stretch;
+  width: 100%;
+  max-height: 200px; // keeps it near-square when details wrap; photo then sits at the top
+  overflow: hidden;
+  @media (max-width: 480px) { max-height: 150px; }
+  @media (max-width: 340px) { max-height: 125px; }
+  border-radius: 12px;
+  background: var(--primary-tint);
+  // at least square (height >= column width); grows a little with longer details
+  &::before { content: ''; display: block; padding-top: 100%; }
+  img {
+    position: absolute;
+    inset: 0;
+    display: block !important;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+  }
+}
+.pb-cc__lock {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--text-secondary);
+  font-size: 0.65rem;
+  box-shadow: 0 2px 6px rgba(66, 71, 71, 0.15);
+}
+
+// ---- details ----
+.pb-cc__main { grid-area: main; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+
+.pb-cc__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
+.pb-cc__id {
+  margin: 0;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  a { color: inherit; text-decoration: none; &:hover { color: var(--primary); } &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 2px; border-radius: 4px; } }
+}
+.pb-cc__verified { color: var(--success); font-size: 0.85rem; }
+.pb-cc__plan, .pb-cc__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.pb-cc__plan { border: 1px solid rgba(212, 175, 55, 0.55); background: #fff5d9; color: #8a651f; i { color: #d4af37; } }
+.pb-cc__status {
+  margin-left: auto;
+  background: rgba(241, 241, 241, 0.95);
+  &--success { background: var(--success-tint); color: var(--success); }
+  &--pending { background: #fdf2e2; color: #9a5b12; }
+  &--muted { color: var(--text-secondary); }
+  &--brand { background: var(--primary-tint); color: var(--primary-dark); }
+}
+.pb-cc__name { margin: -2px 0 0; font-size: 0.8rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+
+.pb-cc__facts {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    display: flex;
+    gap: 7px;
+    min-width: 0;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: var(--text-primary);
+  }
+  i { flex: none; width: 12px; margin-top: 3px; font-size: 0.7rem; color: var(--primary); opacity: 0.85; text-align: center; }
+  span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    // long values wrap to a second line at most; full text stays in the profile
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+.pb-cc__activity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--primary-dark);
+  i { font-size: 0.72rem; }
+}
+
+// ---- actions: own row across the card; View is wide + slim, message icon crisp ----
+.pb-cc__actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(189, 38, 60, 0.08);
+  &:empty { display: none; }
+  ::ng-deep .pb-btn {
+    --btn-h: 36px;
+    min-height: var(--btn-h); // overrides the global 44px touch minimum (_responsive.scss) for this compact row
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 0 16px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  ::ng-deep .pb-btn--primary {
+    min-width: 116px;
+    margin-left: auto;
+    padding: 0 26px;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 10px rgba(189, 38, 60, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  // message (and other icon) buttons: white face, crimson ring + icon — sharp, no faint grey
+  ::ng-deep .pb-btn--icon {
+    width: var(--btn-h);
+    padding: 0;
+    border: 1.5px solid rgba(189, 38, 60, 0.38);
+    background: #fff;
+    color: var(--primary);
+    font-size: 0.95rem;
+    box-shadow: 0 2px 6px rgba(189, 38, 60, 0.12);
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+    i { font-weight: 600; }
+    &:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-tint); color: var(--primary-dark); transform: translateY(-1px); }
+    &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+  }
+  ::ng-deep .pb-act-phone { max-width: 100%; }
+  // touch devices: slightly larger targets (was 40px)
+  @media (hover: none) {
+    ::ng-deep .pb-btn { --btn-h: 38px; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) { .pb-cc, .pb-cc__actions ::ng-deep .pb-btn--icon { transition: none; } }

@@ -1,0 +1,278 @@
+<!-- Page preloader: only while essential data is still on its way (see PageLoadingService) -->
+<pb-preloader></pb-preloader>
+
+<!-- After sign-in: only a loader until the member area opens -->
+<div *ngIf="redirecting" class="pb-route-loader" role="status" aria-live="polite">
+  <span class="pb-spinner" aria-hidden="true"></span>
+  <span>Signing you in…</span>
+</div>
+
+<!-- ================= HERO ================= -->
+<section class="pb-hero" aria-labelledby="hero-title">
+  <!-- Background photo slider: only these images cross-fade; all hero content below stays in place -->
+  <div class="pb-hero__bg" aria-hidden="true">
+    <img *ngFor="let slide of heroSlides; let i = index" #heroSlide class="pb-hero__slide" [class.is-active]="i === 0"
+      [attr.src]="i === 0 || heroSlidesReady ? slide.src : null"
+      [attr.srcset]="i === 0 || heroSlidesReady ? slide.srcset : null"
+      sizes="(max-width: 1023.98px) 180vw, 100vw" [style.object-position]="slide.position" alt="" width="1920" height="1280"
+      [attr.fetchpriority]="i === 0 ? 'high' : null" decoding="async" />
+  </div>
+  <button *ngIf="heroSlides.length > 1" type="button" class="pb-hero__bg-toggle" (click)="toggleHeroSlider()"
+    [attr.aria-pressed]="heroPaused" [attr.aria-label]="heroPaused ? 'Play background slideshow' : 'Pause background slideshow'"
+    [title]="heroPaused ? 'Play background slideshow' : 'Pause background slideshow'">
+    <i [class]="heroPaused ? 'fa-solid fa-play' : 'fa-solid fa-pause'" aria-hidden="true"></i>
+  </button>
+  <div class="pb-container pb-hero__grid">
+    <div class="pb-hero__copy pb-reveal">
+      <span class="pb-eyebrow">{{ '{brand} Matrimony' | brand }}</span>
+      <h1 id="hero-title" class="pb-hero__title">
+        Find Your Perfect <span>Life Partner</span>
+      </h1>
+    </div>
+
+    <!-- Account panel -->
+    <div id="account" class="pb-hero__panel pb-reveal pb-reveal--d1" *ngIf="!isLogin">
+      <div class="pb-card pb-auth-card">
+        <div class="pb-segmented" role="tablist" aria-label="Account">
+          <button type="button" role="tab" id="tab-register" class="pb-segmented__tab"
+            [attr.aria-selected]="!signAndRegisterBtnClick" aria-controls="panel-auth"
+            (click)="signAndRegisterBtnClick = false">Register</button>
+          <button type="button" role="tab" id="tab-login" class="pb-segmented__tab"
+            [attr.aria-selected]="signAndRegisterBtnClick" aria-controls="panel-auth"
+            (click)="signAndRegisterBtnClick = true">Sign In</button>
+        </div>
+        <div id="panel-auth" role="tabpanel" class="pb-auth-card__body"
+          [attr.aria-labelledby]="signAndRegisterBtnClick ? 'tab-login' : 'tab-register'">
+          <ng-container *ngIf="signAndRegisterBtnClick">
+            <div class="pb-fade"><app-login></app-login></div>
+          </ng-container>
+          <ng-container *ngIf="!signAndRegisterBtnClick">
+            <div class="pb-fade"><app-register></app-register></div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success stories (dynamic): beside / below the account panel -->
+    <!-- Skeleton while the success stories load (optional content: never holds up the page) -->
+    <section class="pb-hero__stories" *ngIf="storiesLoading && !maritalstatus?.length" aria-hidden="true">
+      <div class="pb-hero__stories-head">
+        <div>
+          <span class="pb-eyebrow">Success stories</span>
+          <span class="pb-skeleton pb-story-skeleton__title"></span>
+        </div>
+      </div>
+      <div class="pb-story-rail pb-story-rail--skeleton">
+        <div class="pb-story pb-story--skeleton" *ngFor="let n of [1, 2, 3]">
+          <div class="pb-story__media pb-skeleton"></div>
+          <div class="pb-story__body">
+            <span class="pb-skeleton pb-story-skeleton__line" style="width: 70%"></span>
+            <span class="pb-skeleton pb-story-skeleton__line" style="width: 40%"></span>
+            <span class="pb-skeleton pb-story-skeleton__line"></span>
+            <span class="pb-skeleton pb-story-skeleton__line" style="width: 85%"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pb-hero__stories pb-reveal pb-reveal--d1" aria-labelledby="stories-title" *ngIf="maritalstatus?.length">
+      <div class="pb-hero__stories-head">
+        <div>
+          <span class="pb-eyebrow">Success stories</span>
+          <h2 id="stories-title" class="pb-hero__stories-title">Couples who found each other here</h2>
+        </div>
+        <div class="pb-hero__stories-nav" *ngIf="storyCanPrev || storyCanNext">
+          <button type="button" class="pb-hero__stories-arrow" (click)="slideStories(-1)" [disabled]="!storyCanPrev"
+            aria-controls="pb-story-rail" aria-label="Previous success stories"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+          <button type="button" class="pb-hero__stories-arrow" (click)="slideStories(1)" [disabled]="!storyCanNext"
+            aria-controls="pb-story-rail" aria-label="Next success stories"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <div class="pb-story-rail" id="pb-story-rail" #storyRail>
+        <article class="pb-story" *ngFor="let story of maritalstatus">
+          <a class="pb-story__media" [routerLink]="['/success_story', story.id]" tabindex="-1" aria-hidden="true">
+            <img pbFallback="story" [src]="urlsstory + story.wedding_photo" alt="" loading="lazy" width="400" height="300" />
+          </a>
+          <div class="pb-story__body">
+            <h3>{{ story.login_name }} &amp; {{ story.partner_name }}</h3>
+            <p *ngIf="story.marriage_date" class="pb-story__date">
+              <i class="fa-regular fa-calendar" aria-hidden="true"></i> Married {{ story.marriage_date | date: 'MMM yyyy' }}
+            </p>
+            <p class="pb-story__text">{{ story.how_we_met || story.our_wedding_day || story.the_proposal }}</p>
+            <a class="pb-link" [routerLink]="['/success_story', story.id]">
+              Read more <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- ================= TOP ADVERTISEMENTS (dynamic) ================= -->
+<section class="pb-section--tight" *ngIf="adv1?.length" aria-label="Featured announcements">
+  <div class="pb-container">
+    <div class="pb-ad pb-ad--fit" [class.is-single]="adv1.length < 2">
+      <owl-carousel-o [options]="topAdOptions">
+        <ng-container *ngFor="let ad of adv1; trackBy: trackAd; let first = first">
+          <ng-template carouselSlide [id]="'ad-top-' + ad.id">
+            <!-- whole banner (contain) on a soft blurred copy of itself, so no part of the ad is cut off -->
+            <ng-template #topFrame>
+              <div class="pb-ad__frame">
+                <img class="pb-ad__backdrop" [src]="ad.imageUrl" alt="" aria-hidden="true" loading="lazy" decoding="async"
+                  (error)="$any($event.target).style.display = 'none'" />
+                <img class="pb-ad__img" pbFallback="banner" [src]="ad.imageUrl" [alt]="ad.title || ('{brand} announcement' | brand)"
+                  loading="lazy" decoding="async" (error)="onAdError('top', ad)" />
+              </div>
+            </ng-template>
+            <a *ngIf="ad.redirect_url && ad.external" class="pb-ad__link" [href]="ad.redirect_url" target="_blank"
+              rel="noopener sponsored" [attr.aria-label]="(ad.title || 'Advertisement') + ' (opens in a new tab)'">
+              <ng-container *ngTemplateOutlet="topFrame"></ng-container>
+            </a>
+            <a *ngIf="ad.redirect_url && !ad.external" class="pb-ad__link" [href]="ad.redirect_url" (click)="openAd($event, ad)"
+              [attr.aria-label]="ad.title || 'Advertisement'">
+              <ng-container *ngTemplateOutlet="topFrame"></ng-container>
+            </a>
+            <ng-container *ngIf="!ad.redirect_url">
+              <ng-container *ngTemplateOutlet="topFrame"></ng-container>
+            </ng-container>
+          </ng-template>
+        </ng-container>
+      </owl-carousel-o>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section class="pb-section" aria-labelledby="how-title">
+  <div class="pb-container">
+    <header class="pb-section-head">
+      <span class="pb-eyebrow">How it works</span>
+      <h2 id="how-title" class="pb-section-title">Three simple steps to your match</h2>
+      <p class="pb-section-lead">A guided, family-friendly process from sign-up to your first conversation.</p>
+    </header>
+    <ol class="pb-steps-cards">
+      <li class="pb-card pb-card--hover">
+        <span class="pb-icon-disc"><i class="fa-regular fa-id-card" aria-hidden="true"></i></span>
+        <span class="pb-steps-cards__num">01</span>
+        <h3>Create your profile</h3>
+        <p>Register free and add your personal, family, career and horoscope details with photos.</p>
+      </li>
+      <li class="pb-card pb-card--hover">
+        <span class="pb-icon-disc"><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i></span>
+        <span class="pb-steps-cards__num">02</span>
+        <h3>Find suitable matches</h3>
+        <p>Get recommended and perfect matches, or search by community, location, ID and keywords.</p>
+      </li>
+      <li class="pb-card pb-card--hover">
+        <span class="pb-icon-disc"><i class="fa-regular fa-comments" aria-hidden="true"></i></span>
+        <span class="pb-steps-cards__num">03</span>
+        <h3>Connect with your partner</h3>
+        <p>Send requests, shortlist profiles and chat securely once you are ready to take the next step.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= WHY CHOOSE ================= -->
+<section class="pb-section pb-section--soft" aria-labelledby="why-title">
+  <div class="pb-container pb-why">
+    <div class="pb-why__intro">
+      <span class="pb-eyebrow">{{ 'Why {brand}' | brand }}</span>
+      <h2 id="why-title" class="pb-section-title">Built around trust, privacy and tradition</h2>
+      <p class="pb-section-lead">
+        Every feature is designed to help families search with confidence while keeping
+        personal information protected.
+      </p>
+      <button type="button" class="pb-btn pb-btn--primary" (click)="openAuth(false)">Create My Profile</button>
+    </div>
+    <ul class="pb-why__list">
+      <li>
+        <span class="pb-icon-disc"><i class="fa-solid fa-user-check" aria-hidden="true"></i></span>
+        <div><h3>Profile verification</h3><p>Profiles are reviewed and approved by our team, with ID proof upload supported.</p></div>
+      </li>
+      <li>
+        <span class="pb-icon-disc"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span>
+        <div><h3>Privacy controls</h3><p>Choose public or private visibility. Contact details are shared only as your membership allows.</p></div>
+      </li>
+      <li>
+        <span class="pb-icon-disc"><i class="fa-solid fa-sliders" aria-hidden="true"></i></span>
+        <div><h3>Personalised search</h3><p>Partner preferences power recommended, community and perfect-match suggestions.</p></div>
+      </li>
+      <li>
+        <span class="pb-icon-disc"><i class="fa-solid fa-moon" aria-hidden="true"></i></span>
+        <div><h3>Horoscope friendly</h3><p>Add horoscope details or upload your kundali for families who value it.</p></div>
+      </li>
+      <li>
+        <span class="pb-icon-disc"><i class="fa-solid fa-headset" aria-hidden="true"></i></span>
+        <div><h3>Helpful support</h3><p>Reach our team through the contact page or WhatsApp whenever you need help.</p></div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= WEDDING ILLUSTRATION ================= -->
+<!-- <section class="pb-section" aria-label="Wedding illustration">
+  <div class="pb-container">
+    <figure class="pb-home-art">
+      <img src="assets/img/6635100_3344439.jpg" alt="Illustration of a bride and groom embracing within a floral heart"
+          width="560" height="560" loading="lazy" decoding="async" />
+    </figure>
+  </div>
+</section> -->
+
+<!-- ================= BOTTOM ADVERTISEMENTS (dynamic) ================= -->
+<section class="pb-section--tight" *ngIf="adv2?.length" aria-label="More announcements">
+  <div class="pb-container">
+    <div class="pb-ad pb-ad--fit" [class.is-single]="adv2.length < 2">
+      <owl-carousel-o [options]="bottomAdOptions">
+        <ng-container *ngFor="let ad of adv2; trackBy: trackAd; let first = first">
+          <ng-template carouselSlide [id]="'ad-bottom-' + ad.id">
+            <!-- whole banner (contain) on a soft blurred copy of itself, so no part of the ad is cut off -->
+            <ng-template #bottomFrame>
+              <div class="pb-ad__frame">
+                <img class="pb-ad__backdrop" [src]="ad.imageUrl" alt="" aria-hidden="true" loading="lazy" decoding="async"
+                  (error)="$any($event.target).style.display = 'none'" />
+                <img class="pb-ad__img" pbFallback="banner" [src]="ad.imageUrl" [alt]="ad.title || ('{brand} announcement' | brand)"
+                  loading="lazy" decoding="async" (error)="onAdError('bottom', ad)" />
+              </div>
+            </ng-template>
+            <a *ngIf="ad.redirect_url && ad.external" class="pb-ad__link" [href]="ad.redirect_url" target="_blank"
+              rel="noopener sponsored" [attr.aria-label]="(ad.title || 'Advertisement') + ' (opens in a new tab)'">
+              <ng-container *ngTemplateOutlet="bottomFrame"></ng-container>
+            </a>
+            <a *ngIf="ad.redirect_url && !ad.external" class="pb-ad__link" [href]="ad.redirect_url" (click)="openAd($event, ad)"
+              [attr.aria-label]="ad.title || 'Advertisement'">
+              <ng-container *ngTemplateOutlet="bottomFrame"></ng-container>
+            </a>
+            <ng-container *ngIf="!ad.redirect_url">
+              <ng-container *ngTemplateOutlet="bottomFrame"></ng-container>
+            </ng-container>
+          </ng-template>
+        </ng-container>
+      </owl-carousel-o>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="pb-section" aria-labelledby="cta-title">
+  <div class="pb-container">
+    <div class="pb-cta">
+      <div>
+        <h2 id="cta-title">Your story could be next</h2>
+        <p>{{ 'Create your free {brand} profile today and start meeting compatible matches.' | brand }}</p>
+      </div>
+      <div class="pb-cta__actions">
+        <button type="button" class="pb-btn pb-btn--lg pb-cta__btn" (click)="openAuth(false)">Register Free</button>
+        <button type="button" class="pb-btn pb-btn--lg pb-btn--ghost pb-cta__ghost" (click)="openAuth(true)">Sign In</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WhatsApp help -->
+<a *ngIf="whatsapp" class="pb-whatsapp" [href]="'https://wa.me/' + whatsapp + '?text=Hi'" target="_blank"
+  rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
+  <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+</a>

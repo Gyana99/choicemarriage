@@ -1,0 +1,59 @@
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 20px;
+  background-color: #f4f4f4;
+}
+
+h2 {
+  color: #333;
+  text-align: center;
+  margin-top: 5px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  padding: 5px;
+  background-color: #ddd;
+}
+
+#currentPlan, #planHistory {
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+#currentPlan p, #planHistory table {
+  margin-top: 10px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 12px;
+  text-align: left;
+}
+
+th {
+  background-color: #f2f2f2;
+}
+
+/* Small screens: the tables keep their headings and scroll sideways inside .table-responsive. */
+@media only screen and (max-width: 600px) {
+  .container {
+    padding: 0;
+  }
+  th {
+    white-space: nowrap;
+  }
+}
+.modal-body p {
+  white-space: pre-wrap; /* or pre-line */
+}
+
+

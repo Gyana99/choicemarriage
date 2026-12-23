@@ -1,0 +1,391 @@
+<div class="ap">
+  <!-- Header -->
+  <header class="ap-head">
+    <div class="ap-head__text">
+      <span class="ap-eyebrow"><i class="fa-solid fa-heart"></i> Approve</span>
+      <h1>Success Stories</h1>
+      <p>Stories shared by married members. Approving publishes a story on the website; rejected and unpublished stories stay hidden.</p>
+    </div>
+    <div class="ap-head__actions">
+      <button type="button" class="ap-btn ap-btn--ghost" (click)="load()" [disabled]="loading" title="Reload the list">
+        <i class="fa-solid fa-rotate-right" [class.fa-spin]="loading"></i><span>Refresh</span>
+      </button>
+      <button type="button" class="ap-btn ap-btn--primary" (click)="openEdit(null)">
+        <i class="fa-solid fa-plus"></i><span>Add story</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Summary -->
+  <section class="ap-stats ap-stats--5" aria-label="Success story summary">
+    <ng-container *ngIf="summary; else statSkeleton">
+      <button type="button" class="ap-stat tone-slate" [class.is-active]="status === 'all'" (click)="setStatus('all')">
+        <span class="ap-stat__icon"><i class="fa-solid fa-book-open"></i></span>
+        <span class="ap-stat__body"><b>{{ summary.total | number }}</b><small>Total stories</small></span>
+      </button>
+      <button type="button" class="ap-stat tone-amber" [class.is-active]="status === 'pending'" (click)="setStatus('pending')">
+        <span class="ap-stat__icon"><i class="fa-solid fa-hourglass-half"></i></span>
+        <span class="ap-stat__body"><b>{{ summary.pending | number }}</b><small>Pending approval</small></span>
+      </button>
+      <button type="button" class="ap-stat tone-green" [class.is-active]="status === 'approved'" (click)="setStatus('approved')">
+        <span class="ap-stat__icon"><i class="fa-solid fa-circle-check"></i></span>
+        <span class="ap-stat__body"><b>{{ summary.approved | number }}</b><small>Approved</small></span>
+      </button>
+      <button type="button" class="ap-stat tone-red" [class.is-active]="status === 'rejected'" (click)="setStatus('rejected')" [disabled]="!features.reject"
+        [title]="features.reject ? 'Show rejected stories' : 'Needs the database update first'">
+        <span class="ap-stat__icon"><i class="fa-solid fa-circle-xmark"></i></span>
+        <span class="ap-stat__body"><b>{{ features.reject ? (summary.rejected | number) : '—' }}</b><small>Rejected</small></span>
+      </button>
+      <button type="button" class="ap-stat tone-brand" [class.is-active]="status === 'published'" (click)="setStatus('published')">
+        <span class="ap-stat__icon"><i class="fa-solid fa-globe"></i></span>
+        <span class="ap-stat__body"><b>{{ summary.published | number }}</b><small>Published on website</small></span>
+      </button>
+    </ng-container>
+    <ng-template #statSkeleton>
+      <div class="ap-stat ap-stat--skeleton" *ngFor="let s of [1, 2, 3, 4, 5]"><span class="ap-sk ap-sk--icon"></span><span class="ap-sk ap-sk--text"></span></div>
+    </ng-template>
+  </section>
+
+  <div class="ap-note" *ngIf="summary && !features.reject">
+    <i class="fa-solid fa-circle-info"></i>
+    Rejecting stories, saving the partner's profile ID and keeping approved stories unpublished need the database update
+    <code>20261220_success_story_review.sql</code>. Approve, Unpublish, Edit and Delete work as before.
+  </div>
+
+  <!-- Table card -->
+  <section class="ap-card">
+    <div class="ap-toolbar">
+      <nav class="ap-tabs" aria-label="Filter by approval status">
+        <button type="button" *ngFor="let t of tabs" [class.active]="status === t.key" (click)="setStatus(t.key)" [attr.aria-pressed]="status === t.key">
+          {{ t.label }}<span class="ap-tabs__count" *ngIf="t.count !== null">{{ t.count }}</span>
+        </button>
+        <button type="button" *ngIf="status === 'published' || status === 'unpublished'" class="active" aria-pressed="true">
+          {{ status === 'published' ? 'Published' : 'Unpublished' }}
+        </button>
+      </nav>
+
+      <div class="ap-filters">
+        <label class="ap-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" [ngModel]="search" (ngModelChange)="onSearch($event)" placeholder="Search bride, groom or profile ID" aria-label="Search success stories" maxlength="100" />
+          <button type="button" *ngIf="search" (click)="clearSearch()" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
+        </label>
+        <label class="ap-date">
+          <span>Submitted from</span>
+          <input type="date" [(ngModel)]="from" (change)="onDateChange()" [max]="to || maxDate" aria-label="Submitted from" />
+        </label>
+        <label class="ap-date">
+          <span>To</span>
+          <input type="date" [(ngModel)]="to" (change)="onDateChange()" [min]="from || null" [max]="maxDate" aria-label="Submitted to" />
+        </label>
+        <button type="button" class="ap-btn ap-btn--link" *ngIf="hasFilters" (click)="resetFilters()"><i class="fa-solid fa-filter-circle-xmark"></i> Clear filters</button>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="ap-state ap-state--error" *ngIf="!loading && loadError" role="alert">
+      <span class="ap-state__icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+      <h3>Could not load the success stories</h3>
+      <p>{{ loadError }}</p>
+      <button type="button" class="ap-btn ap-btn--primary" (click)="load()"><i class="fa-solid fa-rotate-right"></i> Try again</button>
+    </div>
+
+    <!-- Empty -->
+    <div class="ap-state" *ngIf="!loading && !loadError && !rows.length">
+      <span class="ap-state__icon"><i class="fa-solid" [ngClass]="hasFilters ? 'fa-filter' : 'fa-heart'"></i></span>
+      <h3>{{ hasFilters ? 'No stories match these filters' : 'No stories waiting for approval' }}</h3>
+      <p>{{ hasFilters ? 'Try another search, status or date range.' : 'When a member shares their success story, it appears here for review.' }}</p>
+      <button type="button" class="ap-btn ap-btn--ghost" *ngIf="hasFilters" (click)="resetFilters()">Clear filters</button>
+    </div>
+
+    <!-- Table -->
+    <div class="ap-table-wrap" *ngIf="loading || (!loadError && rows.length)" [attr.aria-busy]="loading">
+      <table class="ap-table ss-table">
+        <thead>
+          <tr>
+            <th class="col-sl">Sl.</th>
+            <th class="col-photo">Photo</th>
+            <th [attr.aria-sort]="ariaSort('name')"><button type="button" (click)="sortBy('name')">Couple <i class="fa-solid" [ngClass]="sortIcon('name')"></i></button></th>
+            <th [attr.aria-sort]="ariaSort('marriage')"><button type="button" (click)="sortBy('marriage')">Married <i class="fa-solid" [ngClass]="sortIcon('marriage')"></i></button></th>
+            <th class="col-reason">Story</th>
+            <th [attr.aria-sort]="ariaSort('submitted')"><button type="button" (click)="sortBy('submitted')">Submitted <i class="fa-solid" [ngClass]="sortIcon('submitted')"></i></button></th>
+            <th [attr.aria-sort]="ariaSort('status')"><button type="button" (click)="sortBy('status')">Status <i class="fa-solid" [ngClass]="sortIcon('status')"></i></button></th>
+            <th class="col-actions">Action</th>
+          </tr>
+        </thead>
+
+        <tbody *ngIf="loading">
+          <tr *ngFor="let s of skeletonRows" class="is-skeleton">
+            <td data-label="Sl."><span class="ap-sk ap-sk--xs"></span></td>
+            <td data-label="Photo"><span class="ap-sk ss-sk-thumb"></span></td>
+            <td data-label="Couple"><span class="ap-sk ap-sk--md"></span><br /><span class="ap-sk ap-sk--md"></span></td>
+            <td data-label="Married"><span class="ap-sk ap-sk--sm"></span></td>
+            <td data-label="Story"><span class="ap-sk ap-sk--lg"></span></td>
+            <td data-label="Submitted"><span class="ap-sk ap-sk--sm"></span></td>
+            <td data-label="Status"><span class="ap-sk ap-sk--sm"></span></td>
+            <td data-label="Action"><span class="ap-sk ap-sk--md"></span></td>
+          </tr>
+        </tbody>
+
+        <tbody *ngIf="!loading">
+          <tr *ngFor="let r of rows; index as i; trackBy: trackRow">
+            <td data-label="Sl." class="col-sl">{{ firstShown + i }}</td>
+            <td data-label="Photo" class="col-photo">
+              <button type="button" class="ss-thumb" (click)="view(r)" [attr.aria-label]="'View the story of ' + coupleName(r)">
+                <img [src]="storyPhoto(r)" (error)="onStoryPhotoError($event)" [alt]="coupleName(r)" loading="lazy" width="64" height="64" />
+              </button>
+            </td>
+            <td data-label="Couple">
+              <div class="ss-couple">
+                <ng-container *ngTemplateOutlet="personLine; context: { p: brideOf(r), label: r.bride ? 'Bride' : 'Partner', tone: 'bride' }"></ng-container>
+                <ng-container *ngTemplateOutlet="personLine; context: { p: groomOf(r), label: r.groom ? 'Groom' : 'Submitted by', tone: 'groom' }"></ng-container>
+              </div>
+            </td>
+            <td data-label="Married">
+              <span class="ap-date-main" *ngIf="r.marriage_date; else noDate">{{ day(r.marriage_date) | date: 'd MMM y' }}</span>
+            </td>
+            <td data-label="Story" class="col-reason">
+              <span class="ap-reason" [title]="r.preview || ''">{{ r.preview || 'No story text' }}</span>
+            </td>
+            <td data-label="Submitted">
+              <ng-container *ngIf="stamp(r.submitted_at) as d; else noDate">
+                <span class="ap-date-main">{{ d | date: 'd MMM y' }}</span>
+                <small class="ap-muted">{{ d | date: 'h:mm a' }}</small>
+              </ng-container>
+            </td>
+            <td data-label="Status">
+              <div class="ss-status">
+                <span class="ap-badge" [ngClass]="'is-' + r.approval_status"><i class="fa-solid" [ngClass]="approvalIcon(r.approval_status)"></i>{{ approvalLabel(r.approval_status) }}</span>
+                <span class="ss-pub" [class.is-live]="r.published"><i class="fa-solid" [ngClass]="r.published ? 'fa-globe' : 'fa-eye-slash'"></i>{{ r.published ? 'Published' : 'Not published' }}</span>
+              </div>
+            </td>
+            <td data-label="Action" class="col-actions">
+              <div class="ap-actions">
+                <button type="button" class="ap-icon-btn" (click)="view(r)" title="View details" aria-label="View details"><i class="fa-solid fa-eye"></i></button>
+                <ng-container *ngIf="r.approval_status === 'pending'">
+                  <button type="button" class="ap-btn ap-btn--sm ap-btn--success" (click)="approve(r)" [disabled]="busyId !== null">
+                    <i class="fa-solid" [ngClass]="busyId === r.id ? 'fa-spinner fa-spin' : 'fa-check'"></i><span>Approve</span>
+                  </button>
+                  <button type="button" class="ap-btn ap-btn--sm ap-btn--danger-outline" (click)="reject(r)" [disabled]="busyId !== null" [class.is-off]="!features.reject"
+                    [title]="features.reject ? 'Reject this story' : 'Needs the database update first'">
+                    <i class="fa-solid fa-xmark"></i><span>Reject</span>
+                  </button>
+                </ng-container>
+                <button *ngIf="r.published" type="button" class="ap-btn ap-btn--sm ap-btn--ghost" (click)="setPublished(r, false)" [disabled]="busyId !== null" title="Take the story off the website">
+                  <i class="fa-solid fa-eye-slash"></i><span>Unpublish</span>
+                </button>
+                <button *ngIf="!r.published && r.approval_status === 'approved'" type="button" class="ap-btn ap-btn--sm ap-btn--ghost" (click)="setPublished(r, true)" [disabled]="busyId !== null" title="Show the story on the website again">
+                  <i class="fa-solid fa-globe"></i><span>Publish</span>
+                </button>
+                <button type="button" class="ap-icon-btn" (click)="openEdit(r)" [disabled]="busyId !== null" title="Edit story" aria-label="Edit story"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" class="ap-icon-btn ap-icon-btn--danger" (click)="remove(r)" [disabled]="busyId !== null" title="Delete story" aria-label="Delete story"><i class="fa-regular fa-trash-can"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="ap-foot" *ngIf="!loadError && total > 0">
+      <div class="ap-foot__info">
+        Showing <b>{{ firstShown }}</b>–<b>{{ lastShown }}</b> of <b>{{ total | number }}</b>
+        <label class="ap-size">
+          <span>Rows</span>
+          <select [(ngModel)]="pageSize" (change)="onPageSize()" aria-label="Rows per page">
+            <option *ngFor="let s of pageSizes" [ngValue]="s">{{ s }}</option>
+          </select>
+        </label>
+      </div>
+      <ngb-pagination *ngIf="total > pageSize" [collectionSize]="total" [pageSize]="pageSize" [page]="page" (pageChange)="onPage($event)"
+        [maxSize]="5" [rotate]="true" [ellipses]="true" [boundaryLinks]="true" size="sm" aria-label="Success story pages"></ngb-pagination>
+    </footer>
+  </section>
+</div>
+
+<ng-template #noDate><span class="ap-muted">—</span></ng-template>
+
+<!-- One person of the couple: avatar, name, profile ID (link when the profile exists) -->
+<ng-template #personLine let-p="p" let-label="label" let-tone="tone">
+  <div class="ss-person" [ngClass]="'is-' + tone">
+    <img [src]="personPhoto(p)" (error)="onPersonPhotoError($event, p)" alt="" width="28" height="28" loading="lazy" />
+    <div>
+      <span class="ss-person__label">{{ label }}</span>
+      <span class="ss-person__name" [class.is-missing]="!p?.name">{{ p?.name || 'Name not given' }}</span>
+      <button type="button" *ngIf="p?.id && p?.exists; else plainId" class="ap-id" (click)="openProfile(p)" title="Open the member profile">{{ p.id }}</button>
+      <ng-template #plainId><span class="ap-id is-plain" [title]="p?.id ? 'Profile no longer exists' : 'No profile ID stored'">{{ p?.id || 'No profile ID' }}</span></ng-template>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Details -->
+<ng-template #detailTpl let-modal>
+  <div class="ap-modal ss-modal">
+    <div class="ap-modal__head">
+      <h2 id="ss-detail-title">Success story</h2>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    </div>
+
+    <div class="ap-modal__body" *ngIf="detail as r">
+      <div class="ap-state ap-state--error ap-state--inline" *ngIf="detailError && !detailLoading" role="alert">
+        <i class="fa-solid fa-triangle-exclamation"></i> {{ detailError }}
+        <button type="button" class="ap-btn ap-btn--ghost ap-btn--sm" (click)="loadDetail(r.id)">Try again</button>
+      </div>
+
+      <div class="ss-hero">
+        <button type="button" class="ss-hero__photo" (click)="r.photo && openLightbox(storyPhoto(r))" [disabled]="!r.photo" [attr.aria-label]="'Open the photo of ' + coupleName(r)">
+          <img [src]="storyPhoto(r)" (error)="onStoryPhotoError($event)" [alt]="coupleName(r)" />
+          <span class="ss-hero__zoom" *ngIf="r.photo"><i class="fa-solid fa-expand"></i></span>
+        </button>
+        <div class="ss-hero__info">
+          <span class="ap-eyebrow"><i class="fa-solid fa-ring"></i> {{ r.marriage_date ? 'Married ' + (day(r.marriage_date) | date: 'd MMMM y') : 'Marriage date not given' }}</span>
+          <h3>{{ coupleName(r) }}</h3>
+          <div class="ss-hero__badges">
+            <span class="ap-badge" [ngClass]="'is-' + r.approval_status"><i class="fa-solid" [ngClass]="approvalIcon(r.approval_status)"></i>{{ approvalLabel(r.approval_status) }}</span>
+            <span class="ss-pub" [class.is-live]="r.published"><i class="fa-solid" [ngClass]="r.published ? 'fa-globe' : 'fa-eye-slash'"></i>{{ r.published ? 'Published' : 'Not published' }}</span>
+          </div>
+          <div class="ss-people">
+            <ng-container *ngTemplateOutlet="personLine; context: { p: brideOf(r), label: r.bride ? 'Bride' : 'Partner', tone: 'bride' }"></ng-container>
+            <ng-container *ngTemplateOutlet="personLine; context: { p: groomOf(r), label: r.groom ? 'Groom' : 'Submitted by', tone: 'groom' }"></ng-container>
+          </div>
+        </div>
+      </div>
+
+      <div class="ap-grid ss-grid">
+        <div><span>Ring exchange</span><b>{{ r.ring_exchange_date ? (day(r.ring_exchange_date) | date: 'd MMM y') : '—' }}</b></div>
+        <div><span>Marriage date</span><b>{{ r.marriage_date ? (day(r.marriage_date) | date: 'd MMM y') : '—' }}</b></div>
+        <div><span>Submitted on</span><b>{{ stamp(r.submitted_at) ? (stamp(r.submitted_at) | date: 'd MMM y, h:mm a') : 'Not recorded' }}</b></div>
+        <div><span>Submitted by</span><b>{{ r.submitter.id ? (r.submitter.name || 'Member') + ' (' + r.submitter.id + ')' : 'Not recorded / admin' }}</b></div>
+      </div>
+
+      <div class="ap-block" *ngIf="r.approval_status !== 'pending' && (r.reviewed_by || r.review_note)">
+        <h4>Review</h4>
+        <p class="ap-review">
+          <span class="ap-badge" [ngClass]="'is-' + r.approval_status">{{ approvalLabel(r.approval_status) }}</span>
+          <ng-container *ngIf="r.reviewed_by"> by <b>{{ r.reviewed_by }}</b></ng-container>
+          <ng-container *ngIf="r.reviewed_at"> on {{ r.reviewed_at | date: 'd MMM y, h:mm a' }}</ng-container>
+        </p>
+        <p class="ap-quote" *ngIf="r.review_note"><b>Rejection reason:</b> {{ r.review_note }}</p>
+      </div>
+
+      <div class="ap-block">
+        <h4>Their story</h4>
+        <div *ngIf="detailLoading"><span class="ap-sk ap-sk--lg"></span><span class="ap-sk ap-sk--lg"></span><span class="ap-sk ap-sk--md"></span></div>
+        <ng-container *ngIf="!detailLoading">
+          <div class="ss-parts" *ngIf="hasText(r); else noText">
+            <section class="ss-part" *ngFor="let p of storyParts" [hidden]="!($any(r)[p.key] || '').trim()">
+              <h5><i [class]="p.icon"></i> {{ p.title }}</h5>
+              <p>{{ $any(r)[p.key] }}</p>
+            </section>
+          </div>
+          <ng-template #noText><p class="ap-muted">The couple did not write any story text.</p></ng-template>
+        </ng-container>
+      </div>
+
+      <div class="ap-block">
+        <h4>Approval history</h4>
+        <ul class="ap-timeline" *ngIf="history.length; else noHistory">
+          <li *ngFor="let h of history">
+            <span class="ap-dot is-admin"></span>
+            <div><b>{{ h.action_type }}</b> by {{ h.admin_user_id }} <small class="ap-muted">{{ h.created_at | date: 'd MMM y, h:mm a' }}</small></div>
+          </li>
+        </ul>
+        <ng-template #noHistory><p class="ap-muted">No admin actions recorded for this story yet.</p></ng-template>
+      </div>
+    </div>
+
+    <div class="ap-modal__foot" *ngIf="detail as r">
+      <button type="button" class="ap-btn ap-btn--ghost" (click)="openEdit(r)" [disabled]="busyId !== null"><i class="fa-solid fa-pen"></i> Edit</button>
+      <button type="button" class="ap-btn ap-btn--danger-outline" (click)="remove(r)" [disabled]="busyId !== null"><i class="fa-regular fa-trash-can"></i> Delete</button>
+      <span class="ap-spacer"></span>
+      <ng-container *ngIf="r.approval_status === 'pending'">
+        <button type="button" class="ap-btn ap-btn--danger-outline" (click)="reject(r)" [disabled]="busyId !== null || detailLoading" [class.is-off]="!features.reject"><i class="fa-solid fa-xmark"></i> Reject</button>
+        <button type="button" class="ap-btn ap-btn--success" (click)="approve(r)" [disabled]="busyId !== null || detailLoading"><i class="fa-solid fa-check"></i> Approve &amp; publish</button>
+      </ng-container>
+      <button *ngIf="r.published" type="button" class="ap-btn ap-btn--ghost" (click)="setPublished(r, false)" [disabled]="busyId !== null"><i class="fa-solid fa-eye-slash"></i> Unpublish</button>
+      <button *ngIf="!r.published && r.approval_status === 'approved'" type="button" class="ap-btn ap-btn--success" (click)="setPublished(r, true)" [disabled]="busyId !== null"><i class="fa-solid fa-globe"></i> Publish</button>
+    </div>
+
+    <!-- Full-screen photo -->
+    <div class="ss-lightbox" *ngIf="lightbox" (click)="closeLightbox()" role="dialog" aria-label="Wedding photo">
+      <button type="button" class="ss-lightbox__close" (click)="closeLightbox(); $event.stopPropagation()" aria-label="Close photo"><i class="fa-solid fa-xmark"></i></button>
+      <img [src]="lightbox" [alt]="coupleName(detail)" (click)="$event.stopPropagation()" />
+    </div>
+  </div>
+</ng-template>
+
+<!-- Add / edit -->
+<ng-template #editTpl let-modal>
+  <form class="ap-modal ss-edit" [formGroup]="editForm" (ngSubmit)="saveEdit()" novalidate>
+    <div class="ap-modal__head">
+      <h2 id="ss-edit-title">{{ editId ? 'Edit success story' : 'Add success story' }}</h2>
+      <button type="button" class="btn-close" aria-label="Close" (click)="closeEdit()"></button>
+    </div>
+
+    <div class="ap-modal__body">
+      <div class="ap-state ap-state--error ap-state--inline" *ngIf="editError" role="alert"><i class="fa-solid fa-triangle-exclamation"></i> {{ editError }}</div>
+
+      <div class="ss-form-grid">
+        <label class="ss-field" [class.is-invalid]="showError('login_name')">
+          <span>Member name (submitted by) *</span>
+          <input type="text" formControlName="login_name" maxlength="100" />
+          <small *ngIf="showError('login_name')">Please enter the name.</small>
+        </label>
+        <label class="ss-field">
+          <span>Member profile ID</span>
+          <input type="text" formControlName="login_id" maxlength="45" placeholder="Optional, e.g. CMI7E5M7510" />
+        </label>
+        <label class="ss-field" [class.is-invalid]="showError('partner_name')">
+          <span>Partner name *</span>
+          <input type="text" formControlName="partner_name" maxlength="100" />
+          <small *ngIf="showError('partner_name')">Please enter the name.</small>
+        </label>
+        <label class="ss-field" [class.is-invalid]="editSubmitted && editForm.errors?.['sameId']">
+          <span>Partner profile ID</span>
+          <input type="text" formControlName="partner_id" maxlength="45" [placeholder]="features.partnerId ? 'Optional' : 'Needs the database update'" />
+          <small *ngIf="editSubmitted && editForm.errors?.['sameId']">The two profile IDs must be different.</small>
+        </label>
+        <label class="ss-field" [class.is-invalid]="showError('ring_exchange_date') || (editSubmitted && editForm.errors?.['ringAfterWedding'])">
+          <span>Ring exchange date</span>
+          <input type="date" formControlName="ring_exchange_date" [max]="maxDate" />
+          <small *ngIf="showError('ring_exchange_date')">The date cannot be in the future.</small>
+          <small *ngIf="editSubmitted && editForm.errors?.['ringAfterWedding']">The ring exchange cannot be after the marriage.</small>
+        </label>
+        <label class="ss-field" [class.is-invalid]="showError('marriage_date')">
+          <span>Marriage date *</span>
+          <input type="date" formControlName="marriage_date" [max]="maxDate" />
+          <small *ngIf="showError('marriage_date')">Please enter a marriage date that is not in the future.</small>
+        </label>
+      </div>
+
+      <div class="ss-photo-field" [class.is-invalid]="editPhotoError">
+        <img [src]="editPhoto || 'assets/images/default-avatar.svg'" (error)="onStoryPhotoError($event)" alt="Wedding photo" />
+        <div>
+          <span class="ss-field__label">Wedding photo {{ editId ? '' : '*' }}</span>
+          <label class="ap-btn ap-btn--ghost ap-btn--sm ss-file">
+            <i class="fa-solid fa-upload"></i> {{ editId ? 'Replace photo' : 'Choose photo' }}
+            <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onEditPhoto($event)" />
+          </label>
+          <small class="ap-muted">JPG, PNG or WebP, up to 5 MB.{{ editId ? ' Leave it to keep the current photo.' : '' }}</small>
+          <small class="ss-err" *ngIf="editPhotoError">{{ editPhotoError }}</small>
+        </div>
+      </div>
+
+      <div class="ss-texts">
+        <label class="ss-field" *ngFor="let p of storyParts">
+          <span><i [class]="p.icon"></i> {{ p.title }}</span>
+          <textarea [formControlName]="p.key" rows="3" maxlength="5000"></textarea>
+        </label>
+        <small class="ss-err" *ngIf="editSubmitted && editForm.errors?.['noStory']">Please write at least one part of the story.</small>
+      </div>
+    </div>
+
+    <div class="ap-modal__foot">
+      <span class="ap-muted">{{ editId ? 'Saving keeps the approval and publication status.' : 'New stories start as pending.' }}</span>
+      <span class="ap-spacer"></span>
+      <button type="button" class="ap-btn ap-btn--ghost" (click)="closeEdit()">Cancel</button>
+      <button type="submit" class="ap-btn ap-btn--primary" [disabled]="editSaving || editForm.disabled">
+        <i class="fa-solid" [ngClass]="editSaving ? 'fa-spinner fa-spin' : 'fa-floppy-disk'"></i> {{ editId ? 'Save changes' : 'Add story' }}
+      </button>
+    </div>
+  </form>
+</ng-template>

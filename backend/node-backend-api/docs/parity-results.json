@@ -1,0 +1,2410 @@
+{
+  "date": "2026-12-10T15:55:37.815Z",
+  "pass": 266,
+  "total": 267,
+  "results": [
+    {
+      "name": "GET /",
+      "path": "/",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "GET /setting",
+      "path": "/setting",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "fetch: no token",
+      "path": "/fetch",
+      "mode": "exact",
+      "lumenStatus": 401,
+      "nodeStatus": 401,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "fetch: bad token",
+      "path": "/fetch",
+      "mode": "exact",
+      "lumenStatus": 401,
+      "nodeStatus": 401,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "fetch religion",
+      "path": "/fetch",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "fetch empty projection (legacy SQL error)",
+      "path": "/fetch",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "fetch user_info where",
+      "path": "/fetch",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "fetch nested where + whereNot",
+      "path": "/fetch",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "fetch empty table",
+      "path": "/fetch",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "fetch unknown table",
+      "path": "/fetch",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "fetch membership_plan",
+      "path": "/fetch",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getDataFormQuery select",
+      "path": "/getDataFormQuery",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getDataFormQuery blocked",
+      "path": "/getDataFormQuery",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "unsecuredFatchquary religion",
+      "path": "/unsecuredFatchquary",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "unsecuredFatchquary where",
+      "path": "/unsecuredFatchquary",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "unsecuredFatchquary not allowed",
+      "path": "/unsecuredFatchquary",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "dynaquayunsequary",
+      "path": "/dynaquayunsequary",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllData",
+      "path": "/getAllData",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllData id",
+      "path": "/getAllData",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "adminLogin unknown",
+      "path": "/adminLogin",
+      "mode": "shape",
+      "lumenStatus": 401,
+      "nodeStatus": 401,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "adminLogin wrong pw",
+      "path": "/adminLogin",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "auth empty",
+      "path": "/auth",
+      "mode": "exact",
+      "lumenStatus": 401,
+      "nodeStatus": 401,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "auth unknown",
+      "path": "/auth",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "auth wrong pw",
+      "path": "/auth",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "reset validator no token",
+      "path": "/reset_password_token_validator",
+      "mode": "exact",
+      "lumenStatus": 401,
+      "nodeStatus": 401,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "suspended",
+      "path": "/suspended",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "suspended empty",
+      "path": "/suspended",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "country 211",
+      "path": "/country",
+      "mode": "shape",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "zodiacs 23",
+      "path": "/zodiacs",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "zodiacs 24",
+      "path": "/zodiacs",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "nakshatra 23",
+      "path": "/nakshatra",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "annual_income 23",
+      "path": "/annual_income",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "city 25",
+      "path": "/city",
+      "mode": "shape",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "privacypolicy 25",
+      "path": "/privacypolicy",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "contactus 25",
+      "path": "/contactus",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "termandcondition 25",
+      "path": "/termandcondition",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "aboutus 25",
+      "path": "/aboutus",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "zodiacs unknown status",
+      "path": "/zodiacs",
+      "mode": "status",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getsocialMediaLink",
+      "path": "/getsocialMediaLink",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getLoginCount",
+      "path": "/getLoginCount",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getLikeCount",
+      "path": "/getLikeCount",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "countryState",
+      "path": "/countryState",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getcityname",
+      "path": "/getcitynamefromlogitudeandlatitude",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "insertData",
+      "path": "/insertData",
+      "mode": "status",
+      "lumenStatus": 404,
+      "nodeStatus": 404,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "sendEmail",
+      "path": "/sendEmail",
+      "mode": "status",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "GET /fetch 405",
+      "path": "/fetch",
+      "mode": "status",
+      "lumenStatus": 405,
+      "nodeStatus": 405,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "unknown route 404",
+      "path": "/no-such-route",
+      "mode": "status",
+      "lumenStatus": 404,
+      "nodeStatus": 404,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "contactViewOveral missing",
+      "path": "/contactViewOveralCalculation",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getsetdata",
+      "path": "/getsetdata",
+      "mode": "exact",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getprofile CML0A0S4222",
+      "path": "/getprofile",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllDataById CML0A0S4222",
+      "path": "/getAllDataById",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllCount CML0A0S4222",
+      "path": "/getAllCount",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getUserPlan CML0A0S4222",
+      "path": "/getUserPlan",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getplandata CML0A0S4222",
+      "path": "/getplandata",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matchPersent CML0A0S4222",
+      "path": "/matchPersent",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matches CML0A0S4222",
+      "path": "/matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "cast_matches CML0A0S4222",
+      "path": "/cast_matches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "recommend_matches CML0A0S4222",
+      "path": "/recommend_matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "premium_matches CML0A0S4222",
+      "path": "/premium_matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "filterData CML0A0S4222",
+      "path": "/filterData",
+      "mode": "status",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "Perfect_Match CML0A0S4222",
+      "path": "/Perfect_Match",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "spotlight CML0A0S4222",
+      "path": "/spotlight",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getOnlinedata CML0A0S4222",
+      "path": "/getOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "RecentlyJoinedMatches CML0A0S4222",
+      "path": "/RecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastmatchesforindivisual CML0A0S4222",
+      "path": "/byCastmatchesforindivisual",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastpremimusMatches CML0A0S4222",
+      "path": "/byCastpremimusMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetOnlinedata CML0A0S4222",
+      "path": "/byCastgetOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetSpotlightdata CML0A0S4222",
+      "path": "/byCastgetSpotlightdata",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastRecentlyJoinedMatches CML0A0S4222",
+      "path": "/byCastRecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastFreeMatches CML0A0S4222",
+      "path": "/byCastFreeMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastFreeMatches CML0A0S4222",
+      "path": "/byOtherCastFreeMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastpremimusMatches CML0A0S4222",
+      "path": "/byOtherCastpremimusMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastgetOnlinedata CML0A0S4222",
+      "path": "/byOtherCastgetOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastgetSpotlightdata CML0A0S4222",
+      "path": "/byOtherCastgetSpotlightdata",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastRecentlyJoinedMatches CML0A0S4222",
+      "path": "/byOtherCastRecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastmatchesforindivisual CML0A0S4222",
+      "path": "/byOtherCastmatchesforindivisual",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getprofile PataraBibaha4572",
+      "path": "/getprofile",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllDataById PataraBibaha4572",
+      "path": "/getAllDataById",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllCount PataraBibaha4572",
+      "path": "/getAllCount",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getUserPlan PataraBibaha4572",
+      "path": "/getUserPlan",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getplandata PataraBibaha4572",
+      "path": "/getplandata",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matchPersent PataraBibaha4572",
+      "path": "/matchPersent",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matches PataraBibaha4572",
+      "path": "/matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "cast_matches PataraBibaha4572",
+      "path": "/cast_matches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "recommend_matches PataraBibaha4572",
+      "path": "/recommend_matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "premium_matches PataraBibaha4572",
+      "path": "/premium_matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "filterData PataraBibaha4572",
+      "path": "/filterData",
+      "mode": "status",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "Perfect_Match PataraBibaha4572",
+      "path": "/Perfect_Match",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "spotlight PataraBibaha4572",
+      "path": "/spotlight",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getOnlinedata PataraBibaha4572",
+      "path": "/getOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "RecentlyJoinedMatches PataraBibaha4572",
+      "path": "/RecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastmatchesforindivisual PataraBibaha4572",
+      "path": "/byCastmatchesforindivisual",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastpremimusMatches PataraBibaha4572",
+      "path": "/byCastpremimusMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetOnlinedata PataraBibaha4572",
+      "path": "/byCastgetOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetSpotlightdata PataraBibaha4572",
+      "path": "/byCastgetSpotlightdata",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastRecentlyJoinedMatches PataraBibaha4572",
+      "path": "/byCastRecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastFreeMatches PataraBibaha4572",
+      "path": "/byCastFreeMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastFreeMatches PataraBibaha4572",
+      "path": "/byOtherCastFreeMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastpremimusMatches PataraBibaha4572",
+      "path": "/byOtherCastpremimusMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastgetOnlinedata PataraBibaha4572",
+      "path": "/byOtherCastgetOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastgetSpotlightdata PataraBibaha4572",
+      "path": "/byOtherCastgetSpotlightdata",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastRecentlyJoinedMatches PataraBibaha4572",
+      "path": "/byOtherCastRecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastmatchesforindivisual PataraBibaha4572",
+      "path": "/byOtherCastmatchesforindivisual",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getprofile PataraBibaha4543",
+      "path": "/getprofile",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllDataById PataraBibaha4543",
+      "path": "/getAllDataById",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllCount PataraBibaha4543",
+      "path": "/getAllCount",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getUserPlan PataraBibaha4543",
+      "path": "/getUserPlan",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getplandata PataraBibaha4543",
+      "path": "/getplandata",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matchPersent PataraBibaha4543",
+      "path": "/matchPersent",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matches PataraBibaha4543",
+      "path": "/matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "cast_matches PataraBibaha4543",
+      "path": "/cast_matches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "recommend_matches PataraBibaha4543",
+      "path": "/recommend_matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "premium_matches PataraBibaha4543",
+      "path": "/premium_matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "filterData PataraBibaha4543",
+      "path": "/filterData",
+      "mode": "status",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "Perfect_Match PataraBibaha4543",
+      "path": "/Perfect_Match",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "spotlight PataraBibaha4543",
+      "path": "/spotlight",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getOnlinedata PataraBibaha4543",
+      "path": "/getOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "RecentlyJoinedMatches PataraBibaha4543",
+      "path": "/RecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastmatchesforindivisual PataraBibaha4543",
+      "path": "/byCastmatchesforindivisual",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastpremimusMatches PataraBibaha4543",
+      "path": "/byCastpremimusMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetOnlinedata PataraBibaha4543",
+      "path": "/byCastgetOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetSpotlightdata PataraBibaha4543",
+      "path": "/byCastgetSpotlightdata",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastRecentlyJoinedMatches PataraBibaha4543",
+      "path": "/byCastRecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastFreeMatches PataraBibaha4543",
+      "path": "/byCastFreeMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastFreeMatches PataraBibaha4543",
+      "path": "/byOtherCastFreeMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastpremimusMatches PataraBibaha4543",
+      "path": "/byOtherCastpremimusMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastgetOnlinedata PataraBibaha4543",
+      "path": "/byOtherCastgetOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastgetSpotlightdata PataraBibaha4543",
+      "path": "/byOtherCastgetSpotlightdata",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastRecentlyJoinedMatches PataraBibaha4543",
+      "path": "/byOtherCastRecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastmatchesforindivisual PataraBibaha4543",
+      "path": "/byOtherCastmatchesforindivisual",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getprofile PataraBibaha557",
+      "path": "/getprofile",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllDataById PataraBibaha557",
+      "path": "/getAllDataById",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllCount PataraBibaha557",
+      "path": "/getAllCount",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getUserPlan PataraBibaha557",
+      "path": "/getUserPlan",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getplandata PataraBibaha557",
+      "path": "/getplandata",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matchPersent PataraBibaha557",
+      "path": "/matchPersent",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matches PataraBibaha557",
+      "path": "/matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "cast_matches PataraBibaha557",
+      "path": "/cast_matches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "recommend_matches PataraBibaha557",
+      "path": "/recommend_matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "premium_matches PataraBibaha557",
+      "path": "/premium_matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "filterData PataraBibaha557",
+      "path": "/filterData",
+      "mode": "status",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "Perfect_Match PataraBibaha557",
+      "path": "/Perfect_Match",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "spotlight PataraBibaha557",
+      "path": "/spotlight",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getOnlinedata PataraBibaha557",
+      "path": "/getOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "RecentlyJoinedMatches PataraBibaha557",
+      "path": "/RecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastmatchesforindivisual PataraBibaha557",
+      "path": "/byCastmatchesforindivisual",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastpremimusMatches PataraBibaha557",
+      "path": "/byCastpremimusMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetOnlinedata PataraBibaha557",
+      "path": "/byCastgetOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetSpotlightdata PataraBibaha557",
+      "path": "/byCastgetSpotlightdata",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastRecentlyJoinedMatches PataraBibaha557",
+      "path": "/byCastRecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastFreeMatches PataraBibaha557",
+      "path": "/byCastFreeMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastFreeMatches PataraBibaha557",
+      "path": "/byOtherCastFreeMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastpremimusMatches PataraBibaha557",
+      "path": "/byOtherCastpremimusMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastgetOnlinedata PataraBibaha557",
+      "path": "/byOtherCastgetOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastgetSpotlightdata PataraBibaha557",
+      "path": "/byOtherCastgetSpotlightdata",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastRecentlyJoinedMatches PataraBibaha557",
+      "path": "/byOtherCastRecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastmatchesforindivisual PataraBibaha557",
+      "path": "/byOtherCastmatchesforindivisual",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getprofile PataraBibaha36",
+      "path": "/getprofile",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllDataById PataraBibaha36",
+      "path": "/getAllDataById",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllCount PataraBibaha36",
+      "path": "/getAllCount",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getUserPlan PataraBibaha36",
+      "path": "/getUserPlan",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getplandata PataraBibaha36",
+      "path": "/getplandata",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matchPersent PataraBibaha36",
+      "path": "/matchPersent",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matches PataraBibaha36",
+      "path": "/matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "cast_matches PataraBibaha36",
+      "path": "/cast_matches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "recommend_matches PataraBibaha36",
+      "path": "/recommend_matches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "premium_matches PataraBibaha36",
+      "path": "/premium_matches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "filterData PataraBibaha36",
+      "path": "/filterData",
+      "mode": "status",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "Perfect_Match PataraBibaha36",
+      "path": "/Perfect_Match",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "spotlight PataraBibaha36",
+      "path": "/spotlight",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getOnlinedata PataraBibaha36",
+      "path": "/getOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "RecentlyJoinedMatches PataraBibaha36",
+      "path": "/RecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastmatchesforindivisual PataraBibaha36",
+      "path": "/byCastmatchesforindivisual",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastpremimusMatches PataraBibaha36",
+      "path": "/byCastpremimusMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetOnlinedata PataraBibaha36",
+      "path": "/byCastgetOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetSpotlightdata PataraBibaha36",
+      "path": "/byCastgetSpotlightdata",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastRecentlyJoinedMatches PataraBibaha36",
+      "path": "/byCastRecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastFreeMatches PataraBibaha36",
+      "path": "/byCastFreeMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastFreeMatches PataraBibaha36",
+      "path": "/byOtherCastFreeMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastpremimusMatches PataraBibaha36",
+      "path": "/byOtherCastpremimusMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastgetOnlinedata PataraBibaha36",
+      "path": "/byOtherCastgetOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastgetSpotlightdata PataraBibaha36",
+      "path": "/byOtherCastgetSpotlightdata",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastRecentlyJoinedMatches PataraBibaha36",
+      "path": "/byOtherCastRecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastmatchesforindivisual PataraBibaha36",
+      "path": "/byOtherCastmatchesforindivisual",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getprofile PataraBibaha282",
+      "path": "/getprofile",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllDataById PataraBibaha282",
+      "path": "/getAllDataById",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllCount PataraBibaha282",
+      "path": "/getAllCount",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getUserPlan PataraBibaha282",
+      "path": "/getUserPlan",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getplandata PataraBibaha282",
+      "path": "/getplandata",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matchPersent PataraBibaha282",
+      "path": "/matchPersent",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matches PataraBibaha282",
+      "path": "/matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "cast_matches PataraBibaha282",
+      "path": "/cast_matches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "recommend_matches PataraBibaha282",
+      "path": "/recommend_matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "premium_matches PataraBibaha282",
+      "path": "/premium_matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "filterData PataraBibaha282",
+      "path": "/filterData",
+      "mode": "status",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "Perfect_Match PataraBibaha282",
+      "path": "/Perfect_Match",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "spotlight PataraBibaha282",
+      "path": "/spotlight",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getOnlinedata PataraBibaha282",
+      "path": "/getOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "RecentlyJoinedMatches PataraBibaha282",
+      "path": "/RecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastmatchesforindivisual PataraBibaha282",
+      "path": "/byCastmatchesforindivisual",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastpremimusMatches PataraBibaha282",
+      "path": "/byCastpremimusMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetOnlinedata PataraBibaha282",
+      "path": "/byCastgetOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetSpotlightdata PataraBibaha282",
+      "path": "/byCastgetSpotlightdata",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastRecentlyJoinedMatches PataraBibaha282",
+      "path": "/byCastRecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastFreeMatches PataraBibaha282",
+      "path": "/byCastFreeMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastFreeMatches PataraBibaha282",
+      "path": "/byOtherCastFreeMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastpremimusMatches PataraBibaha282",
+      "path": "/byOtherCastpremimusMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastgetOnlinedata PataraBibaha282",
+      "path": "/byOtherCastgetOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastgetSpotlightdata PataraBibaha282",
+      "path": "/byOtherCastgetSpotlightdata",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastRecentlyJoinedMatches PataraBibaha282",
+      "path": "/byOtherCastRecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastmatchesforindivisual PataraBibaha282",
+      "path": "/byOtherCastmatchesforindivisual",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getprofile CMW1H9S2683",
+      "path": "/getprofile",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllDataById CMW1H9S2683",
+      "path": "/getAllDataById",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllCount CMW1H9S2683",
+      "path": "/getAllCount",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getUserPlan CMW1H9S2683",
+      "path": "/getUserPlan",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getplandata CMW1H9S2683",
+      "path": "/getplandata",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matchPersent CMW1H9S2683",
+      "path": "/matchPersent",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matches CMW1H9S2683",
+      "path": "/matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "cast_matches CMW1H9S2683",
+      "path": "/cast_matches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "recommend_matches CMW1H9S2683",
+      "path": "/recommend_matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "premium_matches CMW1H9S2683",
+      "path": "/premium_matches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "filterData CMW1H9S2683",
+      "path": "/filterData",
+      "mode": "status",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "Perfect_Match CMW1H9S2683",
+      "path": "/Perfect_Match",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "spotlight CMW1H9S2683",
+      "path": "/spotlight",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getOnlinedata CMW1H9S2683",
+      "path": "/getOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "RecentlyJoinedMatches CMW1H9S2683",
+      "path": "/RecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastmatchesforindivisual CMW1H9S2683",
+      "path": "/byCastmatchesforindivisual",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastpremimusMatches CMW1H9S2683",
+      "path": "/byCastpremimusMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetOnlinedata CMW1H9S2683",
+      "path": "/byCastgetOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetSpotlightdata CMW1H9S2683",
+      "path": "/byCastgetSpotlightdata",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastRecentlyJoinedMatches CMW1H9S2683",
+      "path": "/byCastRecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastFreeMatches CMW1H9S2683",
+      "path": "/byCastFreeMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastFreeMatches CMW1H9S2683",
+      "path": "/byOtherCastFreeMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastpremimusMatches CMW1H9S2683",
+      "path": "/byOtherCastpremimusMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastgetOnlinedata CMW1H9S2683",
+      "path": "/byOtherCastgetOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastgetSpotlightdata CMW1H9S2683",
+      "path": "/byOtherCastgetSpotlightdata",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastRecentlyJoinedMatches CMW1H9S2683",
+      "path": "/byOtherCastRecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastmatchesforindivisual CMW1H9S2683",
+      "path": "/byOtherCastmatchesforindivisual",
+      "mode": "set",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getprofile NOPE_USER",
+      "path": "/getprofile",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "DIFF",
+      "note": "body differs at 114: …xception: Attempt to read property \\\"auth_phone_no\\\" on null in <path>  VS  …xception: Attempt to read property \\\"auth_phone_no\\\" on null\"}"
+    },
+    {
+      "name": "getAllDataById NOPE_USER",
+      "path": "/getAllDataById",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getAllCount NOPE_USER",
+      "path": "/getAllCount",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getUserPlan NOPE_USER",
+      "path": "/getUserPlan",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getplandata NOPE_USER",
+      "path": "/getplandata",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matchPersent NOPE_USER",
+      "path": "/matchPersent",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matches NOPE_USER",
+      "path": "/matches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "cast_matches NOPE_USER",
+      "path": "/cast_matches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "recommend_matches NOPE_USER",
+      "path": "/recommend_matches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "premium_matches NOPE_USER",
+      "path": "/premium_matches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "filterData NOPE_USER",
+      "path": "/filterData",
+      "mode": "status",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "Perfect_Match NOPE_USER",
+      "path": "/Perfect_Match",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "spotlight NOPE_USER",
+      "path": "/spotlight",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "getOnlinedata NOPE_USER",
+      "path": "/getOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "RecentlyJoinedMatches NOPE_USER",
+      "path": "/RecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastmatchesforindivisual NOPE_USER",
+      "path": "/byCastmatchesforindivisual",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastpremimusMatches NOPE_USER",
+      "path": "/byCastpremimusMatches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetOnlinedata NOPE_USER",
+      "path": "/byCastgetOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetSpotlightdata NOPE_USER",
+      "path": "/byCastgetSpotlightdata",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastRecentlyJoinedMatches NOPE_USER",
+      "path": "/byCastRecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastFreeMatches NOPE_USER",
+      "path": "/byCastFreeMatches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastFreeMatches NOPE_USER",
+      "path": "/byOtherCastFreeMatches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastpremimusMatches NOPE_USER",
+      "path": "/byOtherCastpremimusMatches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastgetOnlinedata NOPE_USER",
+      "path": "/byOtherCastgetOnlinedata",
+      "mode": "shape",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastgetSpotlightdata NOPE_USER",
+      "path": "/byOtherCastgetSpotlightdata",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastRecentlyJoinedMatches NOPE_USER",
+      "path": "/byOtherCastRecentlyJoinedMatches",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byOtherCastmatchesforindivisual NOPE_USER",
+      "path": "/byOtherCastmatchesforindivisual",
+      "mode": "set",
+      "lumenStatus": 500,
+      "nodeStatus": 500,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "matches empty id",
+      "path": "/matches",
+      "mode": "exact",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    },
+    {
+      "name": "byCastgetOnlinedata empty id",
+      "path": "/byCastgetOnlinedata",
+      "mode": "status",
+      "lumenStatus": 200,
+      "nodeStatus": 200,
+      "result": "MATCH",
+      "note": ""
+    }
+  ]
+}

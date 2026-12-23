@@ -1,0 +1,208 @@
+<!-- <div class="border border-success p-4">
+    <div class="d-flex justify-content-around">
+        <div class="p-4 text-left text-light">
+            <span>ID : </span> <a (click)="userpage(userdata?.user_id)" class="underline"
+                href="javascript:void(0);"><span>{{ userdata?.user_id }}</span></a>
+        </div>
+        <div class="p-4 text-left text-light">
+            <span>Name : </span> <span class="resizable-text">{{ userdata?.user_fname +' '+ userdata?.user_lname
+                }}</span>
+        </div>
+    </div>
+    <div class="d-flex justify-content-around">
+        <div class="p-4 text-left text-light">
+            <span>Gender : </span> <span class="resizable-text">{{ userdata?.user_gender }}</span>
+        </div>
+        <div class="p-4 text-left text-light">
+            <span>Email : </span> <span class="resizable-text">{{ userdata?.user_email }}</span>
+        </div>
+    </div>
+</div> -->
+<div class="border border-success p-4 text-break" style="background-color: white; ">
+    <table>
+        <!-- Row 1: User ID -->
+        <tr>
+            <td colspan="2" class="text-center text-light">
+                <span style="color: black;">ID : </span>
+                <a (click)="userpage(userdata?.user_id)" style="color: black;" class="underline"
+                    href="javascript:void(0);">
+                    <span>{{ userdata?.user_id }}</span>
+                </a>
+            </td>
+        </tr>
+        <!-- Row 2: User Name -->
+        <tr>
+            <td class="text-left text-light">
+                <span style="color: black;">Name : </span>
+            </td>
+            <td class="text-left text-light">
+                <span style="color: black;">{{ userdata?.user_fname + ' ' + userdata?.user_lname }}</span>
+            </td>
+        </tr>
+        <!-- Row 3: User Gender -->
+        <tr>
+            <td class="text-left text-light">
+                <span style="color: black;">Gender : </span>
+            </td>
+            <td class="text-left text-light">
+                <span style="color: black;">{{ userdata?.user_gender }}</span>
+            </td>
+        </tr>
+        <!-- Row 4: User Email -->
+        <tr>
+            <td class="text-left text-light">
+                <span style="color: black;">Email : </span>
+            </td>
+            <td class="text-left text-light">
+                <span style="color: black;">{{ userdata?.user_email }}</span>
+            </td>
+        </tr>
+    </table>
+</div>
+
+
+
+
+
+<div class="row">
+    <div class="col-xl-12 order-lg-1 order-xl-1">
+        <div class="table-holder kt-portlet kt-portlet--height-fluid  ">
+            <div class="table-caption-holder">
+                <div class="dropdown-container">
+                    <select id="dropdown" (change)="changepaginetdata($event)">
+                        <option *ngFor="let option of options" [value]="option">{{ option }}</option>
+                    </select>
+
+
+                </div>
+
+                <div class="kt-portlet__head-toolbar">
+
+
+                    <app-search (getSerachText)="getSearchText($event)" [search_btn]="true" [fillter_btn]="false"
+                        (clickSearch)="search($event)"></app-search>
+                </div>
+            </div>
+            <div class="table-content-holder kt-portlet__body kt-portlet__body--fit ps ps--active-y"
+                id="grid_scroll_body" style="max-height: 50vh; position: relative;">
+                <div class="inbox-body inbox-body-table">
+                    <div class="table-scroll">
+                        <table class="custom-table table  table-bordered table-striped">
+                            <thead class="flip-content">
+                                <tr>
+                                    <th style="cursor: pointer; width:5%" title="Select Member">#SI</th>
+                                    <th style="cursor: pointer;width:10%" title="Member Name">User Id</th>
+                                    <th style="cursor: pointer; width:25%" title="Profile ID">Created At</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ng-container
+                                    *ngFor="let data of alldataoflike | fillter:['user_fname','user_id','user_email','auth_phone_no']:filterText ; index as i">
+
+                                    <tr>
+
+                                        <td>{{i+1}}</td>
+                                       <td> <a (click)="userpage(data?.liked_profile)" class="underline"
+                                               href="javascript:void(0);">{{data?.liked_profile }} </a></td>
+                                       <td>{{data?.created_At |date:'medium'}}</td>
+                                    </tr>
+                                </ng-container>
+
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </div>
+            <div class="table-footer-holder">
+                <div>
+                    <ngb-pagination [collectionSize]="collectionSize" [(page)]="page" [maxSize]="10" [rotate]="false"
+                        [ellipses]="false" [boundaryLinks]="false" class=""
+                        (pageChange)="onpageChnage()"></ngb-pagination>
+                </div>
+                <div>
+                    <span style="white-space: nowrap; padding-right: 20px;font-weight: bold;">Showing Record's
+                        {{offset}} to {{totalFetchrecord}} of
+                        {{totalDataCount}}</span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- 
+<div class="">
+    <div class="table-holder">
+        <div class="caption-header">
+            <div class="caption-item">
+                <i class="fa-solid fa-chart-simple me-2 text-primary fs-5"></i>
+                <span class="fs-5">Showing Total Like information {{alldataoflike?.length}} of {{alldataoflike?.length}} results</span>
+            </div>
+            <div class="caption-item">
+                <div class="search">
+                    <input type="text" [(ngModel)]="filterText" placeholder="Filter by any column" />
+                    <div class="symbol">
+                        <svg class="cloud">
+                            <use xlink:href="#cloud" />
+                        </svg>
+                        <svg class="lens">
+                            <use xlink:href="#lens" />
+                        </svg>
+                    </div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+                    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" id="cloud">
+                        <path d="M31.714,25.543c3.335-2.17,4.27-6.612,2.084-9.922c-1.247-1.884-3.31-3.077-5.575-3.223h-0.021
+                      C27.148,6.68,21.624,2.89,15.862,3.931c-3.308,0.597-6.134,2.715-7.618,5.708c-4.763,0.2-8.46,4.194-8.257,8.919
+                      c0.202,4.726,4.227,8.392,8.991,8.192h4.873h13.934C27.784,26.751,30.252,26.54,31.714,25.543z" />
+                    </symbol>
+                    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" id="lens">
+                        <path d="M15.656,13.692l-3.257-3.229c2.087-3.079,1.261-7.252-1.845-9.321c-3.106-2.068-7.315-1.25-9.402,1.83
+                      s-1.261,7.252,1.845,9.32c1.123,0.748,2.446,1.146,3.799,1.142c1.273-0.016,2.515-0.39,3.583-1.076l3.257,3.229
+                      c0.531,0.541,1.404,0.553,1.95,0.025c0.009-0.008,0.018-0.017,0.026-0.025C16.112,15.059,16.131,14.242,15.656,13.692z M2.845,6.631
+                      c0.023-2.188,1.832-3.942,4.039-3.918c2.206,0.024,3.976,1.816,3.951,4.004c-0.023,2.171-1.805,3.918-3.995,3.918
+                      C4.622,10.623,2.833,8.831,2.845,6.631L2.845,6.631z" />
+                    </symbol>
+                </svg>
+            </div>
+        </div>
+        <div class="mt-3 data-view-container">
+            <table class="table ">
+                <thead class="table-header">
+                    <tr>
+                        <th>#SI</th>
+                        <th>User Id</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+                <tbody class="table-body table-striped">
+                    <ng-container
+                        *ngFor="let data of alldataoflike | fillter:['liked_profile']:filterText ; index as i">
+                        <tr>
+                            <td>{{i+1}}</td>
+                             <td>{{data.user_fname +'' +data.user_lname}}</td> 
+                            <td> <a (click)="userpage(data?.liked_profile)" class="underline"
+                                    href="javascript:void(0);">{{data?.liked_profile }} </a></td>
+                            <td>{{data?.created_At |date:'medium'}}</td>
+                        </tr>
+                    </ng-container>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div> -->

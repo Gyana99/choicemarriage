@@ -1,0 +1,58 @@
+
+
+<div class="main-pane p-0">
+    <div class="d-flex flex-wrap flex-xl-nowrap gap-2 justify-content-between align-items-center">
+        <div class="mw-100">
+            <!-- Search Start -->
+            <app-search (getSerachText)="getSearchText($event)" [search_btn]="true" (clickSearch)="search($event)" ></app-search>
+
+            <!-- Search End -->
+        </div>
+        <div *ngIf="collectionSize>10">
+            <ngb-pagination [collectionSize]="collectionSize" [(page)]="page" [maxSize]="3" [rotate]="true" [ellipses]="false"
+            [boundaryLinks]="false" class="" size="lg" (pageChange)="onpageChnage()"></ngb-pagination>
+        </div>
+       
+    </div>
+    <div class="container-fluid data-view-container mt-3">
+        <div class="row">
+    
+            <div class="w-100 grid grid-cols-2 gap-3 sm:gap-5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+    
+                <ng-container *ngFor="let user of userInfoDATA |fillter :['user_id','user_fname','user_lname']:filterText">
+                    <div class="relative product-container">
+                        <div class=" cursor-pointer overflow-hidden transition-all duration-300 ">
+                            <div
+                                class="overflow-clip rounded-md lg:rounded-xl flex flex-col justify-between relative flex-1">
+                                <div class="relative flex items-center justify-center overflow-hidden rounded-t-lg flex-1 flex-col"
+                                    [routerLink]="'/user/'+user.user_id">
+                                    <div class=" relative w-full aspect-square product-img-container ">
+                                        <div class="w-full h-full bg-cover product-img "
+                                            style="z-index: 0; background-image: url('{{image +user.user_profile_image}}');background-repeat: no-repeat;background-size: cover">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="py-1 lg:py-2 bg-white rounded-b-lg flex flex-col justify-between ">
+                                    <div class="px-1 lg:px-2 mb-2">
+                                        <button mat-button color="accent" class="w-100 mb-2 text-wrap text-break"
+                                            style="width: 6rem;">{{user?.user_fname |uppercase}}&nbsp;{{user?.user_lname
+                                            |uppercase}} </button>
+                                        <!-- <h1 class="text-12px text-14px text-16px font-semibold line-clamp-2 h-36px sm:h-[40px] text-center fw-bold mt-3 text-wrap"
+                                        style="color: #8a6d3b; size: 10px;">{{user?.user_fname |uppercase}}&nbsp;{{user?.user_lname
+                                        |uppercase}}</h1> -->
+                                        <button mat-raised-button color="accent" class="w-100" [routerLink]="'/chat/profile/'+user.user_id"><i class="fa-solid fa-comments me-2" ></i> View Chat</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ng-container>
+            </div>
+    
+    
+        </div>
+        <ng-container *ngIf="userInfoDATA.length==0">
+            <p class="text-center text-danger fs-5">No Data Found</p>
+        </ng-container>
+    </div>
+</div>

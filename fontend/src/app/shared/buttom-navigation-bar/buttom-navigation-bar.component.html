@@ -1,0 +1,11 @@
+<nav class="pb-bottom-nav" *ngIf="visible" [class.is-hidden]="keyboardOpen" aria-label="Member navigation">
+  <a *ngFor="let item of items" [routerLink]="linkFor(item)" class="pb-bottom-nav__item"
+    [class.is-active]="isActive(item)" [attr.aria-current]="isActive(item) ? 'page' : null">
+    <span class="pb-bottom-nav__icon" aria-hidden="true">
+      <i [class]="isActive(item) && item.badge ? 'fa-solid fa-comment-dots' : item.icon"></i>
+      <span *ngIf="item.badge === 'messages' && isLogin && messageCount > 0" class="pb-bottom-nav__badge">{{ badgeText(messageCount) }}</span>
+    </span>
+    <span class="pb-bottom-nav__label">{{ item.label }}</span>
+    <span *ngIf="item.badge === 'messages' && isLogin && messageCount > 0" class="pb-sr-only">, {{ messageCount }} unread</span>
+  </a>
+</nav>

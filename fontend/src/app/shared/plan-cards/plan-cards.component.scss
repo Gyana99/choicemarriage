@@ -1,0 +1,12 @@
+.pb-plans {
+  display: grid;
+  gap: clamp(18px, 2.5vw, 26px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 290px));
+  justify-content: center;
+  padding-top: 14px;
+}
+
+header { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+
+.pb-plan__list strong { color: var(--text-primary); }
+.pb-plan__list span { color: var(--text-secondary); }

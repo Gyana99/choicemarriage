@@ -1,0 +1,107 @@
+<div class="pb-nt">
+  <header class="pb-nt__head">
+    <span class="pb-nt__drop" aria-hidden="true">
+      <i class="fa-regular fa-bell"></i>
+      <span *ngIf="unread" class="pb-nt__badge">{{ unread > 99 ? '99+' : unread }}</span>
+    </span>
+    <div class="pb-nt__intro">
+      <h1>Notifications</h1>
+      <p>Stay updated with your latest activities and important updates.</p>
+    </div>
+  </header>
+
+  <div class="pb-nt__bar">
+    <div class="pb-nt__filters" role="tablist" aria-label="Filter notifications">
+      <button type="button" role="tab" class="pb-nt__filter" [class.is-active]="filter === 'all'" [attr.aria-selected]="filter === 'all'" (click)="setFilter('all')">
+        All
+      </button>
+      <button type="button" role="tab" class="pb-nt__filter" [class.is-active]="filter === 'unread'" [attr.aria-selected]="filter === 'unread'" (click)="setFilter('unread')">
+        Unread <span class="pb-nt__chip" *ngIf="unread">{{ unread }}</span>
+      </button>
+    </div>
+    <div class="pb-nt__tools">
+      <button type="button" class="pb-btn pb-btn--secondary pb-btn--sm" (click)="markAllRead()" [disabled]="!unread || markingAll">
+        <span *ngIf="markingAll" class="pb-spinner" aria-hidden="true"></span>
+        <i *ngIf="!markingAll" class="fa-solid fa-check-double" aria-hidden="true"></i><span class="pb-nt__lbl"> Mark all as read</span>
+      </button>
+      <button type="button" class="pb-btn pb-btn--ghost pb-btn--sm pb-btn--icon" (click)="reload()" [disabled]="loading" aria-label="Refresh notifications" title="Refresh">
+        <i class="fa-solid fa-rotate" [class.fa-spin]="loading" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- loading -->
+  <div *ngIf="loading" class="pb-nt__list" aria-busy="true" aria-label="Loading notifications">
+    <div class="pb-nt__skel" *ngFor="let s of [1, 2, 3, 4, 5]">
+      <div class="pb-skeleton" style="width: 46px; height: 46px; border-radius: 50%"></div>
+      <div style="flex: 1; display: grid; gap: 8px"><div class="pb-skeleton" style="height: 14px; width: 40%"></div><div class="pb-skeleton" style="height: 12px; width: 80%"></div></div>
+    </div>
+  </div>
+
+  <!-- error -->
+  <div *ngIf="!loading && error && !items.length" class="pb-empty" role="alert">
+    <span class="pb-empty__icon" aria-hidden="true"><i class="fa-solid fa-cloud-bolt"></i></span>
+    <h3>We couldn't load your notifications</h3>
+    <p>Please check your connection and try again.</p>
+    <button type="button" class="pb-btn pb-btn--primary pb-btn--sm" (click)="reload()"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Try again</button>
+  </div>
+
+  <!-- empty -->
+  <div *ngIf="!loading && !error && !items.length" class="pb-empty">
+    <span class="pb-empty__icon" aria-hidden="true"><i class="fa-regular fa-bell"></i></span>
+    <h3>{{ filter === 'unread' ? 'No unread notifications' : "You're All Caught Up!" }}</h3>
+    <p>{{ filter === 'unread' ? 'You have read everything. New updates will show up here.' : 'New notifications will appear here when you receive updates.' }}</p>
+    <button *ngIf="filter === 'unread'" type="button" class="pb-btn pb-btn--secondary pb-btn--sm" (click)="setFilter('all')">Show all notifications</button>
+  </div>
+
+  <!-- list, grouped by day -->
+  <ng-container *ngIf="!loading && items.length">
+    <section *ngFor="let g of groups; trackBy: trackGroup" class="pb-nt__group" [attr.aria-label]="g.label">
+      <h2 class="pb-nt__group-title">{{ g.label }}</h2>
+      <ul class="pb-nt__list">
+        <li *ngFor="let n of g.items; trackBy: trackById" class="pb-nt__item" [class.is-unread]="!n.read"
+          [class.is-busy]="busyId === n.id" [style.--nt]="n.theme.color" [style.--nt-soft]="n.theme.soft">
+          <button type="button" class="pb-nt__avatar" (click)="run({ key: 'view', label: 'View profile', icon: '' }, n)"
+            [attr.aria-label]="'View profile ' + n.fromId">
+            <img pbFallback="profile" [pbGender]="n.raw.user_gender" [src]="n.image" alt="" width="46" height="46" loading="lazy" />
+            <span class="pb-nt__type-icon" aria-hidden="true"><i [class]="n.theme.icon"></i></span>
+          </button>
+
+          <div class="pb-nt__body">
+            <div class="pb-nt__top">
+              <span class="pb-nt__cat">{{ n.theme.label }}</span>
+              <span *ngIf="!n.read" class="pb-nt__new"><span class="pb-nt__dot" aria-hidden="true"></span>New</span>
+              <time class="pb-nt__time" *ngIf="n.date" [attr.datetime]="n.date.toISOString()" [title]="n.date | date: 'medium'">
+                {{ n.raw.notify_created_date_time | timedifference }}
+              </time>
+            </div>
+            <p class="pb-nt__text"><strong>{{ n.fromId }}</strong> · {{ n.text || n.theme.label }}</p>
+            <div class="pb-nt__actions">
+              <button *ngFor="let a of n.actions" type="button" class="pb-nt__act" [class.is-primary]="a.primary"
+                (click)="run(a, n)" [disabled]="busyId === n.id">
+                <i [class]="a.icon" aria-hidden="true"></i> {{ a.label }}
+              </button>
+              <button *ngIf="!n.read" type="button" class="pb-nt__act pb-nt__act--quiet" (click)="markRead(n)">
+                <i class="fa-solid fa-check" aria-hidden="true"></i> Mark as read
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="pb-nt__remove" (click)="remove(n)" [disabled]="busyId === n.id"
+            [attr.aria-label]="'Remove notification from ' + n.fromId" title="Remove">
+            <span *ngIf="busyId === n.id" class="pb-spinner" aria-hidden="true"></span>
+            <i *ngIf="busyId !== n.id" class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <div class="pb-nt__more">
+      <button *ngIf="hasMore" type="button" class="pb-btn pb-btn--secondary pb-btn--sm" (click)="loadMore()" [disabled]="loadingMore">
+        <span *ngIf="loadingMore" class="pb-spinner" aria-hidden="true"></span> {{ loadingMore ? 'Loading…' : 'Load more' }}
+      </button>
+      <p *ngIf="!hasMore && items.length > limit" class="pb-nt__end">You've reached the end.</p>
+      <p *ngIf="error && items.length" class="pb-nt__end">Couldn't load more. <button type="button" class="pb-nt__link" (click)="loadMore()">Try again</button></p>
+    </div>
+  </ng-container>
+</div>

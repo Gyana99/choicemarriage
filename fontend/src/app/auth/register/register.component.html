@@ -1,0 +1,220 @@
+<form #registerFormData="ngForm" class="pb-form pb-register" (ngSubmit)="onSubmit(registerFormData)"
+  (keydown.enter)="onEnter($event, registerFormData)" novalidate>
+  <ol class="pb-steps" aria-label="Registration progress">
+    <li *ngFor="let s of steps; let i = index" class="pb-steps__item"
+      [class.is-done]="i < step" [class.is-current]="i === step" [attr.aria-current]="i === step ? 'step' : null">
+      {{ s }}
+    </li>
+  </ol>
+
+  <!-- ============ STEP 1 · ACCOUNT ============ -->
+  <fieldset class="pb-step" [hidden]="step !== 0" [class.pb-fade]="step === 0">
+    <legend class="pb-sr-only">Account information</legend>
+    <div class="pb-form-grid">
+      <div>
+        <label class="pb-label" for="reg-fname">First name <span class="pb-req">*</span></label>
+        <input ngModel #fname="ngModel" id="reg-fname" name="fname" class="pb-field" type="text" autocomplete="given-name"
+          placeholder="First name" required pattern="^[A-Za-z\s]+$" />
+        <p class="pb-error" role="alert" *ngIf="fname.invalid && (fname.touched || formSubmitted)">
+          {{ fname.errors?.['pattern'] ? 'Use letters only.' : 'First name is required.' }}
+        </p>
+      </div>
+      <div>
+        <label class="pb-label" for="reg-lname">Last name <span class="pb-req">*</span></label>
+        <input ngModel #lname="ngModel" id="reg-lname" name="lname" class="pb-field" type="text" autocomplete="family-name"
+          placeholder="Last name" required pattern="^[A-Za-z\s]+$" />
+        <p class="pb-error" role="alert" *ngIf="lname.invalid && (lname.touched || formSubmitted)">
+          {{ lname.errors?.['pattern'] ? 'Use letters only.' : 'Last name is required.' }}
+        </p>
+      </div>
+
+      <div class="pb-span-2">
+        <label class="pb-label" for="reg-phone">Mobile number <span class="pb-req">*</span></label>
+        <div class="pb-input-group">
+          <pb-select [(ngModel)]="defultcountrycode" name="countryId" class="pb-field--code" aria-label="Mobile country code" required
+            [options]="countryCodes" valueKey="dial_code" [labelWith]="codeLabel" [displayWith]="codeDisplay"
+            placeholder="Code" emptyText="Loading country codes…" searchPlaceholder="Search country or code"
+            [panelMinWidth]="300"></pb-select>
+          <input ngModel #phone="ngModel" id="reg-phone" name="phone" class="pb-field" type="tel" inputmode="numeric"
+            autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile number" required pattern="^\d{10}$"
+            (ngModelChange)="syncWhatsapp($event)" />
+        </div>
+        <p class="pb-error" role="alert" *ngIf="phone.invalid && (phone.touched || formSubmitted)">Enter a valid 10-digit mobile number.</p>
+      </div>
+
+      <div class="pb-span-2">
+        <div class="pb-label-row">
+          <label class="pb-label" for="reg-whatsapp">WhatsApp number <span class="pb-req">*</span></label>
+          <label class="pb-check pb-check--inline">
+            <input type="checkbox" [checked]="sameAsMobile" (change)="toggleSameAsMobile($event)" />
+            Same as mobile
+          </label>
+        </div>
+        <div class="pb-input-group">
+          <pb-select [(ngModel)]="defultcountrycodew" name="countryIdw" class="pb-field--code" aria-label="WhatsApp country code" required
+            [options]="countryCodes" valueKey="dial_code" [labelWith]="codeLabel" [displayWith]="codeDisplay"
+            placeholder="Code" emptyText="Loading country codes…" searchPlaceholder="Search country or code"
+            [panelMinWidth]="300"></pb-select>
+          <input [(ngModel)]="whatsappNumber" #whatsapp="ngModel" id="reg-whatsapp" name="WhatsApp" class="pb-field" type="tel"
+            inputmode="numeric" maxlength="10" placeholder="10-digit WhatsApp number" required pattern="^\d{10}$"
+            [readonly]="sameAsMobile" />
+        </div>
+        <p class="pb-error" role="alert" *ngIf="whatsapp.invalid && (whatsapp.touched || formSubmitted)">Enter a valid 10-digit WhatsApp number.</p>
+      </div>
+
+      <div class="pb-span-2">
+        <label class="pb-label" for="reg-email">Email address <span class="pb-req">*</span></label>
+        <input ngModel #email="ngModel" id="reg-email" name="email" class="pb-field" type="email" autocomplete="email"
+          placeholder="you@example.com" required pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" />
+        <p class="pb-error" role="alert" *ngIf="email.invalid && (email.touched || formSubmitted)">Enter a valid email address.</p>
+      </div>
+
+      <div>
+        <label class="pb-label" for="reg-password">Password <span class="pb-req">*</span></label>
+        <div class="pb-input-icon">
+          <input [(ngModel)]="password" #pwd="ngModel" id="reg-password" name="password" class="pb-field"
+            [type]="hide ? 'password' : 'text'" autocomplete="new-password" placeholder="Minimum 4 characters"
+            required pattern="^.{4,}$" />
+          <button type="button" class="pb-input-icon__btn" (click)="hide = !hide" [attr.aria-label]="hide ? 'Show password' : 'Hide password'">
+            <i class="fa-regular" [ngClass]="hide ? 'fa-eye' : 'fa-eye-slash'" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="pb-strength" [attr.data-level]="strength" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <p class="pb-hint" *ngIf="password">Strength: {{ strengthLabel }}</p>
+        <p class="pb-error" role="alert" *ngIf="pwd.invalid && (pwd.touched || formSubmitted)">Password must be at least 4 characters.</p>
+      </div>
+      <div>
+        <label class="pb-label" for="reg-confirm">Confirm password <span class="pb-req">*</span></label>
+        <input [(ngModel)]="confirmPassword" #cpwd="ngModel" id="reg-confirm" name="confirmPassword" class="pb-field"
+          [type]="hide ? 'password' : 'text'" autocomplete="new-password" placeholder="Re-enter password" required />
+        <p class="pb-error" role="alert" *ngIf="(cpwd.touched || formSubmitted) && (cpwd.invalid || !passwordsMatch)">
+          {{ cpwd.invalid ? 'Please confirm your password.' : 'Passwords do not match.' }}
+        </p>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- ============ STEP 2 · PERSONAL ============ -->
+  <fieldset class="pb-step" [hidden]="step !== 1" [class.pb-fade]="step === 1">
+    <legend class="pb-sr-only">Personal information</legend>
+    <div class="pb-form-grid">
+      <div class="pb-span-2">
+        <span class="pb-label" id="lbl-gender">Gender <span class="pb-req">*</span></span>
+        <div class="pb-toggle-group" role="radiogroup" aria-labelledby="lbl-gender">
+          <label class="pb-toggle" [class.is-checked]="gender.value === 'Male'">
+            <input type="radio" ngModel #gender="ngModel" name="gender" value="Male" required (ngModelChange)="profilechange($event)" />
+            <i class="fa-solid fa-mars me-2" aria-hidden="true"></i> Groom (Male)
+          </label>
+          <label class="pb-toggle" [class.is-checked]="gender.value === 'Female'">
+            <input type="radio" ngModel name="gender" value="Female" required (ngModelChange)="profilechange($event)" />
+            <i class="fa-solid fa-venus me-2" aria-hidden="true"></i> Bride (Female)
+          </label>
+        </div>
+        <p class="pb-error" role="alert" *ngIf="gender.invalid && (gender.touched || formSubmitted)">Please select gender.</p>
+      </div>
+
+      <div>
+        <label class="pb-label" for="reg-profile-type">Profile created for <span class="pb-req">*</span></label>
+        <pb-select ngModel #ptype="ngModel" inputId="reg-profile-type" name="profileType" required
+          [options]="Frofilefor" valueKey="name" labelKey="name"></pb-select>
+        <p class="pb-error" role="alert" *ngIf="ptype.invalid && (ptype.touched || formSubmitted)">Select who this profile is for.</p>
+      </div>
+
+      <div>
+        <span class="pb-label" id="lbl-dob">Date of birth <span class="pb-req">*</span></span>
+        <div class="pb-dob" role="group" aria-labelledby="lbl-dob">
+          <pb-select ngModel #dday="ngModel" name="day" aria-label="Day" required
+            [options]="dayOption" placeholder="Day" [searchable]="false" [panelMinWidth]="96"></pb-select>
+          <pb-select ngModel #dmonth="ngModel" name="month" aria-label="Month" required
+            [options]="months" valueKey="value" labelKey="display" placeholder="Month" [panelMinWidth]="110"></pb-select>
+          <pb-select ngModel #dyear="ngModel" name="year" aria-label="Year" required
+            [options]="yearOptions" placeholder="Year" [searchable]="false" [panelMinWidth]="110"></pb-select>
+        </div>
+        <p class="pb-error" role="alert"
+          *ngIf="(dday.invalid || dmonth.invalid || dyear.invalid) && (dday.touched || dmonth.touched || dyear.touched || formSubmitted)">
+          Select your full date of birth.
+        </p>
+        <p class="pb-error" role="alert" *ngIf="dobUnderage">You must be at least 18 years old to register.</p>
+      </div>
+
+      <div>
+        <label class="pb-label" for="reg-marital">Marital status <span class="pb-req">*</span></label>
+        <pb-select ngModel #marital="ngModel" inputId="reg-marital" name="usermaritalstatus" required
+          [options]="maritalOptions" valueKey="value" labelKey="name"
+          (ngModelChange)="showchildpart({ target: { value: $event } })"></pb-select>
+        <p class="pb-error" role="alert" *ngIf="marital.invalid && (marital.touched || formSubmitted)">Select marital status.</p>
+      </div>
+
+      <div *ngIf="childshowvar">
+        <label class="pb-label" for="reg-children">Number of children <span class="pb-req">*</span></label>
+        <pb-select ngModel #children="ngModel" inputId="reg-children" name="userchildstates" required
+          [options]="childOptions"></pb-select>
+        <p class="pb-error" role="alert" *ngIf="children.invalid && (children.touched || formSubmitted)">Select number of children.</p>
+      </div>
+
+      <div [class.pb-span-2]="!childshowvar">
+        <label class="pb-label" for="reg-mt">Mother tongue <span class="pb-req">*</span></label>
+        <pb-select ngModel #mt="ngModel" inputId="reg-mt" name="user_mother_toungh" required
+          [options]="mothertonguename" valueKey="name" labelKey="name"
+          [placeholder]="mothertonguename.length ? 'Select' : 'Loading…'" emptyText="Loading…"></pb-select>
+        <p class="pb-error" role="alert" *ngIf="mt.invalid && (mt.touched || formSubmitted)">Select mother tongue.</p>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- ============ STEP 3 · COMMUNITY ============ -->
+  <fieldset class="pb-step" [hidden]="step !== 2" [class.pb-fade]="step === 2">
+    <legend class="pb-sr-only">Religion and community</legend>
+    <div class="pb-form-grid">
+      <div class="pb-span-2">
+        <label class="pb-label" for="reg-religion">Religion <span class="pb-req">*</span></label>
+        <pb-select ngModel #religion="ngModel" inputId="reg-religion" name="religionId" required
+          [options]="religionname" valueKey="name" labelKey="name"
+          [placeholder]="religionname.length ? 'Select' : 'Loading…'" emptyText="Loading…"></pb-select>
+        <p class="pb-error" role="alert" *ngIf="religion.invalid && (religion.touched || formSubmitted)">Select religion.</p>
+      </div>
+      <div>
+        <label class="pb-label" for="reg-caste">Caste / Community <span class="pb-req">*</span></label>
+        <pb-select ngModel #caste="ngModel" inputId="reg-caste" name="casteId" required
+          [options]="castnname" valueKey="name" labelKey="name"
+          [placeholder]="castnname.length ? 'Select' : 'Loading…'" emptyText="Loading…"
+          (ngModelChange)="onCasteChange($event)"></pb-select>
+        <p class="pb-error" role="alert" *ngIf="caste.invalid && (caste.touched || formSubmitted)">Select caste.</p>
+      </div>
+      <div>
+        <label class="pb-label" for="reg-subcaste">Sub-caste <span class="pb-req">*</span></label>
+        <pb-select ngModel #subcaste="ngModel" inputId="reg-subcaste" name="SubCaste" required [disabled]="!caste.value"
+          [options]="subcastnname" valueKey="name" labelKey="name"
+          [placeholder]="caste.value ? 'Select' : 'Select caste first'" emptyText="No sub-castes found for this caste"></pb-select>
+        <p class="pb-error" role="alert" *ngIf="subcaste.invalid && (subcaste.touched || formSubmitted)">Select sub-caste.</p>
+      </div>
+
+      <div class="pb-span-2 pb-terms">
+        <label class="pb-check" for="reg-terms">
+          <input id="reg-terms" type="checkbox" name="tc" [ngModel]="termsChecked" (change)="change($event.target)" />
+          <span>I accept the <a routerLink="/terms_conditions" target="_blank">Terms &amp; Conditions</a> and
+            <a routerLink="/privacy_policy" target="_blank">Privacy Policy</a>.</span>
+        </label>
+        <p class="pb-error" role="alert" *ngIf="formSubmitted && !termsChecked">Please accept the Terms &amp; Conditions.</p>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- ============ NAVIGATION ============ -->
+  <div class="pb-step-nav">
+    <button type="button" class="pb-btn pb-btn--secondary" *ngIf="step > 0" (click)="prevStep()" [disabled]="submitting">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back
+    </button>
+    <button type="button" class="pb-btn pb-btn--primary" *ngIf="step < steps.length - 1" (click)="nextStep(registerFormData)">
+      Continue <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+    </button>
+    <button type="submit" class="pb-btn pb-btn--primary" *ngIf="step === steps.length - 1"
+      [class.is-loading]="submitting" [disabled]="submitting" [attr.aria-busy]="submitting">
+      Create My Profile
+    </button>
+  </div>
+
+  <p class="pb-register__login" *ngIf="showLoginLink">
+    Already registered? <a routerLink="/auth/login" class="pb-link">Sign in</a>
+  </p>
+</form>

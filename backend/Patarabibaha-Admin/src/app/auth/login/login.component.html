@@ -1,0 +1,28 @@
+
+
+<div class="container-fluid page-body-wrapper full-page-wrapper p-0">
+  <div class="row w-100 m-0">
+    <div class="container right-panel-active" id="container">
+      <div class="form-container sign-in-container">
+        <form [formGroup]="loginForm">
+          <img *ngIf="logo.loginLogoUrl$ | async as logoUrl" [src]="logoUrl" (error)="logo.useFallback($event)" [alt]="logo.name$ | async"
+            style="height: 90px; max-width: 100%; object-fit: contain; margin-bottom: 12px;" />
+          <h1>Sign in</h1>
+          <div class="social-container">
+           
+           
+            <a [href]="fontendUrl" target="_blank" class="social" [title]="fontendUrl"><i class="fa-brands fa-uikit fa-beat-fade"></i> </a>
+          </div>
+        
+          <span>Enter Your Login Details</span>
+          <input type="text" placeholder="User ID" formControlName="userID" />
+          <input type="password" placeholder="Password" formControlName="password" />
+          <a href="#">Forgot your password?</a>
+          <button (click)="login()" [disabled]="!loginForm.valid">Sign In</button>
+        </form>
+      </div>
+     
+    </div>
+
+  </div>
+</div>

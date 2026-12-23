@@ -1,0 +1,193 @@
+<a class="pb-skip" href="#main-content">Skip to content</a>
+
+<header class="pb-header" [class.is-scrolled]="isScrolled">
+  <div class="pb-header__inner">
+    <!-- Brand -->
+    <a class="pb-brand" routerLink="/" [attr.aria-label]="('{brand} home' | brand)">
+      <span class="pb-brand__mark">
+        <img [src]="logoSrc" (error)="onLogoError($event)" alt="" width="44" height="44" />
+      </span>
+      <span class="pb-brand__text">
+        <span class="pb-brand__name">{{ '{brand}' | brand }}</span>
+        <span class="pb-brand__tag">{{ brandTag }}</span>
+      </span>
+    </a>
+
+    <!-- Desktop navigation : guest -->
+    <nav class="pb-nav" aria-label="Main navigation" *ngIf="!isLogin">
+      <a *ngFor="let l of guestLinks" class="pb-nav__link" [routerLink]="l.link" routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: !!l.exact }">{{ l.label }}</a>
+    </nav>
+
+    <!-- Desktop navigation : member -->
+    <nav class="pb-nav" aria-label="Member navigation" *ngIf="isLogin">
+      <a class="pb-nav__link" routerLink="/v1/search_match" routerLinkActive="is-active">Home</a>
+      <div class="pb-dd" *ngFor="let g of memberGroups" [attr.data-dd]="g.key" [class.is-open]="openDrop === g.key">
+        <button class="pb-nav__link pb-nav__toggle pb-dd__toggle" type="button" [id]="'pb-dd-btn-' + g.key"
+          [class.is-active]="rla.isActive" aria-haspopup="true" [attr.aria-expanded]="openDrop === g.key"
+          [attr.aria-controls]="'pb-dd-' + g.key" (click)="toggleDrop(g.key)" (keydown)="onToggleKey($event, g.key)">
+          {{ g.label }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+        <div class="pb-dd__menu" [id]="'pb-dd-' + g.key" [attr.aria-labelledby]="'pb-dd-btn-' + g.key"
+          (keydown)="onMenuKey($event, g.key)">
+          <ul class="pb-dd__list" routerLinkActive #rla="routerLinkActive">
+            <li *ngFor="let item of g.items">
+              <a class="pb-dd__item" [routerLink]="item.link" routerLinkActive="is-active" ariaCurrentWhenActive="page"
+                [tabindex]="openDrop === g.key ? 0 : -1" (click)="closeDrop()">
+                <span class="pb-dd__icon" aria-hidden="true"><i [class]="item.icon"></i></span>
+                <span class="pb-dd__label">{{ item.label }}</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Actions -->
+    <div class="pb-header__actions">
+      <ng-container *ngIf="!isLogin">
+        <a class="pb-btn pb-btn--secondary pb-btn--sm pb-hide-sm" routerLink="/auth/login" routerLinkActive="is-current">Login</a>
+        <a class="pb-btn pb-btn--primary pb-btn--sm" routerLink="/auth/register"><span class="pb-hide-xs">Register Free</span><span class="pb-show-xs">Register</span></a>
+      </ng-container>
+
+      <ng-container *ngIf="isLogin">
+        <a class="pb-icon-btn" routerLink="/notification" aria-label="Notifications" title="Notifications">
+          <i class="fa-regular fa-bell" aria-hidden="true"></i>
+          <span class="pb-dot-badge" *ngIf="notificationCount > 0">{{ notificationCount > 99 ? '99+' : notificationCount }}</span>
+        </a>
+        <div class="pb-dd pb-dd--end pb-hide-md" data-dd="account" [class.is-open]="openDrop === 'account'">
+          <button class="pb-account pb-dd__toggle" type="button" id="pb-dd-btn-account" aria-haspopup="true"
+            [attr.aria-expanded]="openDrop === 'account'" aria-controls="pb-dd-account"
+            (click)="toggleDrop('account')" (keydown)="onToggleKey($event, 'account')">
+            <img pbFallback="profile" [src]="profileImageUrl" alt="" width="34" height="34" />
+            <span class="pb-account__name">{{ authInfo?.profile_name }}</span>
+            <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+          </button>
+          <div class="pb-dd__menu" id="pb-dd-account" aria-labelledby="pb-dd-btn-account" (keydown)="onMenuKey($event, 'account')">
+            <div class="pb-dd__head">
+              <img pbFallback="profile" [src]="profileImageUrl" alt="" width="40" height="40" />
+              <span><strong>{{ authInfo?.profile_name }}</strong><small>ID: {{ authInfo?.profile_id }}</small></span>
+            </div>
+            <ul class="pb-dd__list">
+              <li *ngFor="let item of accountItems">
+                <a class="pb-dd__item" [routerLink]="item.link" routerLinkActive="is-active" ariaCurrentWhenActive="page"
+                  [tabindex]="openDrop === 'account' ? 0 : -1" (click)="closeDrop()">
+                  <span class="pb-dd__icon" aria-hidden="true"><i [class]="item.icon"></i></span>
+                  <span class="pb-dd__label">{{ item.label }}</span>
+                </a>
+              </li>
+              <li class="pb-dd__divider" role="separator"></li>
+              <li>
+                <button class="pb-dd__item pb-dd__item--danger" type="button" [tabindex]="openDrop === 'account' ? 0 : -1"
+                  (click)="closeDrop(); logout()">
+                  <span class="pb-dd__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
+                  <span class="pb-dd__label">Logout</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </ng-container>
+
+      <button class="pb-burger" type="button" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen"
+        aria-controls="pb-drawer" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile drawer -->
+<div class="pb-drawer-overlay" [class.is-open]="menuOpen" (click)="closeMenu()" aria-hidden="true"></div>
+<aside id="pb-drawer" class="pb-drawer" [class.is-open]="menuOpen" role="dialog" aria-modal="true"
+  aria-label="Site menu" [attr.aria-hidden]="!menuOpen" [attr.inert]="menuOpen ? null : ''">
+  <div class="pb-drawer__head">
+    <a class="pb-brand" routerLink="/" [attr.aria-label]="('{brand} home' | brand)">
+      <span class="pb-brand__mark"><img [src]="mobileLogoSrc" (error)="onLogoError($event)" alt="" width="40" height="40" /></span>
+      <span class="pb-brand__text"><span class="pb-brand__name">{{ '{brand}' | brand }}</span></span>
+    </a>
+    <button class="pb-icon-btn" type="button" (click)="closeMenu()" aria-label="Close menu">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <!-- Member summary -->
+  <div class="pb-drawer__profile" *ngIf="isLogin">
+    <img pbFallback="profile" [src]="profileImageUrl" alt="Your profile photo" width="64" height="64" />
+    <div class="pb-drawer__who">
+      <strong>{{ authInfo?.profile_name }}</strong>
+      <span>ID: {{ authInfo?.profile_id }}</span>
+    </div>
+    <!-- same calculation and red → amber → green colour as the My Profile completion bar -->
+    <div class="pb-drawer__progress" [style.--mp-bar]="completionColor">
+      <div class="pb-drawer__progress-label"><span>Profile completion</span><strong>{{ completion }}%</strong></div>
+      <div class="pb-progress pb-drawer__bar" role="progressbar" aria-label="Profile completion" [attr.aria-valuenow]="completion" aria-valuemin="0" aria-valuemax="100">
+        <span [style.transform]="'translateX(' + (completion - 100) + '%)'"></span>
+      </div>
+      <p>Complete your profile to get better matches.</p>
+    </div>
+    <a class="pb-btn pb-btn--primary pb-btn--sm pb-btn--block" routerLink="/v1/my-profile">My Profile</a>
+  </div>
+
+  <nav class="pb-drawer__nav" aria-label="Mobile navigation">
+    <ng-container *ngIf="!isLogin">
+      <a *ngFor="let l of guestLinks" class="pb-drawer__link" [routerLink]="l.link" routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: !!l.exact }">{{ l.label }}</a>
+      <!-- drawer only (the footer with these links is hidden on phones) -->
+      <a class="pb-drawer__link" routerLink="/privacy_policy" routerLinkActive="is-active">Privacy Policy</a>
+      <a class="pb-drawer__link" routerLink="/terms_conditions" routerLinkActive="is-active">Terms &amp; Conditions</a>
+      <div class="pb-drawer__cta">
+        <a class="pb-btn pb-btn--primary pb-btn--block" routerLink="/auth/register">Register Free</a>
+        <a class="pb-btn pb-btn--secondary pb-btn--block" routerLink="/auth/login">Login</a>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="isLogin">
+      <a class="pb-drawer__link" routerLink="/v1/search_match" routerLinkActive="is-active">
+        <i class="fa-solid fa-house" aria-hidden="true"></i> Home
+      </a>
+      <a class="pb-drawer__link" routerLink="/notification" routerLinkActive="is-active">
+        <i class="fa-regular fa-bell" aria-hidden="true"></i> Notifications
+        <span class="pb-badge pb-badge--solid ms-auto" *ngIf="notificationCount > 0">{{ notificationCount }}</span>
+      </a>
+      <div class="pb-drawer__group" *ngFor="let g of memberGroups" [class.is-open]="openGroup === g.key">
+        <button class="pb-drawer__link" type="button" (click)="toggleGroup(g.key)"
+          [attr.aria-expanded]="openGroup === g.key" [attr.aria-controls]="'pb-grp-' + g.key">
+          <i [class]="g.icon" aria-hidden="true"></i> {{ g.label }}
+          <i class="fa-solid fa-chevron-down pb-drawer__chev" aria-hidden="true"></i>
+        </button>
+        <div class="pb-drawer__sub" [id]="'pb-grp-' + g.key">
+          <a *ngFor="let item of g.items" [routerLink]="item.link" routerLinkActive="is-active">
+            <i [class]="item.icon" aria-hidden="true"></i><span>{{ item.label }}</span>
+          </a>
+        </div>
+      </div>
+      <div class="pb-drawer__group" [class.is-open]="openGroup === 'account'">
+        <button class="pb-drawer__link" type="button" (click)="toggleGroup('account')" [attr.aria-expanded]="openGroup === 'account'">
+          <i class="fa-solid fa-gear" aria-hidden="true"></i> Account
+          <i class="fa-solid fa-chevron-down pb-drawer__chev" aria-hidden="true"></i>
+        </button>
+        <div class="pb-drawer__sub">
+          <a routerLink="/v1/change-password" routerLinkActive="is-active"><i class="fa-solid fa-key" aria-hidden="true"></i><span>Change Password</span></a>
+          <a routerLink="/v1/delete-profile" routerLinkActive="is-active"><i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Delete Profile</span></a>
+        </div>
+      </div>
+      <button class="pb-drawer__link pb-drawer__logout" type="button" (click)="logout()">
+        <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Logout
+      </button>
+    </ng-container>
+  </nav>
+
+  <!-- app badges sit directly under the menu (Logout for members) -->
+  <div class="pb-drawer__apps" *ngIf="applicationlinkand || applicationlinkios">
+    <p>{{ 'Get the {brand} app' | brand }}</p>
+    <div>
+      <a *ngIf="applicationlinkand" class="pb-store" [href]="applicationlinkand" target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-google-play" aria-hidden="true"></i><span><small>Get it on</small>Google Play</span>
+      </a>
+      <a *ngIf="applicationlinkios" class="pb-store" [href]="applicationlinkios" target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-apple" aria-hidden="true"></i><span><small>Download on the</small>App Store</span>
+      </a>
+    </div>
+  </div>
+</aside>

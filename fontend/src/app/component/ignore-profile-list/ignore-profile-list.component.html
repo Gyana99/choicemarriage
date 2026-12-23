@@ -1,0 +1,17 @@
+<pb-activity-page icon="fa-solid fa-ban" title="Blocked Profiles"
+  lead="Manage the members you have blocked. You can unblock them at any time." [state]="state"
+  [count]="ignoreProfileData.length" emptyIcon="fa-solid fa-ban" emptyTitle="No blocked profiles"
+  emptyText="You have not blocked any profiles." (retry)="load()">
+
+  <pb-member-card *ngFor="let id of ignoreProfileData; trackBy: trackById" [memberId]="id" [summary]="summaries[id]"
+    statusLabel="Blocked" statusTone="muted" statusIcon="fa-solid fa-ban" [busy]="busyId === id">
+    <ng-container pbCardActions>
+      <button type="button" class="pb-btn pb-btn--secondary" (click)="removeFromIgnoreList(id)" [disabled]="!!busyId"
+        [attr.aria-label]="'Unblock ' + id">
+        <span *ngIf="busyId === id" class="pb-spinner" aria-hidden="true"></span>
+        <i *ngIf="busyId !== id" class="fa-solid fa-unlock" aria-hidden="true"></i><span>Unblock</span>
+      </button>
+      <a class="pb-btn pb-btn--primary" [routerLink]="'/v1/member-profile/' + id">View</a>
+    </ng-container>
+  </pb-member-card>
+</pb-activity-page>

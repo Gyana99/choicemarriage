@@ -1,0 +1,303 @@
+<div class="pb-member">
+  <!-- ================= Loading ================= -->
+  <div class="pb-mp-top" *ngIf="loading && !notFound && !loadError" aria-busy="true" aria-label="Loading profile">
+    <div class="pb-mp-gallery pb-glass"><div class="pb-skeleton" style="aspect-ratio: 4 / 5; border-radius: 18px 18px 0 0"></div></div>
+    <div class="pb-mp-summary pb-glass">
+      <div class="pb-skeleton" style="height: 30px; width: 60%"></div>
+      <div class="pb-skeleton" style="height: 18px; width: 35%"></div>
+      <div class="pb-skeleton" style="height: 53px"></div>
+    </div>
+  </div>
+
+  <!-- ================= Not found / unavailable ================= -->
+  <div class="pb-empty pb-member__state" *ngIf="notFound">
+    <span class="pb-empty__icon" aria-hidden="true"><i class="fa-regular fa-user"></i></span>
+    <h3>This profile isn't available</h3>
+    <p>It may have been removed, is awaiting approval, or the link is incorrect.</p>
+    <a class="pb-btn pb-btn--primary pb-btn--sm mt-1" routerLink="/v1/search_match">Back to matches</a>
+  </div>
+
+  <!-- ================= Load error (server / network): retry, the profile itself is fine ================= -->
+  <div class="pb-empty pb-member__state" *ngIf="loadError && !notFound" role="alert">
+    <span class="pb-empty__icon" aria-hidden="true"><i class="fa-solid fa-rotate-right"></i></span>
+    <h3>We couldn't load this profile</h3>
+    <p>Something went wrong on our side. Nothing was deducted from your plan. Please try again.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-1">
+      <button type="button" class="pb-btn pb-btn--primary pb-btn--sm" (click)="retryLoad()">Try again</button>
+      <a class="pb-btn pb-btn--secondary pb-btn--sm" routerLink="/v1/search_match">Back to matches</a>
+    </div>
+  </div>
+
+  <ng-container *ngIf="!loading && !notFound && !loadError">
+    <!-- ================= Header: photos + summary ================= -->
+    <div class="pb-mp-top">
+      <section class="pb-mp-gallery pb-glass" aria-label="Profile photos">
+        <ng-container *ngIf="canSeePhotos; else noAccess">
+          <div #photoViewer class="pb-mp-viewer" (touchstart)="onPhotoTouchStart($event)" (touchmove)="onPhotoTouchMove($event)"
+            (touchend)="onPhotoTouchEnd()" (touchcancel)="onPhotoTouchEnd()" (keydown)="onPhotoKey($event)"
+            [class.is-dragging]="photoDragX !== 0" [class.drag-next]="photoDragX < 0" [class.drag-prev]="photoDragX > 0"
+            [style.--p]="photoDragX !== 0 ? photoDragProgress : null">
+            <button type="button" class="pb-mp-viewer__main" (click)="onPhotoClick()"
+              [disabled]="!filteredArray.length" [attr.aria-label]="filteredArray.length ? 'Open photos full screen' : 'No photos'">
+              <!-- card stack: every photo in the same frame; state classes drive the transition (see .ts) -->
+              <span class="pb-mp-stack">
+                <span class="pb-mp-slide" *ngFor="let p of (filteredArray.length ? filteredArray : [null]); let i = index"
+                  [ngClass]="filteredArray.length ? slideState(i) : 'is-active'" [class.no-anim]="i === photoStaged"
+                  [attr.aria-hidden]="i !== activePhoto">
+                  <img *ngIf="!filteredArray.length || slideRendered(i)" pbFallback="profile" [pbGender]="member_profile_Data?.user_gender"
+                    [src]="photoUrl(p)" [alt]="fullName ? fullName + ' photo ' + (i + 1) : 'Profile photo'"
+                    width="480" height="600" decoding="async" />
+                </span>
+              </span>
+              <img *ngIf="watermarkimg && filteredArray.length" pbNoFallback onerror="this.style.display='none'"
+                [src]="watermarkimg" alt="" class="watermark_img" aria-hidden="true" />
+              <span class="pb-mp-viewer__zoom" *ngIf="filteredArray.length" aria-hidden="true"><i class="fa-solid fa-expand"></i></span>
+            </button>
+            <span class="pb-mp-count" *ngIf="filteredArray.length > 1" aria-live="polite">
+              <i class="fa-regular fa-images" aria-hidden="true"></i> {{ activePhoto + 1 }} / {{ filteredArray.length }}
+            </span>
+            <div class="pb-mp-stats" aria-label="Profile stats">
+              <span title="Profile views"><i class="fa-regular fa-eye" aria-hidden="true"></i> {{ profileviewcount || 0 }}<span class="pb-sr-only"> profile views</span></span>
+              <span title="Likes"><i class="fa-regular fa-thumbs-up" aria-hidden="true"></i> {{ likecount || 0 }}<span class="pb-sr-only"> likes</span></span>
+            </div>
+            <div class="pb-mp-dots" *ngIf="filteredArray.length > 1">
+              <button type="button" *ngFor="let p of filteredArray; let i = index" [class.is-active]="i === activePhoto"
+                (click)="goToPhoto(i)" [attr.aria-label]="'Show photo ' + (i + 1)" [attr.aria-current]="i === activePhoto ? 'true' : null"><span></span></button>
+            </div>
+            <ng-container *ngIf="filteredArray.length > 1">
+              <button type="button" class="pb-mp-viewer__nav is-prev" (click)="prevPhoto()" aria-label="Previous photo">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="pb-mp-viewer__nav is-next" (click)="nextPhoto()" aria-label="Next photo">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </button>
+            </ng-container>
+          </div>
+          <div class="pb-mp-thumbs" *ngIf="filteredArray.length > 1" role="tablist" aria-label="Choose photo">
+            <button type="button" role="tab" *ngFor="let p of filteredArray; let i = index" class="pb-mp-thumbs__item"
+              [class.is-active]="i === activePhoto" [attr.aria-selected]="i === activePhoto" [attr.aria-label]="'Photo ' + (i + 1)"
+              (click)="goToPhoto(i)">
+              <img pbFallback="profile" [pbGender]="member_profile_Data?.user_gender" [src]="photoUrl(p)" alt="" width="64" height="80" loading="lazy" />
+            </button>
+          </div>
+        </ng-container>
+        <ng-template #noAccess>
+          <div class="pb-mp-locked-photo">
+            <img pbFallback="profile" [pbGender]="member_profile_Data?.user_gender" src="" alt="" width="240" height="300" />
+            <div>
+              <h3><i class="fa-solid fa-lock" aria-hidden="true"></i> {{ photoAccess?.title || 'Photos are for members' }}</h3>
+              <p>{{ photoAccess?.prompt?.message || "Upgrade your plan to view this member's photos." }}</p>
+              <button type="button" class="pb-btn pb-btn--primary pb-btn--sm" (click)="unlockPhotos()">
+                <i class="fa-solid fa-crown" aria-hidden="true"></i> Upgrade
+              </button>
+            </div>
+          </div>
+        </ng-template>
+      </section>
+
+      <section class="pb-mp-summary pb-glass" aria-label="Profile summary" *ngIf="canSeeDetails">
+        <!-- name on the left, profile ID on the right -->
+        <div class="pb-mp-summary__head">
+          <h1>
+            {{ fullName || member_profile_Data?.auth_ID || member_profile_Data?.user_id }}
+            <i *ngIf="member_profile_Data?.user_status === 'Approved'" class="fa-solid fa-circle-check pb-mp-approved"
+              title="Admin approved" aria-hidden="true"></i>
+            <span *ngIf="member_profile_Data?.user_status === 'Approved'" class="pb-sr-only">, admin approved</span>
+          </h1>
+          <span class="pb-mp-id"><i class="fa-solid fa-fingerprint" aria-hidden="true"></i> {{ member_profile_Data?.auth_ID || member_profile_Data?.user_id }}</span>
+        </div>
+
+        <!-- primary actions -->
+        <div class="pb-mp-actions">
+          <button type="button" class="pb-btn pb-btn--secondary pb-mp-actions__contact" (click)="viewContact()"
+            [disabled]="contactLoading" [attr.aria-busy]="contactLoading">
+            <i [class]="contactLoading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-phone'" aria-hidden="true"></i> View Contact
+          </button>
+          <button type="button" class="pb-btn pb-btn--primary" (click)="initiateChatConnection(member_profile_Data)"
+            [disabled]="chatLoading" [attr.aria-busy]="chatLoading">
+            <i [class]="chatLoading ? 'fa-solid fa-spinner fa-spin' : 'fa-regular fa-comment-dots'" aria-hidden="true"></i> Send Message
+          </button>
+        </div>
+
+        <!-- secondary actions -->
+        <div class="pb-mp-quick" role="group" aria-label="Profile actions">
+          <button type="button" class="pb-mp-quick__btn" (click)="shortlistedProfile(member_profile_Data)">
+            <i class="fa-regular fa-bookmark" aria-hidden="true"></i><span>Shortlist</span>
+          </button>
+          <button type="button" class="pb-mp-quick__btn" (click)="like(member_profile_Data)"
+            [class.is-on]="member_profile_Data?.isLiked" [attr.aria-pressed]="!!member_profile_Data?.isLiked">
+            <i [class]="member_profile_Data?.isLiked ? 'fa-solid fa-thumbs-up' : 'fa-regular fa-thumbs-up'" aria-hidden="true"></i><span>Like</span>
+          </button>
+          <button type="button" class="pb-mp-quick__btn" (click)="viewContactHoroscop()">
+            <i class="fa-solid fa-moon" aria-hidden="true"></i><span>Horoscope</span>
+          </button>
+          <button type="button" class="pb-mp-quick__btn pb-mp-quick__btn--muted" (click)="confirmBlock(member_profile_Data?.user_id)">
+            <i class="fa-solid fa-ban" aria-hidden="true"></i><span>Block</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= Details ================= -->
+    <div class="pb-mp-details" *ngIf="canSeeDetails; else noAccessForPROFILE_Header">
+      <ng-template #row let-label="label" let-value="value">
+        <div class="pb-mp-dl__row">
+          <dt>{{ label }}</dt>
+          <dd [class.is-empty]="!value">{{ value || 'Not provided' }}</dd>
+        </div>
+      </ng-template>
+
+      <section class="pb-mp-card pb-glass">
+        <h2><span class="pb-mp-card__icon" aria-hidden="true"><i class="fa-regular fa-id-card"></i></span>Basic Details</h2>
+        <dl class="pb-mp-dl">
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Profile ID', value: val(member_profile_Data?.auth_ID) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Gender', value: val(member_profile_Data?.user_gender) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Date of birth', value: member_profile_Data?.user_dob ? (member_profile_Data.user_dob | date: 'd MMM yyyy') : '' }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Marital status', value: val(member_profile_Data?.user_marital_status) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Mother tongue', value: val(member_profile_Data?.user_mother_toungh) }"></ng-container>
+        </dl>
+      </section>
+
+      <section class="pb-mp-card pb-glass">
+        <h2><span class="pb-mp-card__icon" aria-hidden="true"><i class="fa-solid fa-hands-praying"></i></span>Religion &amp; Community</h2>
+        <dl class="pb-mp-dl">
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Religion', value: val(member_profile_Data?.user_religion) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Caste', value: val(member_profile_Data?.user_caste) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Sub-caste', value: val(member_profile_Data?.user_subcaste) }"></ng-container>
+        </dl>
+      </section>
+
+      <section class="pb-mp-card pb-glass">
+        <h2><span class="pb-mp-card__icon" aria-hidden="true"><i class="fa-solid fa-graduation-cap"></i></span>Education &amp; Career</h2>
+        <dl class="pb-mp-dl">
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Highest education', value: val(member_profile_Data?.user_highest_education) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Additional degree', value: val(member_profile_Data?.user_additional_education) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Occupation', value: val(member_profile_Data?.user_occupation) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Employed in', value: val(member_profile_Data?.user_employed_In) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Designation', value: val(member_profile_Data?.user_deg) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Annual income', value: income(member_profile_Data?.user_anual_income) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Occupation details', value: val(member_profile_Data?.user_occupation_details) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Work location', value: val(member_profile_Data?.user_occupation_location) }"></ng-container>
+        </dl>
+      </section>
+
+      <section class="pb-mp-card pb-glass">
+        <h2><span class="pb-mp-card__icon" aria-hidden="true"><i class="fa-solid fa-ruler-vertical"></i></span>Physical Details</h2>
+        <dl class="pb-mp-dl">
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Height', value: val(member_profile_Data?.user_height) ? hight(member_profile_Data?.user_height) : '' }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Weight (kg)', value: val(member_profile_Data?.user_weight) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Complexion', value: val(member_profile_Data?.user_complextion) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Body type', value: val(member_profile_Data?.user_body_type) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Physical status', value: val(member_profile_Data?.user_physical_status) }"></ng-container>
+        </dl>
+      </section>
+
+      <section class="pb-mp-card pb-glass">
+        <h2><span class="pb-mp-card__icon" aria-hidden="true"><i class="fa-solid fa-people-roof"></i></span>Family Details</h2>
+        <dl class="pb-mp-dl">
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Family type', value: val(member_profile_Data?.user_family_type) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Family values', value: val(member_profile_Data?.user_family_value) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Family status', value: val(member_profile_Data?.user_family_status) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Father\'s name', value: val(member_profile_Data?.user_father_name) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Father\'s occupation', value: val(member_profile_Data?.user_father_occupation) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Mother\'s name', value: val(member_profile_Data?.user_mother_name) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Mother\'s occupation', value: val(member_profile_Data?.user_mothers_occupation) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Unmarried Brothers', value: val(member_profile_Data?.user_no_of_unmarried_brother) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Married Brothers', value: val(member_profile_Data?.user_no_of_married_brother) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Unmarried Sisters', value: val(member_profile_Data?.user_no_of_unmarried_sister) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Married Sisters', value: val(member_profile_Data?.user_no_of_married_sister) }"></ng-container>
+        </dl>
+      </section>
+
+      <section class="pb-mp-card pb-glass" *ngIf="val(member_profile_Data?.user_diet) || val(member_profile_Data?.user_smoking) || val(member_profile_Data?.user_drinking)">
+        <h2><span class="pb-mp-card__icon" aria-hidden="true"><i class="fa-solid fa-leaf"></i></span>Lifestyle</h2>
+        <dl class="pb-mp-dl">
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Diet', value: val(member_profile_Data?.user_diet) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Smoking', value: val(member_profile_Data?.user_smoking) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Drinking', value: val(member_profile_Data?.user_drinking) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Hobbies & interests', value: val(member_profile_Data?.user_like) }"></ng-container>
+        </dl>
+      </section>
+
+      <section class="pb-mp-card pb-glass" id="HoroscopeDetails">
+        <h2><span class="pb-mp-card__icon" aria-hidden="true"><i class="fa-solid fa-moon"></i></span>Horoscope</h2>
+        <dl class="pb-mp-dl">
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Horoscope', value: val(member_profile_Data?.user_horoscope) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Mangalik', value: val(member_profile_Data?.user_mangalik) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Rashi', value: val(member_profile_Data?.user_zodiacs) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Nakshatra', value: val(member_profile_Data?.user_nakhyatra) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Gotra', value: val(member_profile_Data?.user_gotra) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Time of birth', value: val(member_profile_Data?.user_dateoftime) ? (member_profile_Data?.user_dateoftime | timeConversion) : '' }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Place of birth', value: val(member_profile_Data?.user_dateofplace) }"></ng-container>
+        </dl>
+        <button type="button" class="pb-btn pb-btn--outline pb-btn--sm mt-3" (click)="onKundaliClick()"
+          [disabled]="kundaliLoading || horoscopeLoading || (kundaliRequested && !kundaliAvailable)" [attr.aria-busy]="kundaliLoading || horoscopeLoading">
+          <i *ngIf="kundaliLoading || horoscopeLoading" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+          <i *ngIf="!kundaliLoading && !horoscopeLoading && kundaliRequested && !kundaliAvailable" class="fa-solid fa-circle-check" aria-hidden="true"></i>
+          <i *ngIf="!kundaliLoading && !horoscopeLoading && (!kundaliRequested || kundaliAvailable)" class="fa-solid fa-scroll" aria-hidden="true"></i>
+          {{ kundaliLoading ? 'Sending…' : kundaliLabel }}
+        </button>
+      </section>
+
+      <section class="pb-mp-card pb-glass pb-mp-card--wide" *ngIf="val(member_profile_Data?.user_about)">
+        <h2><span class="pb-mp-card__icon" aria-hidden="true"><i class="fa-regular fa-comment-dots"></i></span>About</h2>
+        <p class="pb-mp-about">{{ member_profile_Data?.user_about }}</p>
+      </section>
+
+      <section class="pb-mp-card pb-glass" id="contactPanel">
+        <h2><span class="pb-mp-card__icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span>Location &amp; Contact</h2>
+        <dl class="pb-mp-dl">
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Current location', value: join(member_profile_Data?.user_city, member_profile_Data?.user_state, member_profile_Data?.user_country) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Permanent location', value: join(member_profile_Data?.user_Permanent_city, member_profile_Data?.user_Permanent_state, member_profile_Data?.user_Permanent_country) }"></ng-container>
+          <!-- contact rows come only from the server, after the plan check (never in the profile data) -->
+          <ng-container *ngIf="contactcontent && contactDetails">
+            <ng-container *ngTemplateOutlet="row; context: { label: 'Name', value: contactDetails.name || fullName }"></ng-container>
+            <ng-container *ngTemplateOutlet="row; context: { label: 'Mobile', value: contactDetails.mobile }"></ng-container>
+            <ng-container *ngTemplateOutlet="row; context: { label: 'WhatsApp', value: contactDetails.whatsapp }"></ng-container>
+            <ng-container *ngTemplateOutlet="row; context: { label: 'Email', value: contactDetails.email }"></ng-container>
+            <ng-container *ngTemplateOutlet="row; context: { label: 'Current address', value: contactDetails.address }"></ng-container>
+            <ng-container *ngTemplateOutlet="row; context: { label: 'Permanent address', value: contactDetails.permanentAddress }"></ng-container>
+          </ng-container>
+        </dl>
+        <div class="pb-mp-contact-lock" *ngIf="!contactcontent">
+          <i class="fa-solid fa-lock" aria-hidden="true"></i>
+          <span>Contact details are shared according to your membership plan.</span>
+        </div>
+        <div class="pb-mp-card__actions">
+          <button type="button" class="pb-btn pb-btn--primary pb-btn--sm" *ngIf="contactbtn" (click)="showContactDetails()"
+            [disabled]="contactLoading" [attr.aria-busy]="contactLoading">
+            <i [class]="contactLoading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-address-book'" aria-hidden="true"></i>
+            {{ contactLoading ? 'Checking…' : 'View contact' }}
+          </button>
+          <button type="button" class="pb-btn pb-btn--secondary pb-btn--sm" *ngIf="viewadminbtn" (click)="contactAdmin()">
+            <i class="fa-solid fa-headset" aria-hidden="true"></i> Contact admin
+          </button>
+        </div>
+      </section>
+    </div>
+  </ng-container>
+
+  <ng-template #noAccessForPROFILE_Header>
+    <div class="pb-empty mt-3">
+      <span class="pb-empty__icon" aria-hidden="true"><i [class]="planBlocked?.code === 'PLAN_EXPIRED' ? 'fa-solid fa-hourglass-end' : 'fa-regular fa-gem'"></i></span>
+      <h3>{{ planBlocked?.title || 'Profile details are for members' }}</h3>
+      <p>{{ planBlocked?.message || "Your current plan doesn't include viewing profile details." }}</p>
+      <a class="pb-btn pb-btn--primary pb-btn--sm mt-1" routerLink="/subscription/plan">
+        <i class="fa-solid fa-crown" aria-hidden="true"></i> {{ planBlocked?.code === 'PLAN_EXPIRED' ? 'Renew or upgrade' : 'Upgrade plan' }}
+      </a>
+    </div>
+  </ng-template>
+</div>
+
+<!-- Existing full-screen photo viewer (opened from the main photo) -->
+<p-galleria [value]="selecteduploadedFiles" [(visible)]="displayBasic" [responsiveOptions]="responsiveOptions"
+  [containerStyle]="{ 'max-width': '100%' }" [numVisible]="selecteduploadedFiles.length" [circular]="true"
+  [fullScreen]="true" [showItemNavigators]="true" [baseZIndex]="100000">
+  <ng-template pTemplate="item" let-item>
+    <p-image [src]="item.previewImageSrc | safeUrlPipe" alt="Profile photo" width="600" height="350" [preview]="true"></p-image>
+  </ng-template>
+  <ng-template pTemplate="thumbnail" let-item>
+    <img pbFallback="profile" [pbGender]="member_profile_Data?.user_gender" [src]="item.thumbnailImageSrc | safeUrlPipe" width="50" height="50" alt="" />
+  </ng-template>
+</p-galleria>
+<p-confirmDialog [style]="{ width: '450px' }"></p-confirmDialog>

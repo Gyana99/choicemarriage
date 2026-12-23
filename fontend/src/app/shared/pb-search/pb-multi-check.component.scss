@@ -1,0 +1,107 @@
+:host { display: block; min-width: 0; }
+
+.pb-mc { min-width: 0; margin: 0; padding: 0; border: 0; }
+
+.pb-mc__legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  float: none;
+  margin-bottom: 8px;
+}
+.pb-mc__count {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-tint);
+  color: var(--primary-dark);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.pb-mc__clear {
+  margin-left: auto;
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  &:hover { text-decoration: underline; }
+  &:focus-visible { outline: 3px solid var(--focus-color); border-radius: 6px; }
+}
+
+.pb-mc__filter {
+  position: relative;
+  margin-bottom: 8px;
+  i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-size: 0.85rem; pointer-events: none; }
+  .pb-field { height: 44px; padding-left: 38px; }
+}
+
+// list: scrolling box of checkboxes
+.pb-mc__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 4px 10px;
+  max-height: 220px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--field-gradient);
+  box-shadow: var(--shadow-field);
+  scrollbar-width: thin;
+}
+
+.pb-mc__opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  margin: 0;
+  padding: 2px 4px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  &[hidden] { display: none; }
+  span { min-width: 0; overflow-wrap: anywhere; }
+  input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+  &:hover { background: rgba(255, 255, 255, 0.7); }
+  &:focus-within { outline: 2px solid var(--focus-color); outline-offset: 1px; }
+}
+
+// chips: short lists as toggle pills
+.pb-mc--chips {
+  .pb-mc__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .pb-mc__opt {
+    position: relative;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: var(--radius-pill);
+    background: var(--tab-off-gradient);
+    box-shadow: var(--shadow-raised-sm);
+    font-weight: 600;
+    input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    &:has(input:checked) {
+      color: #fff;
+      background: var(--primary-gradient);
+      box-shadow: 0 5px 12px rgba(189, 38, 60, 0.22);
+    }
+    &:has(input:checked)::before {
+      content: "\2713";
+      font-size: 0.8rem;
+    }
+  }
+}

@@ -1,0 +1,56 @@
+.pb-register { display: block; }
+
+.pb-step {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.pb-dob {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 8px;
+  ::ng-deep .pb-select__trigger { padding-left: 12px; padding-right: 10px; gap: 4px; }
+}
+
+.pb-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  .pb-label { margin-bottom: 7px; }
+}
+.pb-check--inline { font-size: 0.8125rem; color: var(--text-secondary); align-items: center; input { width: 18px; height: 18px; margin: 0; } }
+
+// Dial-code select: compact field ("+91"); the panel itself is wider (panelMinWidth).
+.pb-input-group > .pb-field--code { flex: 0 0 96px; width: 96px; }
+.pb-input-group > .pb-field { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 359.98px) {
+  .pb-input-group { gap: 8px; }
+  .pb-input-group > .pb-field--code { flex-basis: 88px; width: 88px; }
+}
+
+.pb-terms {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--background);
+  box-shadow: var(--shadow-inset-sm);
+}
+
+.pb-step-nav {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+  .pb-btn { flex: 1; }
+}
+
+.pb-register__login {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+input[readonly] { opacity: 0.75; }

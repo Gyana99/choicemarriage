@@ -1,0 +1,119 @@
+<div class="pb-dash">
+
+  <!-- ============ Welcome and business summary ============ -->
+  <section class="pb-hero">
+    <div class="pb-hero__text">
+      <span class="pb-hero__eyebrow"><i class="fa-solid fa-heart"></i> {{ branding.name$ | async }} Admin</span>
+      <h1>Welcome back{{ adminName ? ', ' + adminName : '' }}</h1>
+      <p>{{ today | date: 'EEEE, d MMMM y' }} · Here is how your matrimony platform is doing.</p>
+      <div class="pb-hero__facts" *ngIf="facts.length">
+        <span *ngFor="let f of facts"><b>{{ f.value }}</b> {{ f.label }}</span>
+      </div>
+      <div class="pb-hero__actions">
+        <a *ngIf="ds.canOpen('/dashboard')" class="pb-chip-link" routerLink="/dashboard"><i class="fa-solid fa-chart-line"></i>Open Analytics</a>
+        <a class="pb-chip-link pb-chip-link--ghost" [href]="(branding.branding$ | async)?.general?.websiteUrl || '/'" target="_blank" rel="noopener">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>View Frontend Website
+        </a>
+        <button type="button" class="pb-chip-link pb-chip-link--ghost" [disabled]="loading" (click)="reload()" title="Refresh figures">
+          <i class="fa-solid fa-rotate-right" [class.fa-spin]="loading"></i>Refresh
+        </button>
+      </div>
+    </div>
+    <img class="pb-hero__art" src="assets/images/dashboard/Group126@2x.png" alt="" aria-hidden="true">
+  </section>
+
+  <div class="pb-error" *ngIf="error && !loading">
+    <i class="fa-solid fa-triangle-exclamation"></i><span>{{ error }}</span>
+    <button type="button" class="pb-btn" (click)="reload()">Try again</button>
+  </div>
+
+  <!-- ============ Summary cards ============ -->
+  <div class="pb-cards" *ngIf="loading && !data">
+    <div class="pb-skel" *ngFor="let i of [1,2,3,4,5,6,7,8]"></div>
+  </div>
+  <div class="pb-body" *ngIf="data" [class.is-refreshing]="loading">
+    <div class="pb-cards">
+      <pb-stat-card *ngFor="let c of cards; trackBy: trackByKey" [card]="c"></pb-stat-card>
+    </div>
+  </div>
+
+  <!-- ============ Quick access ============ -->
+  <div class="pb-section-title" *ngIf="shortcuts.length">
+    <h2>Quick Access</h2><span>Jump straight to a management page</span>
+  </div>
+  <nav class="pb-shortcuts" *ngIf="shortcuts.length" aria-label="Quick access">
+    <a *ngFor="let s of shortcuts; trackBy: trackByKey" class="pb-shortcut" [ngClass]="'tone-' + s.tone" [routerLink]="s.route">
+      <span class="pb-shortcut__icon"><i class="fa-solid" [ngClass]="s.icon"></i></span>
+      <span class="pb-shortcut__text"><b>{{ s.label }}</b><small>{{ s.hint }}</small></span>
+      <i class="fa-solid fa-chevron-right pb-shortcut__go"></i>
+    </a>
+  </nav>
+
+  <!-- ============ Approval center (own API, loads even if the summary above fails) ============ -->
+  <pb-approval-center></pb-approval-center>
+
+  <ng-container *ngIf="data">
+    <!-- ============ Alerts + recent registrations ============ -->
+    <div class="pb-grid">
+      <pb-panel class="pb-span-5" title="Needs Your Attention" subtitle="Requests waiting for an admin" icon="fa-bell">
+        <ul class="pb-alerts" *ngIf="alerts.length; else allClear">
+          <li *ngFor="let a of alerts; trackBy: trackByKey" [ngClass]="'lvl-' + a.level">
+            <span class="pb-alerts__count">{{ ds.n(a.count) }}</span>
+            <span class="pb-alerts__label">{{ a.label }}</span>
+            <a *ngIf="alertLink(a) as link" class="pb-link" [routerLink]="link">Review <i class="fa-solid fa-arrow-right"></i></a>
+          </li>
+        </ul>
+        <ng-template #allClear>
+          <div class="pb-empty pb-empty--small"><i class="fa-solid fa-circle-check"></i>All caught up. Nothing is waiting.</div>
+        </ng-template>
+      </pb-panel>
+
+      <pb-panel class="pb-span-7" title="Recent Registrations" subtitle="Newest members" icon="fa-user-plus">
+        <a pb-actions *ngIf="ds.canOpen('/alluserdata')" class="pb-link" routerLink="/alluserdata">View all <i class="fa-solid fa-arrow-right"></i></a>
+        <pb-recent-list [rows]="recentRows('members')" emptyText="No members registered yet"></pb-recent-list>
+      </pb-panel>
+    </div>
+
+    <!-- ============ Recent activity + admin activity ============ -->
+    <div class="pb-grid">
+      <pb-panel class="pb-span-8" title="Recent Activity" subtitle="Latest payments, documents, renewals and member actions" icon="fa-clock-rotate-left">
+        <a pb-actions *ngIf="tabRoute" class="pb-link" [routerLink]="tabRoute">View all <i class="fa-solid fa-arrow-right"></i></a>
+        <div class="pb-tabs" role="tablist">
+          <button *ngFor="let t of recentTabs" type="button" role="tab" [attr.aria-selected]="recentTab === t.id"
+                  [class.active]="recentTab === t.id" (click)="recentTab = t.id">
+            <i class="fa-solid" [ngClass]="t.icon"></i>{{ t.label }}
+            <span class="pb-tabs__count">{{ recentRows(t.id).length }}</span>
+          </button>
+        </div>
+        <pb-recent-list [rows]="recentRows(recentTab)" [emptyText]="tab.empty" [showTime]="recentTab === 'memberActivity'"></pb-recent-list>
+      </pb-panel>
+
+      <pb-panel class="pb-span-4" title="Admin Activity" subtitle="Latest changes made by admins" icon="fa-user-shield">
+        <ul class="pb-timeline" *ngIf="data.adminActivity?.items?.length; else noAdmin">
+          <li *ngFor="let a of ds.isoDates(data.adminActivity.items)">
+            <span class="pb-timeline__dot"></span>
+            <div>
+              <div class="pb-timeline__text"><b>{{ a.admin }}</b> {{ a.text }}</div>
+              <div class="pb-timeline__meta">
+                <span *ngIf="a.target" class="pb-id">{{ a.target }}</span>
+                <span>{{ a.date | date: 'd MMM, h:mm a' }}</span>
+              </div>
+            </div>
+          </li>
+        </ul>
+        <ng-template #noAdmin>
+          <div class="pb-empty pb-empty--small">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <ng-container *ngIf="data.adminActivity?.available; else notSetUp">Admin changes will show here as they happen.</ng-container>
+            <ng-template #notSetUp>The admin activity log is not set up on this server yet.</ng-template>
+          </div>
+        </ng-template>
+      </pb-panel>
+    </div>
+  </ng-container>
+
+  <div class="pb-grid" *ngIf="loading && !data">
+    <div class="pb-skel pb-skel--chart pb-span-5"></div>
+    <div class="pb-skel pb-skel--chart pb-span-7"></div>
+  </div>
+</div>

@@ -1,0 +1,227 @@
+<div class="kapi-container">
+  <ng-container *ngFor="let kpi of kpiTileConfig;let i=index">
+    <div class="kapi-tile" (click)="loadKpi(kpi.methodName,i)"
+      [style]="{ 'background-color': kpi.class, 'color': '#FFFFFF' }">
+      <i [ngClass]="kpi.iconClass"></i>
+      <span class="ps-2 fw-bold">{{kpi.text}} </span>
+      <ng-container *ngIf="kpi.selectedStatus">
+        <div>
+          <mat-progress-bar mode="determinate" [value]="100" [color]="'accent'"></mat-progress-bar>
+        </div>
+      </ng-container>
+    </div>
+    <ng-container *ngIf="kpi.text == 'Cast' ">
+      <div (click)="resetcast()">
+        <i class="fas fa-sync-alt"></i>
+      </div>
+    </ng-container>
+
+  </ng-container>
+
+</div>
+
+
+
+<div class="row">
+  <div class="col-xl-12 order-lg-1 order-xl-1">
+    <div class="table-holder kt-portlet kt-portlet--height-fluid  ">
+      <div class="table-caption-holder">
+        <div class="dropdown-container">
+          <select id="dropdown" (change)="changepaginetdata($event)">
+            <option *ngFor="let option of options" [value]="option">{{ option }}</option>
+          </select>
+        </div>
+
+        <div class="kt-portlet__head-toolbar">
+
+
+          <app-search (getSerachText)="getSearchText($event)" [search_btn]="true" [fillter_btn]="false"
+            (clickSearch)="search($event)" (clickFillter)="fillter($event)"></app-search>
+        </div>
+      </div>
+      <div class="table-content-holder kt-portlet__body kt-portlet__body--fit ps ps--active-y" id="grid_scroll_body"
+        style="max-height: 100vh; position: relative;">
+        <div class="inbox-body inbox-body-table">
+          <div class="table-scroll">
+            <table class="custom-table table  table-bordered table-striped">
+              <thead class="flip-content">
+                <tr>
+                  <th style="cursor: pointer; width:5%" title="Select Member">
+                    <input type="checkbox" name="" id="all" (change)="checkAll($event)">
+                  </th>
+                  <td>#si</td>
+                  <th style="cursor: pointer;width:10%" title="Member Name">
+                    Member Name </th>
+                  <th style="cursor: pointer; width:25%" title="Profile ID">
+                    Profile ID </th>
+                  <!-- <th style="cursor: pointer; width:25%" title="Created At">
+                    Created At
+                  </th> -->
+                  <th style="cursor: pointer;" title="Age"> Age </th>
+                  <th style="cursor: pointer;" title="Gender"> Gender </th>
+                  <th style="cursor: pointer; width: 145px;" title="Profile Status"> Profile Status
+                  </th>
+                  <th style="cursor: pointer; width: 145px;" title="Profile Status"> Delete Status
+                  </th>
+                  <th style="cursor: pointer; width: 145px;" title="Profile Status"> User Privacy States
+                  </th>
+                  <!-- <th style="cursor: pointer; width: 145px;" title="Profile Status"> Complit Status
+                  </th> -->
+                  <!-- <th style="cursor: pointer; width:10%" title="Action" >Action
+                  </th> -->
+                  <!-- class="fixed-column" -->
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container
+                  *ngFor="let data of tableData | fillter:['user_fname','user_id','user_email','auth_phone_no']:filterText ; index as i">
+                  <tr>
+                    <td class="text-center">
+                      <input type="checkbox" class="check" [value]="data?.user_id"
+                        (change)="getId(data?.user_email,$event)" name="" id="">
+                    </td>
+                    <td>{{ i+1 }}</td>
+                    <td [title]="data?.user_fname+' '+data?.user_lname"> {{data?.user_fname+'
+                      '+data?.user_lname }}</td>
+                    <td [title]="data?.user_id">
+                      <div> {{data?.user_id || data?.user_ID}} </div>
+                    </td>
+                    <!-- <td title="Due In 9 Days ">
+                      <div class="btn btn-bold btn-sm btn-font-sm btn-label-danger dueLabel">
+                        {{data.user_creation_date_time | date:'medium'}}
+                      </div>
+                    </td> -->
+                    <td [title]="data.user_age ">
+                      <div class="btn btn-bold btn-sm btn-font-sm btn-label-success dueLabel">
+                        {{data.user_age }} Years
+                      </div>
+                    </td>
+                    <td [title]="data.user_gender">
+                      <!-- <div class="btn btn-bold btn-sm btn-font-sm btn-label-success dueLabel"> -->
+                      {{data.user_gender |uppercase}}
+                      <!-- </div> -->
+                    </td>
+                    <td title="Ready for Professional Open">
+                      <div class="btn btn-bold btn-sm btn-font-sm btn-label-success dueLabel" *ngIf="data.status == 1">
+                        Publish
+                      </div>
+                      <div class="btn btn-bold btn-sm btn-font-sm btn-label-danger dueLabel" *ngIf="data.status == 0">
+                        Un Publish
+                      </div>
+                    </td>
+                    <td title="Ready for Professional Open">
+                      <div class="btn btn-bold btn-sm btn-font-sm btn-label-success dueLabel" *ngIf="data.deleted == 1">
+                        Not Deleted
+                      </div>
+                      <div class="btn btn-bold btn-sm btn-font-sm btn-label-danger dueLabel" *ngIf="data.deleted == 0">
+                        Deleted
+                      </div>
+                    </td>
+                    <td title="Ready for Professional Open">
+                      <div class="btn btn-bold btn-sm btn-font-sm btn-label-success dueLabel"
+                        *ngIf="data.user_privacy == 'public'"> Public
+                      </div>
+                      <div class="btn btn-bold btn-sm btn-font-sm btn-label-danger dueLabel"
+                        *ngIf="data.user_privacy == 'private'"> Private
+                      </div>
+                    </td>
+
+                    <!-- <td title="Ready for Professional Open">
+                      <div class="btn btn-bold btn-sm btn-font-sm btn-label-success dueLabel"
+                        *ngIf="data.user_all_table_complited == 1 "> Complited
+                      </div>
+                      <div class="btn btn-bold btn-sm btn-font-sm btn-label-danger dueLabel"
+                        *ngIf="data.user_all_table_complited == 0"> Not Complited
+                      </div>
+                    </td> -->
+
+                    <!-- <td class="fixed-column"> -->
+                    <!-- class="fixed-column" -->
+                    <!-- View Button with Outline Style -->
+                    <!-- <button class="btn btn-outline-primary btn-sm me-2" title="View"
+                        [routerLink]="'/user/'+data.user_id">
+                        <i class="fas fa-eye"></i> View
+                      </button> -->
+                    <!-- Open in New Tab Button with Outline Style -->
+                    <!-- <button class="btn btn-outline-primary btn-sm" title="Open in new tab"
+                        (click)="viwePlan(data.user_id)">
+                        <i class="fas fa-external-link-alt"></i> View Plan
+                      </button> -->
+
+                    <!-- </td> -->
+                  </tr>
+                </ng-container>
+
+
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+
+      </div>
+      <div class="table-footer-holder">
+        <div>
+          <ngb-pagination [collectionSize]="collectionSize" [(page)]="page" [maxSize]="10" [rotate]="false"
+            [ellipses]="false" [boundaryLinks]="false" class="" (pageChange)="onpageChnage()"></ngb-pagination>
+        </div>
+        <div>
+          <span style="white-space: nowrap; padding-right: 20px;font-weight: bold;">Showing Record's
+            {{offset}} to {{totalFetchrecord}} of
+            {{totalDataCount}}</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+<div>
+  <div class="Subject">
+    <label for="Subjectid" class="">Enter Email Subject</label>
+    <br>
+    <input type="text" name="" [(ngModel)]="Subject" id="Subjectid">
+  </div>
+  <div class="pediter">
+    <label for="editer">Enter Email Message</label>
+    <p-editor [(ngModel)]="message" id="editer" [style]="{ height: '100px' }"></p-editor>
+  </div>
+  <div class="image-upload">
+    <label for="imageInput">Upload Image</label>
+    <br>
+    <input type="file" id="imageInput" (change)="onFileSelected($event)" accept="image/*">
+    <button (click)="triggerFileInput()">Upload Image</button>
+    <!-- Add an img tag to display the selected image -->
+    <div *ngIf="selectedImage">
+      <h5>Before Uplode</h5>
+      <img [src]="selectedImage" alt="Selected Image" style="max-width: 100%; max-height: 200px;"/>
+    </div>
+    <div *ngIf="imgview">
+      <h5>After Uplode</h5>
+      <img [src]="filepath+filenameints" alt="Selected Image" style="max-width: 100%; max-height: 200px;"/>
+    </div>
+    <div class="upload-warning">After upload, do not refresh the page. Image is not mandatory.</div>
+  </div>
+  <div class="container">
+    <div class="inner-container">
+      <span class="emailspan" *ngFor="let allId of allId">{{ allId }}</span>
+    </div>
+  </div>
+  <div class="bten">
+    <button (click)="sendemail()">Send Email</button>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Reference -->

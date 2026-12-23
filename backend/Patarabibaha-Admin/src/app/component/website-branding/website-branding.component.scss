@@ -1,0 +1,1041 @@
+@use '../../shared/dashboard-kit/pb-theme' as *;
+
+// Website Branding settings page. Same tokens as the admin dashboards (coral brand, slate ink).
+
+:host {
+  display: block;
+}
+
+.wb {
+  padding: 4px 0 96px;
+  color: $ink;
+}
+
+// ---------------------------------------------------------------- header
+
+.wb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  border-radius: $radius;
+  color: #fff;
+  background: $brand-gradient;
+  box-shadow: $shadow-hover;
+
+  h1 {
+    margin: 4px 0 6px;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  p {
+    margin: 0;
+    max-width: 640px;
+    opacity: 0.92;
+    font-size: 0.9rem;
+  }
+}
+
+.wb-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.wb-head__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+
+  &--warn {
+    background: #fff7ed;
+    color: #b45309;
+    border-color: #fed7aa;
+  }
+}
+
+// ---------------------------------------------------------------- cards / layout
+
+.wb-card {
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  border: 1px solid $line;
+  border-radius: $radius;
+  background: $surface;
+  box-shadow: $shadow;
+}
+
+.wb-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: $ink;
+
+    i {
+      color: $brand;
+      margin-right: 6px;
+    }
+  }
+
+  &--sub {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid $line;
+  }
+}
+
+.wb-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 18px;
+  align-items: start;
+}
+
+.wb-side {
+  position: sticky;
+  top: 80px;
+}
+
+.wb-state {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: $muted;
+
+  &--error {
+    color: #b91c1c;
+  }
+}
+
+.wb-muted {
+  color: $muted;
+  font-size: 0.85rem;
+  margin: 0 0 12px;
+}
+
+.wb-help {
+  display: block;
+  margin-top: 4px;
+  color: $muted;
+  font-size: 0.75rem;
+}
+
+.wb-error {
+  display: block;
+  min-height: 0;
+  margin-top: 4px;
+  color: #b91c1c;
+  font-size: 0.75rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.wb-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+
+  &--end {
+    justify-content: flex-end;
+  }
+}
+
+// ---------------------------------------------------------------- tabs
+
+.wb-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: 18px;
+  overflow-x: auto;
+  border: 1px solid $line;
+  border-radius: $radius;
+  background: $surface;
+  box-shadow: $shadow;
+  scrollbar-width: thin;
+}
+
+.wb-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 11px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: $ink-2;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+
+  i {
+    color: $muted;
+  }
+
+  &:hover {
+    background: #f8fafc;
+  }
+
+  &.is-active {
+    color: #fff;
+    background: $brand-gradient;
+    box-shadow: 0 8px 18px -10px $brand;
+
+    i {
+      color: #fff;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 2px;
+  }
+}
+
+.wb-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+
+.wb-badge {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  line-height: 18px;
+  text-align: center;
+  color: #fff;
+  background: #ef4444;
+}
+
+// ---------------------------------------------------------------- fields
+
+.wb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+
+.wb-span-2 {
+  grid-column: 1 / -1;
+}
+
+.wb-field {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-width: 0;
+
+  > span:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: $ink-2;
+
+    em {
+      color: $brand;
+      font-style: normal;
+    }
+
+    b {
+      font-weight: 600;
+      color: $muted;
+    }
+
+    i {
+      color: $brand;
+    }
+  }
+
+  input[type='text'],
+  input[type='url'],
+  input[type='email'],
+  input[type='tel'],
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #dfe3ea;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    color: $ink;
+    background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:focus {
+      outline: none;
+      border-color: $brand;
+      box-shadow: 0 0 0 3px rgba(255, 71, 66, 0.14);
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  input[type='range'] {
+    width: 100%;
+    accent-color: $brand;
+  }
+
+  &.has-error input,
+  &.has-error textarea {
+    border-color: #ef4444;
+  }
+}
+
+.wb-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  input[type='color'] {
+    width: 44px;
+    height: 36px;
+    padding: 2px;
+    border: 1px solid #dfe3ea;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  code {
+    color: $ink-2;
+  }
+}
+
+.wb-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  i {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    transition: background 0.2s ease;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s ease;
+    }
+  }
+
+  input:checked + i {
+    background: $brand;
+
+    &::after {
+      transform: translateX(18px);
+    }
+  }
+
+  input:focus-visible + i {
+    outline: 2px solid $brand;
+    outline-offset: 2px;
+  }
+}
+
+.wb-seg,
+.wb-positions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  button {
+    padding: 7px 14px;
+    border: 1px solid #dfe3ea;
+    border-radius: 9px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: $ink-2;
+    background: #fff;
+    cursor: pointer;
+
+    &.is-on {
+      color: #fff;
+      border-color: $brand;
+      background: $brand;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- buttons
+
+.wb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  background: $brand-gradient;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px -12px $brand;
+  }
+
+  &:disabled,
+  &.is-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  &--ghost {
+    color: $ink-2;
+    background: #fff;
+    border: 1px solid #dfe3ea;
+  }
+
+  &--danger {
+    background: #fff;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+
+  &--sm {
+    padding: 7px 12px;
+    font-size: 0.78rem;
+  }
+}
+
+.wb-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $brand-deep;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    color: $muted;
+    cursor: not-allowed;
+  }
+}
+
+// ---------------------------------------------------------------- image cards
+
+.wb-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.wb-image {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  border: 1.5px dashed #dfe3ea;
+  border-radius: 14px;
+  background: #fbfcfe;
+  transition: border-color 0.2s ease, background 0.2s ease;
+
+  &.is-drag {
+    border-color: $brand;
+    background: rgba(255, 71, 66, 0.05);
+  }
+
+  &.has-error {
+    border-color: #ef4444;
+  }
+}
+
+.wb-image__preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 120px;
+  height: 90px;
+  overflow: hidden;
+  border-radius: 10px;
+  // checkerboard: shows transparent logos honestly
+  background-color: #fff;
+  background-image: linear-gradient(45deg, #f1f5f9 25%, transparent 25%), linear-gradient(-45deg, #f1f5f9 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #f1f5f9 75%), linear-gradient(-45deg, transparent 75%, #f1f5f9 75%);
+  background-size: 14px 14px;
+  background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+  border: 1px solid $line;
+
+  &.is-dark {
+    background: #1e293b;
+  }
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain; // never stretch a logo
+  }
+}
+
+.wb-image__empty {
+  font-size: 0.75rem;
+  color: $muted;
+}
+
+.wb-image__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.08);
+
+  div {
+    height: 100%;
+    background: $brand;
+    transition: width 0.2s ease;
+  }
+}
+
+.wb-image__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  strong {
+    font-size: 0.85rem;
+  }
+
+  small {
+    color: $muted;
+    font-size: 0.75rem;
+  }
+}
+
+.wb-image__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+// ---------------------------------------------------------------- previews
+
+.wb-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 22px;
+  align-items: start;
+}
+
+.wb-preview__title {
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $muted;
+
+  small {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+  }
+}
+
+.wb-preview__frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid $line;
+  background: #f8fafc;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.2s ease;
+  }
+
+  &.is-loading img {
+    opacity: 0.55;
+  }
+
+  .wb-spinner {
+    position: absolute;
+  }
+}
+
+.wb-job {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid $line;
+}
+
+.wb-progress {
+  position: relative;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #f1f5f9;
+
+  &__bar {
+    height: 100%;
+    background: $brand-gradient;
+    transition: width 0.3s ease;
+  }
+
+  span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+}
+
+.wb-pdf {
+  width: 100%;
+  height: 640px;
+  margin-top: 14px;
+  border: 1px solid $line;
+  border-radius: 12px;
+}
+
+.wb-email {
+  width: 100%;
+  height: 620px;
+  margin-top: 14px;
+  border: 1px solid $line;
+  border-radius: 12px;
+  background: #f1f1f1;
+}
+
+.wb-test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid $line;
+
+  .wb-field {
+    flex: 1 1 260px;
+  }
+}
+
+.wb-og {
+  margin-top: 20px;
+}
+
+.wb-og__card {
+  display: flex;
+  max-width: 520px;
+  overflow: hidden;
+  border: 1px solid $line;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.wb-og__img {
+  flex-shrink: 0;
+  width: 160px;
+  min-height: 100px;
+  background: #e2e8f0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.wb-og__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  min-width: 0;
+
+  small {
+    color: $muted;
+    text-transform: lowercase;
+  }
+
+  strong {
+    font-size: 0.9rem;
+  }
+
+  span {
+    font-size: 0.8rem;
+    color: $muted;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+// ---------------------------------------------------------------- side panel
+
+.wb-brandcard__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid $line;
+
+  img {
+    width: 72px;
+    height: 48px;
+    object-fit: contain;
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  small {
+    color: $muted;
+    font-size: 0.75rem;
+  }
+}
+
+.wb-brandcard__footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: #cbd5e1;
+  background: #1e293b;
+  font-size: 0.72rem;
+
+  img {
+    height: 28px;
+    width: auto;
+    max-width: 80px;
+    object-fit: contain;
+  }
+}
+
+.wb-brandcard__tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 7px 12px;
+  border-radius: 10px 10px 0 0;
+  background: #eef0f4;
+  font-size: 0.75rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+  }
+}
+
+.wb-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 340px;
+  overflow-y: auto;
+
+  li {
+    display: flex;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid $line;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  strong {
+    display: block;
+    font-size: 0.8rem;
+  }
+
+  small {
+    color: $muted;
+    font-size: 0.72rem;
+  }
+}
+
+.wb-history__dot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #10b981;
+
+  &.is-reset {
+    background: #f59e0b;
+  }
+}
+
+.wb-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+
+  span {
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    color: $brand-deep;
+    background: rgba(255, 71, 66, 0.1);
+  }
+}
+
+// ---------------------------------------------------------------- save bar
+
+.wb-savebar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid $line;
+  border-radius: $radius;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 -4px 30px -12px rgba(15, 23, 42, 0.25);
+
+  &.is-dirty {
+    border-color: #fed7aa;
+  }
+}
+
+.wb-savebar__msg {
+  margin-right: auto;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #047857;
+
+  .is-dirty & {
+    color: #b45309;
+  }
+}
+
+// ---------------------------------------------------------------- crop dialog
+
+.wb-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.wb-modal__box {
+  width: min(720px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  padding: 20px 22px;
+  border-radius: $radius;
+  background: #fff;
+}
+
+.wb-modal__crop {
+  max-height: 60vh;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f1f5f9;
+}
+
+// ---------------------------------------------------------------- spinner
+
+.wb-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 71, 66, 0.25);
+  border-top-color: $brand;
+  border-radius: 50%;
+  animation: wb-spin 0.8s linear infinite;
+
+  &--light {
+    border-color: rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+  }
+}
+
+@keyframes wb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-spinner {
+    animation-duration: 2s;
+  }
+
+  .wb-btn,
+  .wb-tab,
+  .wb-switch i,
+  .wb-switch i::after {
+    transition: none;
+  }
+}
+
+// ---------------------------------------------------------------- responsive
+
+@media (max-width: 1199.98px) {
+  .wb-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wb-side {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0 18px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .wb-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wb-preview {
+    max-width: 360px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .wb-head {
+    padding: 18px;
+
+    h1 {
+      font-size: 1.3rem;
+    }
+  }
+
+  .wb-card {
+    padding: 16px;
+  }
+
+  .wb-grid,
+  .wb-images {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wb-tab span:not(.wb-dot):not(.wb-badge) {
+    display: none;
+  }
+
+  .wb-tab.is-active span:not(.wb-dot):not(.wb-badge) {
+    display: inline;
+  }
+
+  .wb-pdf,
+  .wb-email {
+    height: 480px;
+  }
+
+  .wb-savebar {
+    bottom: 0;
+    border-radius: 0;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .wb-image {
+    flex-direction: column;
+  }
+
+  .wb-image__preview {
+    width: 100%;
+  }
+}

@@ -1,0 +1,20 @@
+<pb-activity-page [icon]="mine ? 'fa-regular fa-eye' : 'fa-solid fa-user-clock'"
+  [title]="mine ? 'Profiles I Viewed' : 'Who Viewed My Profile'"
+  [lead]="mine ? 'Revisit the profiles you have recently explored.' : 'Discover members who have viewed your profile.'"
+  [state]="state" [count]="rows.length"
+  [emptyIcon]="mine ? 'fa-regular fa-eye' : 'fa-solid fa-user-clock'"
+  [emptyTitle]="mine ? 'No viewed profiles yet' : 'No profile visits yet'"
+  [emptyText]="mine ? 'You haven’t viewed any profiles yet. Explore matches to find your perfect partner.' : 'No profile visits to display yet.'"
+  emptyLink="/v1/search_match" emptyLinkLabel="Explore matches" (retry)="load()">
+
+  <pb-member-card *ngFor="let r of rows; trackBy: trackById" [memberId]="r.id" [summary]="summaries[r.id]"
+    [imageFile]="r.image" [activity]="r.activity" [activityIcon]="mine ? 'fa-regular fa-eye' : 'fa-solid fa-user-clock'">
+    <ng-container pbCardActions>
+      <button type="button" class="pb-btn pb-btn--secondary pb-btn--icon" (click)="message(r.id)"
+        [attr.aria-label]="'Send message to ' + r.id" title="Send message">
+        <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
+      </button>
+      <a class="pb-btn pb-btn--primary" [routerLink]="'/v1/member-profile/' + r.id">View profile</a>
+    </ng-container>
+  </pb-member-card>
+</pb-activity-page>

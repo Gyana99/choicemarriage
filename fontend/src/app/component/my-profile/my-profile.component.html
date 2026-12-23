@@ -1,0 +1,779 @@
+<div class="pb-mp">
+  <!-- ======================= PROFILE HEADER ======================= -->
+  <section class="pb-mp-glass pb-mp-head" aria-labelledby="mp-name">
+    <div class="pb-mp-head__avatar">
+      <button type="button" class="pb-mp-avatar" (click)="displayBasic = true"
+        [disabled]="!selecteduploadedFiles.length" [attr.aria-label]="selecteduploadedFiles.length ? 'View your photos' : 'No photos yet'">
+        <img pbFallback="profile" [pbGender]="info.user_gender" [src]="avatarSrc" (error)="onAvatarError()" [alt]="fullName ? fullName + ' profile photo' : 'Profile photo'"
+          width="260" height="260" />
+      </button>
+      <!-- picker for the Upload Photo buttons; the photo is then cropped in the shared cropper -->
+      <input #photoPicker type="file" class="pb-sr-only" accept="image/jpeg,image/png" tabindex="-1" aria-hidden="true"
+        (change)="onPhotoPicked($event)" />
+    </div>
+
+    <div class="pb-mp-head__info">
+      <ng-container *ngIf="!loading || userAllData; else headSkeleton">
+        <h1 id="mp-name" class="pb-mp-head__name">{{ fullName || 'My Profile' }}</h1>
+        <p class="pb-mp-head__id"><i class="fa-solid fa-fingerprint" aria-hidden="true"></i> {{ profile?.profile_id }}</p>
+        <!-- status row: Verified | Private | Public (Private / Public is the privacy switch) -->
+        <div class="pb-mp-head__facts">
+          <span *ngIf="verificationStatus" class="pb-mp-fact pb-mp-status"
+            [class.is-ok]="verificationStatus === 'Approved'" [class.is-wait]="verificationStatus !== 'Approved'">
+            <i class="fa-solid" [ngClass]="verificationStatus === 'Approved' ? 'fa-circle-check' : 'fa-hourglass-half'" aria-hidden="true"></i>
+            <ng-container *ngIf="verificationStatus === 'Approved'; else verWait">Verified<span class="pb-mp-fact__more"> profile</span></ng-container>
+            <ng-template #verWait>{{ 'Verification ' + (verificationStatus | lowercase) }}</ng-template>
+          </span>
+          <ng-container *ngIf="user_privacystatu">
+            <button type="button" class="pb-mp-fact pb-mp-privacy" [class.is-on]="user_privacystatu === 'private'"
+              [attr.aria-pressed]="user_privacystatu === 'private'" (click)="setPrivacy('private')"
+              [title]="user_privacystatu === 'private' ? 'Your profile is private' : 'Make your profile private'">
+              <i class="fa-solid fa-lock" aria-hidden="true"></i> Private<span class="pb-mp-fact__more"> profile</span>
+            </button>
+            <button type="button" class="pb-mp-fact pb-mp-privacy" [class.is-on]="user_privacystatu !== 'private'"
+              [attr.aria-pressed]="user_privacystatu !== 'private'" (click)="setPrivacy('public')"
+              [title]="user_privacystatu !== 'private' ? 'Your profile is public' : 'Make your profile public'">
+              <i class="fa-solid fa-globe" aria-hidden="true"></i> Public<span class="pb-mp-fact__more"> profile</span>
+            </button>
+          </ng-container>
+        </div>
+      </ng-container>
+      <ng-template #headSkeleton>
+        <div class="pb-skeleton" style="height: 28px; width: 60%"></div>
+        <div class="pb-skeleton mt-2" style="height: 14px; width: 35%"></div>
+        <div class="pb-skeleton mt-3" style="height: 30px; width: 80%"></div>
+      </ng-template>
+    </div>
+
+    <!-- Completion (same calculation as the header drawer) -->
+    <div class="pb-mp-head__progress" *ngIf="userAllData" [style.--mp-bar]="completionColor">
+      <div class="pb-mp-progress__label">
+        <span>Profile completion</span><strong>{{ completion.percent }}%</strong>
+      </div>
+      <div class="pb-mp-progress" role="progressbar" aria-label="Profile completion"
+        [attr.aria-valuenow]="completion.percent" aria-valuemin="0" aria-valuemax="100">
+        <span [style.transform]="'translateX(' + (completion.percent - 100) + '%)'"></span>
+      </div>
+      <div class="pb-mp-missing" *ngIf="completion.missing.length">
+        <span class="pb-mp-missing__title">Complete next:</span>
+        <ng-container *ngFor="let m of completion.missing">
+          <a *ngIf="m.route && m.key !== 'preferences'; else jump" class="pb-mp-missing__item" [routerLink]="m.route">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> {{ m.label }}
+          </a>
+          <ng-template #jump>
+            <button type="button" class="pb-mp-missing__item" (click)="scrollTo(m.key)">
+              <i class="fa-solid fa-plus" aria-hidden="true"></i> {{ m.label }}
+            </button>
+          </ng-template>
+        </ng-container>
+      </div>
+    </div>
+
+    <div class="pb-mp-head__actions">
+      <button type="button" class="pb-btn pb-btn--primary pb-btn--sm pb-mp-act pb-mp-act--main" (click)="openPhotoUpload()">
+        <i class="fa-solid fa-camera" aria-hidden="true"></i><span>Upload Photo</span>
+      </button>
+      <a class="pb-btn pb-btn--sm pb-mp-act" routerLink="/v1/upload_photo">
+        <i class="fa-regular fa-images" aria-hidden="true"></i><span>Manage Photos</span>
+      </a>
+      <a class="pb-btn pb-btn--sm pb-mp-act" routerLink="/v1/upload_id_proof">
+        <i class="fa-regular fa-id-badge" aria-hidden="true"></i><span>ID Proof</span>
+      </a>
+      <a class="pb-btn pb-btn--sm pb-mp-act" routerLink="/v1/upload-horoscope">
+        <i class="fa-solid fa-star" aria-hidden="true"></i><span>Horoscope</span>
+      </a>
+      <a class="pb-btn pb-btn--sm pb-mp-act" routerLink="/v1/upload_payment_slip">
+        <i class="fa-solid fa-money-bill" aria-hidden="true"></i><span>Income Proof</span>
+      </a>
+    </div>
+  </section>
+
+  <div class="pb-empty mt-3" *ngIf="loadError">
+    <span class="pb-empty__icon" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></span>
+    <h3>We couldn't load your profile</h3>
+    <p>Please check your connection and try again.</p>
+    <button type="button" class="pb-btn pb-btn--primary pb-btn--sm mt-1" (click)="loadProfile()">Try again</button>
+  </div>
+
+  <!-- ======================= TABS ======================= -->
+  <nav class="pb-mp-tabs" aria-label="Profile sections">
+    <div class="pb-mp-tabs__track" role="tablist" (keydown)="onTabKey($event)">
+      <button type="button" role="tab" id="mp-tab-basic" class="pb-mp-tabs__item" aria-controls="mp-panel-basic"
+        [class.is-active]="activeTab === 'basic'" [attr.aria-selected]="activeTab === 'basic'"
+        [tabindex]="activeTab === 'basic' ? 0 : -1" (click)="selectTab('basic')">
+        <i class="fa-regular fa-id-card" aria-hidden="true"></i><span>Basic Information</span>
+      </button>
+      <button type="button" role="tab" id="mp-tab-preferences" class="pb-mp-tabs__item" aria-controls="mp-panel-preferences"
+        [class.is-active]="activeTab === 'preferences'" [attr.aria-selected]="activeTab === 'preferences'"
+        [tabindex]="activeTab === 'preferences' ? 0 : -1" (click)="selectTab('preferences')">
+        <i class="fa-regular fa-heart" aria-hidden="true"></i><span>Partner Preferences</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Reusable view row -->
+  <ng-template #row let-label="label" let-value="value">
+    <div class="pb-mp-dl__row">
+      <dt>{{ label }}</dt>
+      <dd [class.is-empty]="!value">{{ value || 'Not provided' }}</dd>
+    </div>
+  </ng-template>
+
+  <!-- Reusable section header -->
+  <ng-template #secHead let-key="key" let-title="title" let-icon="icon" let-editable="editable">
+    <header class="pb-mp-sec__head">
+      <h2><span class="pb-mp-sec__icon" aria-hidden="true"><i [class]="icon"></i></span>{{ title }}</h2>
+      <span class="pb-badge pb-badge--muted" *ngIf="userAllData && !isSectionDone(key)">Incomplete</span>
+      <button type="button" class="pb-btn pb-btn--outline pb-btn--sm pb-mp-sec__edit"
+        *ngIf="editable && editing !== key" (click)="startEdit(key)" [disabled]="loading"
+        [attr.aria-label]="'Edit ' + title">
+        <i class="fa-solid fa-pen" aria-hidden="true"></i> Edit
+      </button>
+    </header>
+  </ng-template>
+
+  <!-- Reusable Save / Cancel bar -->
+  <ng-template #actions let-key="key">
+    <div class="pb-mp-actions">
+      <button type="button" class="pb-btn pb-btn--secondary" (click)="cancelEdit(key)" [disabled]="saving === key">Cancel</button>
+      <button type="submit" class="pb-btn pb-btn--primary" [class.is-loading]="saving === key"
+        [disabled]="!!saving" [attr.aria-busy]="saving === key">Save Changes</button>
+    </div>
+  </ng-template>
+
+  <div id="mp-panel-basic" class="pb-mp-panel" role="tabpanel" aria-labelledby="mp-tab-basic" [hidden]="activeTab !== 'basic'">
+    <!-- ======================= 1. BASIC ======================= -->
+    <section id="sec-basic" class="pb-mp-glass pb-mp-sec" [class.is-editing]="editing === 'basic'">
+      <ng-container *ngTemplateOutlet="secHead; context: { key: 'basic', title: 'Basic Information', icon: 'fa-regular fa-id-card', editable: true }"></ng-container>
+
+      <dl class="pb-mp-dl" *ngIf="editing !== 'basic'">
+        <ng-container *ngTemplateOutlet="row; context: { label: 'First name', value: show(basicDetailsForm.value.user_fname) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Last name', value: show(basicDetailsForm.value.user_lname) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Date of birth', value: basicDetailsForm.value.user_dob && basicDetailsForm.value.user_dob !== 'Invalid date' ? (basicDetailsForm.value.user_dob | date: 'd MMM yyyy') : '' }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Profile created for', value: show(basicDetailsForm.value.user_profileType) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Gender', value: show(basicDetailsForm.value.user_gender) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Marital status', value: show(basicDetailsForm.value.user_marital_status) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Mother tongue', value: show(basicDetailsForm.value.user_mother_toungh) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Mobile number', value: show(basicDetailsForm.value.user_phone_no) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'WhatsApp number', value: show(basicDetailsForm.value.user_whatsapp_no) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Email', value: show(basicDetailsForm.value.user_email) }"></ng-container>
+      </dl>
+
+      <form *ngIf="editing === 'basic'" class="pb-mp-form" [formGroup]="basicDetailsForm" (ngSubmit)="save('basic')" novalidate>
+        <div class="row g-3">
+          <div class="col-12 col-md-6 pb-f">
+            <label class="form-label" for="mp-fname">First name <span class="pb-req">*</span></label>
+            <input id="mp-fname" class="form-control" formControlName="user_fname" autocomplete="given-name" placeholder="First name" />
+            <div class="pb-error" role="alert" *ngIf="err(basicDetailsForm, 'user_fname')">First name is required.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f">
+            <label class="form-label" for="mp-lname">Last name <span class="pb-req">*</span></label>
+            <input id="mp-lname" class="form-control" formControlName="user_lname" autocomplete="family-name" placeholder="Last name" />
+            <div class="pb-error" role="alert" *ngIf="err(basicDetailsForm, 'user_lname')">Last name is required.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f">
+            <label class="form-label" for="mp-dob">Date of birth <span class="pb-req">*</span></label>
+            <input id="mp-dob" class="form-control" type="date" formControlName="user_dob" />
+            <div class="pb-error" role="alert" *ngIf="err(basicDetailsForm, 'user_dob')">Date of birth is required.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f">
+            <label class="form-label" for="mp-ptype">Profile created for <span class="pb-req">*</span></label>
+            <select id="mp-ptype" class="form-control" formControlName="user_profileType">
+              <option value="" hidden>Select</option>
+              <option *ngFor="let o of profileOptions" [value]="o">{{ o }}</option>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(basicDetailsForm, 'user_profileType')">Please select who this profile is for.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f">
+            <label class="form-label" for="mp-marital">Marital status <span class="pb-req">*</span></label>
+            <select id="mp-marital" class="form-control" formControlName="user_marital_status">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of maritalOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(basicDetailsForm, 'user_marital_status')">Marital status is required.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f">
+            <label class="form-label" for="mp-mt">Mother tongue <span class="pb-req">*</span></label>
+            <select id="mp-mt" class="form-control" formControlName="user_mother_toungh">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of motherTounghOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(basicDetailsForm, 'user_mother_toungh')">Mother tongue is required.</div>
+          </div>
+
+          <!-- Verified fields: change goes through admin approval (existing flow) -->
+          <div class="col-12">
+            <fieldset class="pb-subgroup">
+              <legend class="form-label">Verified details <span class="pb-hint d-inline">— changes are reviewed by our team</span></legend>
+              <div class="row g-3">
+                <div class="col-12 col-md-6 pb-f" *ngFor="let v of [
+                    { id: 'mp-gender', label: 'Gender', ctrl: 'user_gender', flags: [true, false, false, false] },
+                    { id: 'mp-phone', label: 'Mobile number', ctrl: 'user_phone_no', flags: [false, true, false, false] },
+                    { id: 'mp-wa', label: 'WhatsApp number', ctrl: 'user_whatsapp_no', flags: [false, false, true, false] },
+                    { id: 'mp-email', label: 'Email', ctrl: 'user_email', flags: [false, false, false, true] }
+                  ]">
+                  <label class="form-label" [attr.for]="v.id">{{ v.label }}</label>
+                  <div class="pb-mp-locked">
+                    <input [id]="v.id" class="form-control" [formControlName]="v.ctrl" readonly />
+                    <button type="button" class="pb-btn pb-btn--outline pb-btn--sm"
+                      (click)="adminApprove(appservices.authStatus.profile_id, basicDetailsForm.get(v.ctrl)?.value, v.flags[0], v.flags[1], v.flags[2], v.flags[3])">
+                      Request change
+                    </button>
+                  </div>
+                  <div class="pb-mp-request" *ngIf="changeOf(v.ctrl) as cr" [ngClass]="'is-' + cr.state">
+                    <span class="pb-mp-request__badge">{{ requestStateLabel[cr.state] }}</span>
+                    <span *ngIf="cr.state === 'pending'">Requested: <b>{{ cr.code ? '+' + cr.code + ' ' : '' }}{{ cr.requested }}</b>{{ cr.submittedAt ? ' · ' + (cr.submittedAt | date: 'd MMM y') : '' }}</span>
+                    <span *ngIf="cr.state === 'rejected'">{{ cr.requested }} — {{ cr.note || 'no reason given' }}</span>
+                    <span *ngIf="cr.state === 'approved'">Changed{{ cr.reviewedAt ? ' on ' + (cr.reviewedAt | date: 'd MMM y') : '' }}</span>
+                  </div>
+                  <div class="pb-error" role="alert" *ngIf="v.ctrl === 'user_whatsapp_no' && err(basicDetailsForm, 'user_whatsapp_no')">
+                    Enter a valid 10-digit WhatsApp number.
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+        <ng-container *ngTemplateOutlet="actions; context: { key: 'basic' }"></ng-container>
+      </form>
+    </section>
+
+    <!-- ======================= 2. RELIGION ======================= -->
+    <section id="sec-religion" class="pb-mp-glass pb-mp-sec" [class.is-editing]="editing === 'religion'">
+      <ng-container *ngTemplateOutlet="secHead; context: { key: 'religion', title: 'Religion & Community', icon: 'fa-solid fa-hands-praying', editable: true }"></ng-container>
+      <dl class="pb-mp-dl" *ngIf="editing !== 'religion'">
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Religion', value: show(user_religionDetailsForm.value.user_religion) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Caste', value: show(user_religionDetailsForm.value.user_caste) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Sub-caste', value: show(user_religionDetailsForm.value.user_subcaste) }"></ng-container>
+      </dl>
+      <form *ngIf="editing === 'religion'" class="pb-mp-form" [formGroup]="user_religionDetailsForm" (ngSubmit)="save('religion')" novalidate>
+        <div class="row g-3">
+          <div class="col-12 col-md-4 pb-f">
+            <label class="form-label" for="mp-religion">Religion <span class="pb-req">*</span></label>
+            <select id="mp-religion" class="form-control" formControlName="user_religion">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of religionOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(user_religionDetailsForm, 'user_religion')">Religion is required.</div>
+          </div>
+          <div class="col-12 col-md-4 pb-f">
+            <label class="form-label" for="mp-caste">Caste <span class="pb-req">*</span></label>
+            <select id="mp-caste" class="form-control" formControlName="user_caste" (change)="onCasteChange()">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of religionCasteOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(user_religionDetailsForm, 'user_caste')">Caste is required.</div>
+          </div>
+          <div class="col-12 col-md-4 pb-f">
+            <label class="form-label" for="mp-subcaste">Sub-caste <span class="pb-req">*</span></label>
+            <select id="mp-subcaste" class="form-control" formControlName="user_subcaste">
+              <option value="" hidden>{{ user_religionDetailsForm.value.user_caste ? 'Select' : 'Select caste first' }}</option>
+              <ng-container *ngFor="let o of religionSubcasteOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(user_religionDetailsForm, 'user_subcaste')">Sub-caste is required.</div>
+          </div>
+        </div>
+        <ng-container *ngTemplateOutlet="actions; context: { key: 'religion' }"></ng-container>
+      </form>
+    </section>
+
+    <!-- ======================= 3. EDUCATION ======================= -->
+    <section id="sec-education" class="pb-mp-glass pb-mp-sec" [class.is-editing]="editing === 'education'">
+      <ng-container *ngTemplateOutlet="secHead; context: { key: 'education', title: 'Education & Career', icon: 'fa-solid fa-graduation-cap', editable: true }"></ng-container>
+      <dl class="pb-mp-dl" *ngIf="editing !== 'education'">
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Highest education', value: show(education_occupationDetailsForm.value.user_highest_education) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Additional degree', value: show(education_occupationDetailsForm.value.user_additional_education) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Occupation', value: show(education_occupationDetailsForm.value.user_occupation) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Employed in', value: show(education_occupationDetailsForm.value.user_employed_In) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Designation', value: show(education_occupationDetailsForm.value.user_deg) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Occupation details', value: show(education_occupationDetailsForm.value.user_occupation_details) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Work location', value: show(education_occupationDetailsForm.value.user_occupation_location) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Annual income', value: label(anualIncomeOptions, education_occupationDetailsForm.value.user_anual_income) }"></ng-container>
+      </dl>
+      <form *ngIf="editing === 'education'" class="pb-mp-form" [formGroup]="education_occupationDetailsForm" (ngSubmit)="save('education')" novalidate>
+        <div class="row g-3">
+          <div class="col-12 col-md-6 pb-f">
+            <label class="form-label" for="mp-hedu">Highest education <span class="pb-req">*</span></label>
+            <select id="mp-hedu" class="form-control" formControlName="user_highest_education">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of aducationalOptions1"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(education_occupationDetailsForm, 'user_highest_education')">Highest education is required.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f">
+            <label class="form-label" for="mp-adeg">Additional degree <span class="pb-mp-optional">(optional)</span></label>
+            <select id="mp-adeg" class="form-control" formControlName="user_additional_education">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of aducationalOptions2"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+          </div>
+          <div class="col-12 col-md-6 pb-f">
+            <label class="form-label" for="mp-occ">Occupation <span class="pb-req">*</span></label>
+            <select id="mp-occ" class="form-control" formControlName="user_occupation">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of ocupationOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(education_occupationDetailsForm, 'user_occupation')">Occupation is required.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f" *ngIf="!workHidden()">
+            <label class="form-label" for="mp-emp">Employed in <span class="pb-req" *ngIf="eduRequired('user_employed_In')">*</span></label>
+            <select id="mp-emp" class="form-control" formControlName="user_employed_In">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of employeeInOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(education_occupationDetailsForm, 'user_employed_In')">Employed in is required.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f" *ngIf="!workHidden()">
+            <label class="form-label" for="mp-deg">Designation <span class="pb-req" *ngIf="eduRequired('user_deg')">*</span></label>
+            <select id="mp-deg" class="form-control" formControlName="user_deg">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of degOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(education_occupationDetailsForm, 'user_deg')">Designation is required.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f" *ngIf="!workHidden()">
+            <label class="form-label" for="mp-income">Annual income <span class="pb-req" *ngIf="eduRequired('user_anual_income')">*</span></label>
+            <select id="mp-income" class="form-control" formControlName="user_anual_income">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of anualIncomeOptions"><option *ngIf="o" [value]="o.value">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(education_occupationDetailsForm, 'user_anual_income')">Annual income is required.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f" *ngIf="!workHidden()">
+            <label class="form-label" for="mp-occd">Occupation details <span class="pb-req" *ngIf="eduRequired('user_occupation_details')">*</span></label>
+            <input id="mp-occd" class="form-control" formControlName="user_occupation_details" placeholder="Details of job / business" />
+            <div class="pb-error" role="alert" *ngIf="err(education_occupationDetailsForm, 'user_occupation_details')">Occupation details are required.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f" *ngIf="!workHidden()">
+            <label class="form-label" for="mp-occl">Work location <span class="pb-req" *ngIf="eduRequired('user_occupation_location')">*</span></label>
+            <input id="mp-occl" class="form-control" formControlName="user_occupation_location" placeholder="City / place of work" />
+            <div class="pb-error" role="alert" *ngIf="err(education_occupationDetailsForm, 'user_occupation_location')">Work location is required.</div>
+          </div>
+        </div>
+        <ng-container *ngTemplateOutlet="actions; context: { key: 'education' }"></ng-container>
+      </form>
+    </section>
+
+    <!-- ======================= 4. LOCATION ======================= -->
+    <section id="sec-location" class="pb-mp-glass pb-mp-sec" [class.is-editing]="editing === 'location'">
+      <ng-container *ngTemplateOutlet="secHead; context: { key: 'location', title: 'Location', icon: 'fa-solid fa-location-dot', editable: true }"></ng-container>
+      <dl class="pb-mp-dl" *ngIf="editing !== 'location'">
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Current address', value: show(locationDetailsForm.value.user_Address) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Current city', value: join(locationDetailsForm.value.user_city, locationDetailsForm.value.user_state, locationDetailsForm.value.user_country) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Permanent address same as current', value: show(locationDetailsForm.value.user_current_and_permanent_address_same) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Permanent address', value: show(locationDetailsForm.value.user_Permanent_Address) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Permanent city', value: join(locationDetailsForm.value.user_Permanent_city, locationDetailsForm.value.user_Permanent_state, locationDetailsForm.value.user_Permanent_country) }"></ng-container>
+      </dl>
+      <form *ngIf="editing === 'location'" class="pb-mp-form" [formGroup]="locationDetailsForm" (ngSubmit)="save('location')" novalidate>
+        <div class="row g-3">
+          <div class="col-12">
+            <fieldset class="pb-subgroup">
+              <legend class="form-label">Current address</legend>
+              <div class="row g-3">
+                <div class="col-12 pb-f">
+                  <label class="form-label" for="mp-addr">Address</label>
+                  <textarea id="mp-addr" class="form-control" rows="3" formControlName="user_Address" placeholder="House, street, area"></textarea>
+                </div>
+                <div class="col-12 col-md-4 pb-f">
+                  <label class="form-label" for="mp-country">Country <span class="pb-req">*</span></label>
+                  <select id="mp-country" class="form-control" formControlName="user_country" (change)="onCountryChange()">
+                    <option value="" hidden>Select</option>
+                    <ng-container *ngFor="let o of countryOption"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+                  </select>
+                  <div class="pb-error" role="alert" *ngIf="err(locationDetailsForm, 'user_country')">Country is required.</div>
+                </div>
+                <div class="col-12 col-md-4 pb-f">
+                  <label class="form-label" for="mp-state">State <span class="pb-req">*</span></label>
+                  <select id="mp-state" class="form-control" formControlName="user_state" (change)="onStateChange()">
+                    <option value="" hidden>{{ locationDetailsForm.value.user_country ? 'Select' : 'Select country first' }}</option>
+                    <ng-container *ngFor="let o of stateOption"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+                  </select>
+                  <div class="pb-error" role="alert" *ngIf="err(locationDetailsForm, 'user_state')">State is required.</div>
+                </div>
+                <div class="col-12 col-md-4 pb-f">
+                  <label class="form-label" for="mp-city">City <span class="pb-req">*</span></label>
+                  <select id="mp-city" class="form-control" formControlName="user_city">
+                    <option value="" hidden>{{ locationDetailsForm.value.user_state ? 'Select' : 'Select state first' }}</option>
+                    <ng-container *ngFor="let o of cityOption"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+                  </select>
+                  <div class="pb-error" role="alert" *ngIf="err(locationDetailsForm, 'user_city')">City is required.</div>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="col-12 pb-f">
+            <label class="form-label" id="mp-same-label">Is your permanent address the same as current? <span class="pb-req">*</span></label>
+            <mat-radio-group class="small-radio" aria-labelledby="mp-same-label" formControlName="user_current_and_permanent_address_same"
+              (change)="onAddressSameChange()">
+              <mat-radio-button value="Yes">Yes</mat-radio-button>
+              <mat-radio-button value="No">No</mat-radio-button>
+            </mat-radio-group>
+          </div>
+
+          <div class="col-12">
+            <fieldset class="pb-subgroup">
+              <legend class="form-label">Permanent address</legend>
+              <div class="row g-3">
+                <div class="col-12 pb-f">
+                  <label class="form-label" for="mp-paddr">Address</label>
+                  <textarea id="mp-paddr" class="form-control" rows="3" formControlName="user_Permanent_Address" placeholder="House, street, area"></textarea>
+                </div>
+                <div class="col-12 col-md-4 pb-f">
+                  <label class="form-label" for="mp-pcountry">Country <span class="pb-req">*</span></label>
+                  <select id="mp-pcountry" class="form-control" formControlName="user_Permanent_country" (change)="onCountryChange(true)">
+                    <option value="" hidden>Select</option>
+                    <ng-container *ngFor="let o of countryOption"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+                  </select>
+                  <div class="pb-error" role="alert" *ngIf="err(locationDetailsForm, 'user_Permanent_country')">Country is required.</div>
+                </div>
+                <div class="col-12 col-md-4 pb-f">
+                  <label class="form-label" for="mp-pstate">State <span class="pb-req">*</span></label>
+                  <select id="mp-pstate" class="form-control" formControlName="user_Permanent_state" (change)="onStateChange(true)">
+                    <option value="" hidden>{{ locationDetailsForm.value.user_Permanent_country ? 'Select' : 'Select country first' }}</option>
+                    <ng-container *ngFor="let o of stateOption1"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+                  </select>
+                  <div class="pb-error" role="alert" *ngIf="err(locationDetailsForm, 'user_Permanent_state')">State is required.</div>
+                </div>
+                <div class="col-12 col-md-4 pb-f">
+                  <label class="form-label" for="mp-pcity">City <span class="pb-req">*</span></label>
+                  <select id="mp-pcity" class="form-control" formControlName="user_Permanent_city">
+                    <option value="" hidden>{{ locationDetailsForm.value.user_Permanent_state ? 'Select' : 'Select state first' }}</option>
+                    <ng-container *ngFor="let o of cityOption1"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+                  </select>
+                  <div class="pb-error" role="alert" *ngIf="err(locationDetailsForm, 'user_Permanent_city')">City is required.</div>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+        <ng-container *ngTemplateOutlet="actions; context: { key: 'location' }"></ng-container>
+      </form>
+    </section>
+
+    <!-- ======================= 5. FAMILY ======================= -->
+    <section id="sec-family" class="pb-mp-glass pb-mp-sec" [class.is-editing]="editing === 'family'">
+      <ng-container *ngTemplateOutlet="secHead; context: { key: 'family', title: 'Family Details', icon: 'fa-solid fa-people-roof', editable: true }"></ng-container>
+      <dl class="pb-mp-dl" *ngIf="editing !== 'family'">
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Family type', value: show(userFamilyDetailsForm.value.user_family_type) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Family values', value: show(userFamilyDetailsForm.value.user_family_value) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Family status', value: label(familystatusOptions, userFamilyDetailsForm.value.user_family_status) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Father\'s name', value: show(userFamilyDetailsForm.value.user_father_name) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Father\'s occupation', value: show(userFamilyDetailsForm.value.user_father_occupation) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Mother\'s name', value: show(userFamilyDetailsForm.value.user_mother_name) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Mother\'s occupation', value: show(userFamilyDetailsForm.value.user_mothers_occupation) }"></ng-container>
+      </dl>
+      <!-- Brothers / sisters: four separate counts, two per row (one on mobile), same order as the edit form -->
+      <dl class="pb-mp-dl pb-mp-dl--pairs" *ngIf="editing !== 'family'">
+        <ng-container *ngFor="let s of siblingFields">
+          <ng-container *ngTemplateOutlet="row; context: { label: s.label, value: show(userFamilyDetailsForm.get(s.ctrl)?.value) }"></ng-container>
+        </ng-container>
+      </dl>
+      <form *ngIf="editing === 'family'" class="pb-mp-form" [formGroup]="userFamilyDetailsForm" (ngSubmit)="save('family')" novalidate>
+        <div class="row g-3">
+          <div class="col-12 col-md-4 pb-f">
+            <label class="form-label" for="mp-ftype">Family type <span class="pb-req">*</span></label>
+            <select id="mp-ftype" class="form-control" formControlName="user_family_type">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of familytypeOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(userFamilyDetailsForm, 'user_family_type')">Family type is required.</div>
+          </div>
+          <div class="col-12 col-md-4 pb-f">
+            <label class="form-label" for="mp-fvalue">Family values <span class="pb-req">*</span></label>
+            <select id="mp-fvalue" class="form-control" formControlName="user_family_value">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of familyvalueOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(userFamilyDetailsForm, 'user_family_value')">Family values are required.</div>
+          </div>
+          <div class="col-12 col-md-4 pb-f">
+            <label class="form-label" for="mp-fstatus">Family status <span class="pb-req">*</span></label>
+            <select id="mp-fstatus" class="form-control" formControlName="user_family_status">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of familystatusOptions"><option *ngIf="o" [value]="o.value">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(userFamilyDetailsForm, 'user_family_status')">Family status is required.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f">
+            <label class="form-label" for="mp-father">Father's name <span class="pb-req">*</span></label>
+            <input id="mp-father" class="form-control" formControlName="user_father_name" placeholder="Father's name" />
+            <div class="pb-error" role="alert" *ngIf="err(userFamilyDetailsForm, 'user_father_name')">Father's name is required.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f">
+            <label class="form-label" for="mp-fatherocc">Father's occupation <span class="pb-req">*</span></label>
+            <select id="mp-fatherocc" class="form-control" formControlName="user_father_occupation">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of fathersoc"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(userFamilyDetailsForm, 'user_father_occupation')">Father's occupation is required.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f">
+            <label class="form-label" for="mp-mother">Mother's name <span class="pb-req">*</span></label>
+            <input id="mp-mother" class="form-control" formControlName="user_mother_name" placeholder="Mother's name" />
+            <div class="pb-error" role="alert" *ngIf="err(userFamilyDetailsForm, 'user_mother_name')">Mother's name is required.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f">
+            <label class="form-label" for="mp-motherocc">Mother's occupation <span class="pb-req">*</span></label>
+            <select id="mp-motherocc" class="form-control" formControlName="user_mothers_occupation">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of mothersac"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(userFamilyDetailsForm, 'user_mothers_occupation')">Mother's occupation is required.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f" *ngFor="let s of siblingFields">
+            <label class="form-label" [attr.for]="s.id">{{ s.label }} <span class="pb-req">*</span></label>
+            <input [id]="s.id" type="number" class="form-control" [formControlName]="s.ctrl" min="0" step="1"
+              inputmode="numeric" placeholder="0" (keydown)="wholeNumberKey($event)" />
+            <div class="pb-error" role="alert" *ngIf="err(userFamilyDetailsForm, s.ctrl)">
+              {{ userFamilyDetailsForm.get(s.ctrl)?.hasError('required') ? s.label + ' is required.' : 'Enter a whole number, 0 or more.' }}
+            </div>
+          </div>
+        </div>
+        <ng-container *ngTemplateOutlet="actions; context: { key: 'family' }"></ng-container>
+      </form>
+    </section>
+
+    <!-- ======================= 6. PHYSICAL ======================= -->
+    <section id="sec-physical" class="pb-mp-glass pb-mp-sec" [class.is-editing]="editing === 'physical'">
+      <ng-container *ngTemplateOutlet="secHead; context: { key: 'physical', title: 'Physical Details', icon: 'fa-solid fa-ruler-vertical', editable: true }"></ng-container>
+      <dl class="pb-mp-dl" *ngIf="editing !== 'physical'">
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Height', value: label(heightOptions, physicalDeatilsForm.value.user_height) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Weight', value: show(physicalDeatilsForm.value.user_weight) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Body type', value: show(physicalDeatilsForm.value.user_body_type) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Complexion', value: show(physicalDeatilsForm.value.user_complextion) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Physical status', value: show(physicalDeatilsForm.value.user_physical_status) }"></ng-container>
+      </dl>
+      <form *ngIf="editing === 'physical'" class="pb-mp-form" [formGroup]="physicalDeatilsForm" (ngSubmit)="save('physical')" novalidate>
+        <div class="row g-3">
+          <div class="col-12 col-md-6 pb-f">
+            <label class="form-label" for="mp-height">Height <span class="pb-req">*</span></label>
+            <select id="mp-height" class="form-control" formControlName="user_height">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of heightOptions"><option *ngIf="o" [value]="o.value">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(physicalDeatilsForm, 'user_height')">Height is required.</div>
+          </div>
+          <div class="col-12 col-md-6 pb-f">
+            <label class="form-label" for="mp-weight">Weight <span class="pb-req">*</span></label>
+            <select id="mp-weight" class="form-control" formControlName="user_weight">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of weightOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(physicalDeatilsForm, 'user_weight')">Weight is required.</div>
+          </div>
+          <div class="col-12 col-md-4 pb-f">
+            <label class="form-label" for="mp-body">Body type <span class="pb-req">*</span></label>
+            <select id="mp-body" class="form-control" formControlName="user_body_type">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of bodyTpeOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(physicalDeatilsForm, 'user_body_type')">Body type is required.</div>
+          </div>
+          <div class="col-12 col-md-4 pb-f">
+            <label class="form-label" for="mp-compl">Complexion <span class="pb-req">*</span></label>
+            <select id="mp-compl" class="form-control" formControlName="user_complextion">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of ComplextionOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(physicalDeatilsForm, 'user_complextion')">Complexion is required.</div>
+          </div>
+          <div class="col-12 col-md-4 pb-f">
+            <label class="form-label" for="mp-pstatus">Physical status <span class="pb-req">*</span></label>
+            <select id="mp-pstatus" class="form-control" formControlName="user_physical_status">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of physicalStatusOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(physicalDeatilsForm, 'user_physical_status')">Physical status is required.</div>
+          </div>
+        </div>
+        <ng-container *ngTemplateOutlet="actions; context: { key: 'physical' }"></ng-container>
+      </form>
+    </section>
+
+    <!-- ======================= 7. LIFESTYLE ======================= -->
+    <section id="sec-lifestyle" class="pb-mp-glass pb-mp-sec" [class.is-editing]="editing === 'lifestyle'">
+      <ng-container *ngTemplateOutlet="secHead; context: { key: 'lifestyle', title: 'Lifestyle', icon: 'fa-solid fa-leaf', editable: true }"></ng-container>
+      <dl class="pb-mp-dl" *ngIf="editing !== 'lifestyle'">
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Diet', value: show(habitHobbiesForm.value.user_diet) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Smoking', value: show(habitHobbiesForm.value.user_smoking) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Drinking', value: show(habitHobbiesForm.value.user_drinking) }"></ng-container>
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Hobbies & interests', value: show(habitHobbiesForm.value.user_like) }"></ng-container>
+      </dl>
+      <form *ngIf="editing === 'lifestyle'" class="pb-mp-form" [formGroup]="habitHobbiesForm" (ngSubmit)="save('lifestyle')" novalidate>
+        <div class="row g-3">
+          <div class="col-12 col-md-4 pb-f">
+            <label class="form-label" for="mp-diet">Diet <span class="pb-req">*</span></label>
+            <select id="mp-diet" class="form-control" formControlName="user_diet">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of dietOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(habitHobbiesForm, 'user_diet')">Diet is required.</div>
+          </div>
+          <div class="col-12 col-md-4 pb-f">
+            <label class="form-label" for="mp-smoke">Smoking <span class="pb-req">*</span></label>
+            <select id="mp-smoke" class="form-control" formControlName="user_smoking">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of smokingOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(habitHobbiesForm, 'user_smoking')">Smoking is required.</div>
+          </div>
+          <div class="col-12 col-md-4 pb-f">
+            <label class="form-label" for="mp-drink">Drinking <span class="pb-req">*</span></label>
+            <select id="mp-drink" class="form-control" formControlName="user_drinking">
+              <option value="" hidden>Select</option>
+              <ng-container *ngFor="let o of drinkOptions"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(habitHobbiesForm, 'user_drinking')">Drinking is required.</div>
+          </div>
+          <div class="col-12 pb-f">
+            <label class="form-label" for="mp-like">Hobbies &amp; interests <span class="pb-req">*</span></label>
+            <select id="mp-like" class="form-control" formControlName="user_like">
+              <option value="" hidden>Select</option>
+              <option *ngIf="unlistedLike" [value]="unlistedLike">{{ unlistedLike }}</option>
+              <ng-container *ngFor="let o of likeOption"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+            </select>
+            <div class="pb-error" role="alert" *ngIf="err(habitHobbiesForm, 'user_like')">Hobbies &amp; interests are required.</div>
+          </div>
+        </div>
+        <ng-container *ngTemplateOutlet="actions; context: { key: 'lifestyle' }"></ng-container>
+      </form>
+    </section>
+
+    <!-- ======================= 8. HOROSCOPE ======================= -->
+    <section id="sec-horoscope" class="pb-mp-glass pb-mp-sec" [class.is-editing]="editing === 'horoscope'">
+      <ng-container *ngTemplateOutlet="secHead; context: { key: 'horoscope', title: 'Horoscope', icon: 'fa-solid fa-moon', editable: true }"></ng-container>
+      <dl class="pb-mp-dl" *ngIf="editing !== 'horoscope'">
+        <ng-container *ngTemplateOutlet="row; context: { label: 'Horoscope', value: show(horoscopeForm.value.user_horoscope) }"></ng-container>
+        <ng-container *ngIf="horoscopeForm.value.user_horoscope === 'Yes'">
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Mangalik', value: show(horoscopeForm.value.user_mangalik) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Rashi', value: label(zodiacsOptions, horoscopeForm.value.user_zodiacs, 'name', 'display') }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Nakshatra', value: show(horoscopeForm.value.user_nakhyatra) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Gotra', value: show(horoscopeForm.value.user_gotra) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Time of birth', value: show(horoscopeForm.value.user_dateoftime) }"></ng-container>
+          <ng-container *ngTemplateOutlet="row; context: { label: 'Place of birth', value: show(horoscopeForm.value.user_dateofplace) }"></ng-container>
+        </ng-container>
+      </dl>
+      <form *ngIf="editing === 'horoscope'" class="pb-mp-form" [formGroup]="horoscopeForm" (ngSubmit)="save('horoscope')" novalidate>
+        <div class="row g-3">
+          <div class="col-12 col-md-6 pb-f">
+            <label class="form-label" id="mp-horo-label">Do you have a horoscope? <span class="pb-req">*</span></label>
+            <mat-radio-group class="small-radio" aria-labelledby="mp-horo-label" formControlName="user_horoscope" (change)="syncHoroscopeValidators()">
+              <mat-radio-button value="Yes">Yes</mat-radio-button>
+              <mat-radio-button value="No">No</mat-radio-button>
+            </mat-radio-group>
+            <div class="pb-error" role="alert" *ngIf="err(horoscopeForm, 'user_horoscope')">Please choose Yes or No.</div>
+          </div>
+          <ng-container *ngIf="horoscopeForm.value.user_horoscope === 'Yes'">
+            <div class="col-12 col-md-6 pb-f">
+              <label class="form-label" id="mp-mangalik-label">Mangalik <span class="pb-req">*</span></label>
+              <mat-radio-group class="small-radio" aria-labelledby="mp-mangalik-label" formControlName="user_mangalik">
+                <mat-radio-button value="Yes">Yes</mat-radio-button>
+                <mat-radio-button value="No">No</mat-radio-button>
+              </mat-radio-group>
+              <div class="pb-error" role="alert" *ngIf="err(horoscopeForm, 'user_mangalik')">Please choose Yes or No.</div>
+            </div>
+            <div class="col-12 col-md-4 pb-f">
+              <label class="form-label" for="mp-rashi">Rashi <span class="pb-req">*</span></label>
+              <select id="mp-rashi" class="form-control" formControlName="user_zodiacs">
+                <option value="" hidden>Select</option>
+                <ng-container *ngFor="let o of zodiacsOptions"><option *ngIf="o" [value]="o.name">{{ o.display || o.name }}</option></ng-container>
+              </select>
+              <div class="pb-error" role="alert" *ngIf="err(horoscopeForm, 'user_zodiacs')">Rashi is required.</div>
+            </div>
+            <div class="col-12 col-md-4 pb-f">
+              <label class="form-label" for="mp-nak">Nakshatra <span class="pb-req">*</span></label>
+              <select id="mp-nak" class="form-control" formControlName="user_nakhyatra">
+                <option value="" hidden>Select</option>
+                <ng-container *ngFor="let o of nakhyatraOption"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+              </select>
+              <div class="pb-error" role="alert" *ngIf="err(horoscopeForm, 'user_nakhyatra')">Nakshatra is required.</div>
+            </div>
+            <div class="col-12 col-md-4 pb-f">
+              <label class="form-label" for="mp-gotra">Gotra <span class="pb-req">*</span></label>
+              <select id="mp-gotra" class="form-control" formControlName="user_gotra">
+                <option value="" hidden>Select</option>
+                <ng-container *ngFor="let o of gotraOption"><option *ngIf="o" [value]="o.name">{{ o.name }}</option></ng-container>
+              </select>
+              <div class="pb-error" role="alert" *ngIf="err(horoscopeForm, 'user_gotra')">Gotra is required.</div>
+            </div>
+            <div class="col-12 col-md-6 pb-f">
+              <label class="form-label" id="my-time-of-birth-label" for="my-time-of-birth">Time of birth <span class="pb-req">*</span></label>
+              <pb-time-picker formControlName="user_dateoftime" inputId="my-time-of-birth" labelledby="my-time-of-birth-label"></pb-time-picker>
+              <div class="pb-error" role="alert" *ngIf="err(horoscopeForm, 'user_dateoftime')">Time of birth is required.</div>
+            </div>
+            <div class="col-12 col-md-6 pb-f">
+              <label class="form-label" for="mp-pob">Place of birth <span class="pb-req">*</span></label>
+              <input id="mp-pob" class="form-control" formControlName="user_dateofplace" placeholder="Town / city of birth" />
+              <div class="pb-error" role="alert" *ngIf="err(horoscopeForm, 'user_dateofplace')">Place of birth is required.</div>
+            </div>
+          </ng-container>
+        </div>
+        <ng-container *ngTemplateOutlet="actions; context: { key: 'horoscope' }"></ng-container>
+      </form>
+    </section>
+
+    <!-- ======================= 9. ABOUT ======================= -->
+    <section id="sec-about" class="pb-mp-glass pb-mp-sec" [class.is-editing]="editing === 'about'">
+      <ng-container *ngTemplateOutlet="secHead; context: { key: 'about', title: 'About Me', icon: 'fa-regular fa-comment-dots', editable: true }"></ng-container>
+      <p class="pb-mp-about" *ngIf="editing !== 'about'" [class.is-empty]="!userAboutDetailsForm.value.user_about">
+        {{ userAboutDetailsForm.value.user_about || 'Tell families a little about yourself — your values, interests and what you are looking for.' }}
+      </p>
+      <form *ngIf="editing === 'about'" class="pb-mp-form" [formGroup]="userAboutDetailsForm" (ngSubmit)="save('about')" novalidate>
+        <div class="pb-f">
+          <div class="pb-mp-about__label">
+            <label class="form-label" for="mp-about">About me <span class="pb-req">*</span></label>
+            <button type="button" class="pb-btn pb-btn--ghost pb-btn--sm" (click)="generateAboutUs()">
+              <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Use a template
+            </button>
+          </div>
+          <textarea id="mp-about" class="form-control" rows="7" formControlName="user_about"
+            placeholder="Write a few lines about yourself"></textarea>
+          <div class="pb-hint">Replace the [bracketed] parts if you use the template.</div>
+          <div class="pb-error" role="alert" *ngIf="err(userAboutDetailsForm, 'user_about')">Please write something about yourself.</div>
+        </div>
+        <ng-container *ngTemplateOutlet="actions; context: { key: 'about' }"></ng-container>
+      </form>
+    </section>
+
+    <!-- ======================= 11. PHOTOS ======================= -->
+    <section id="sec-photos" class="pb-mp-glass pb-mp-sec">
+      <ng-container *ngTemplateOutlet="secHead; context: { key: 'photos', title: 'Profile Photos', icon: 'fa-regular fa-images', editable: false }"></ng-container>
+      <div class="pb-mp-photos" *ngIf="selecteduploadedFiles.length; else noPhotos">
+        <button type="button" class="pb-mp-photos__item" *ngFor="let p of selecteduploadedFiles; let i = index"
+          (click)="displayBasic = true" [attr.aria-label]="'View photo ' + (i + 1)">
+          <img pbFallback="profile" [pbGender]="info.user_gender" [src]="p.thumbnailImageSrc" alt="" loading="lazy" width="160" height="200" />
+          <span *ngIf="p.pending" class="pb-mp-photos__wait"><i class="fa-regular fa-clock" aria-hidden="true"></i> Awaiting approval</span>
+        </button>
+      </div>
+      <ng-template #noPhotos>
+        <p class="pb-mp-note">Profiles with photos get far more responses. New photos are reviewed before they appear.</p>
+      </ng-template>
+      <div class="pb-mp-photos__actions">
+        <button type="button" class="pb-btn pb-btn--primary pb-btn--sm" (click)="openPhotoUpload()">
+          <i class="fa-solid fa-camera" aria-hidden="true"></i> <span>Upload Photo</span>
+        </button>
+        <a class="pb-btn pb-btn--secondary pb-btn--sm" routerLink="/v1/upload_photo">
+          <i class="fa-solid fa-sliders" aria-hidden="true"></i> <span>Manage &amp; set profile photo</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <div id="mp-panel-preferences" class="pb-mp-panel" role="tabpanel" aria-labelledby="mp-tab-preferences" [hidden]="activeTab !== 'preferences'">
+    <!-- ======================= 10. PARTNER PREFERENCES ======================= -->
+    <!-- The /v1/my-preference form, embedded: created the first time this tab opens, then kept alive. -->
+    <div id="sec-preferences" class="pb-mp-pref">
+      <app-partner-preference *ngIf="prefTabOpened" [embedded]="true" (saved)="onPreferencesSaved($event)"></app-partner-preference>
+    </div>
+  </div>
+</div>
+
+<!-- Existing photo viewer -->
+<p-galleria [value]="selecteduploadedFiles" [(visible)]="displayBasic" [responsiveOptions]="responsiveOptions"
+  [containerStyle]="{ 'max-width': '640px' }" [numVisible]="9" [circular]="true" [fullScreen]="true"
+  [showItemNavigators]="true" [showThumbnails]="false">
+  <ng-template pTemplate="item" let-item>
+    <img pbFallback="profile" [pbGender]="info.user_gender" [src]="item.previewImageSrc" style="width: 100%; display: block" alt="Profile photo" />
+  </ng-template>
+</p-galleria>

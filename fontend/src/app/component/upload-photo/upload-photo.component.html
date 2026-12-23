@@ -1,0 +1,198 @@
+<div class="pb-studio pb-st" [class.is-drag]="dragOver">
+  <!-- ===== page head ===== -->
+  <header class="pb-st-head">
+    <div class="pb-st-head__brand">
+      <span class="pb-st-head__logo" aria-hidden="true"><i class="fa-solid fa-camera-retro"></i></span>
+      <div class="pb-st-head__text">
+        <h1>Photo &amp; Verification Studio</h1>
+        <p>Every photo is checked by our team before other members can see it.</p>
+      </div>
+    </div>
+    <span class="pb-st-chip" *ngIf="!loading" aria-live="polite">{{ photos.length }} / {{ photoLimit }} Uploaded</span>
+  </header>
+
+  <div class="pb-st-layout">
+    <!-- ===== main photo stage ===== -->
+    <div class="pb-st-stage-col">
+      <div class="pb-st-frame">
+        <section class="pb-st-stage" aria-roledescription="carousel" aria-label="Your photos" tabindex="0"
+          (pointerdown)="onStageDown($event)" (pointerup)="onStageUp($event)" (pointercancel)="onStageUp($event)">
+          <div *ngIf="loading" class="pb-skeleton pb-st-stage__skel" aria-busy="true" aria-label="Loading photos"></div>
+
+          <ng-container *ngIf="!loading && activePhoto">
+            <ng-container *ngFor="let t of [animTick]">
+              <div *ngIf="t > 0 && previous && previous !== activePhoto" class="pb-st-layer pb-st-layer--base is-recede" aria-hidden="true">
+                <img pbFallback="profile" [pbGender]="gender" [src]="previous.user_profile_images" alt="" />
+              </div>
+              <div class="pb-st-layer pb-st-layer--top" [class.is-in-next]="t > 0 && direction === 'next'"
+                [class.is-in-prev]="t > 0 && direction === 'prev'">
+                <img pbFallback="profile" [pbGender]="gender" [src]="activePhoto.user_profile_images"
+                  [alt]="isPrimary(activePhoto) ? 'Your profile picture' : 'Your photo ' + (active + 1)" />
+              </div>
+            </ng-container>
+
+            <button type="button" class="pb-st-zoom" (click)="openViewer(activePhoto)" aria-label="View photo larger">
+              <i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i>
+            </button>
+            <ng-container *ngIf="photos.length > 1">
+              <button type="button" class="pb-st-nav pb-st-nav--prev" (click)="step(-1)" aria-label="Previous photo">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="pb-st-nav pb-st-nav--next" (click)="step(1)" aria-label="Next photo">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </button>
+            </ng-container>
+          </ng-container>
+
+          <button *ngIf="!loading && !activePhoto" type="button" class="pb-st-empty" (click)="openGallery()">
+            <span class="pb-st-empty__icon" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
+            <strong>Add your profile picture</strong>
+            <span>Choose from your camera or gallery, then crop it before it uploads.</span>
+          </button>
+        </section>
+      </div>
+    </div>
+
+    <div class="pb-st-side-col">
+      <!-- ===== status of the photo on stage ===== -->
+      <section class="pb-st-panel" aria-label="Photo status">
+        <div *ngIf="loadError" class="pb-st-alert" role="alert">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <span>We couldn't load your photos.</span>
+          <button type="button" class="pb-btn pb-btn--ghost pb-btn--sm" (click)="load()">Retry</button>
+        </div>
+
+        <ul class="pb-st-stats" *ngIf="!loadError">
+          <li><strong>{{ loading ? '–' : uploadedFile.length }}</strong><span>Photos</span></li>
+          <li class="is-ok"><strong>{{ loading ? '–' : approvedCount }}</strong><span>Approved</span></li>
+          <li class="is-wait"><strong>{{ loading ? '–' : pendingCount }}</strong><span>Awaiting</span></li>
+        </ul>
+
+        <div class="pb-st-status" *ngIf="!loading && activePhoto" role="status">
+          <span class="pb-st-status__left">
+            <span class="pb-st-dot" [class.is-ok]="isApproved(activePhoto)" aria-hidden="true"></span>
+            <span class="pb-st-status__text" [class.is-ok]="isApproved(activePhoto)">
+              {{ isApproved(activePhoto) ? 'Approved' : 'Awaiting approval' }}
+            </span>
+          </span>
+          <span class="pb-st-status__detail">
+            {{ isPrimary(activePhoto) ? '★ Profile picture' : isApproved(activePhoto) ? 'Visible to members' : 'Our team is reviewing it' }}
+          </span>
+        </div>
+        <p class="pb-st-hint" *ngIf="!loading && !activePhoto && !loadError">
+          Profiles with a clear, recent photo get far more responses.
+        </p>
+      </section>
+
+      <!-- ===== verification documents ===== -->
+      <section class="pb-st-panel pb-st-docs-panel" aria-labelledby="pb-st-docs-title">
+        <div class="pb-st-sec-head">
+          <h2 id="pb-st-docs-title" class="pb-st-sec-title">Verification documents</h2>
+          <span class="pb-st-pill">Private to our team</span>
+        </div>
+        <ul class="pb-st-docs">
+          <li *ngFor="let d of docs">
+            <a class="pb-st-doc" [routerLink]="d.route">
+              <span class="pb-st-doc__thumb" [class.is-filled]="d.state === 'pending' || d.state === 'verified'" aria-hidden="true">
+                <i [class]="d.icon"></i>
+              </span>
+              <span class="pb-st-doc__meta">
+                <strong>{{ d.title }}</strong>
+                <small>{{ d.sub }}</small>
+              </span>
+              <span class="pb-st-doc__chip" [ngClass]="'is-' + d.state">
+                <ng-container [ngSwitch]="d.state">
+                  <ng-container *ngSwitchCase="'loading'">…</ng-container>
+                  <ng-container *ngSwitchCase="'none'">+ Upload</ng-container>
+                  <ng-container *ngSwitchCase="'pending'">Under review</ng-container>
+                  <ng-container *ngSwitchCase="'verified'">✓ Verified</ng-container>
+                </ng-container>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== photo frames ===== -->
+  <section class="pb-st-panel" aria-labelledby="pb-st-frames-title">
+    <div class="pb-st-sec-head">
+      <h2 id="pb-st-frames-title" class="pb-st-sec-title">Profile photo frames</h2>
+      <span class="pb-st-pill" *ngIf="!loading && activePhoto">Photo {{ active + 1 }} on view</span>
+    </div>
+
+    <div *ngIf="loading" class="pb-st-grid" aria-busy="true" aria-label="Loading photos">
+      <div class="pb-skeleton pb-st-slot-skel" *ngFor="let s of [1, 2, 3, 4]"></div>
+    </div>
+
+    <ul *ngIf="!loading" class="pb-st-grid">
+      <li *ngFor="let f of slots; let i = index; trackBy: trackBySlot">
+        <!-- filled frame -->
+        <div *ngIf="f" class="pb-st-slot" [class.is-active]="i === active" [class.is-primary]="isPrimary(f)">
+          <button type="button" class="pb-st-slot__screen" (click)="select(i)"
+            [attr.aria-label]="'Show photo ' + (i + 1) + ' on the main frame'" [attr.aria-pressed]="i === active">
+            <img pbFallback="profile" [pbGender]="gender" [src]="f.user_profile_images" alt="" loading="lazy" />
+          </button>
+          <span class="pb-st-slot__num" aria-hidden="true">{{ i + 1 }}</span>
+          <button type="button" class="pb-st-slot__del" (click)="deletePhoto(f)" [disabled]="workingId"
+            [attr.aria-label]="'Delete photo ' + (i + 1)">
+            <span *ngIf="workingId === f.id" class="pb-spinner" aria-hidden="true"></span>
+            <i *ngIf="workingId !== f.id" class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+
+          <div class="pb-st-slot__controls">
+            <span *ngIf="isPrimary(f)" class="pb-st-slot__set is-current">★ Profile pic</span>
+            <button *ngIf="!isPrimary(f) && isApproved(f)" type="button" class="pb-st-slot__set"
+              (click)="setAsProfilePicture(f)" [disabled]="workingId">Set as profile</button>
+            <span *ngIf="!isPrimary(f) && !isApproved(f)" class="pb-st-slot__set is-wait">
+              <i class="fa-regular fa-clock" aria-hidden="true"></i> Awaiting
+            </span>
+          </div>
+        </div>
+
+        <!-- empty frame -->
+        <button *ngIf="!f" type="button" class="pb-st-slot pb-st-slot--empty" (click)="openGallery()">
+          <span class="pb-st-slot__num" aria-hidden="true">{{ i + 1 }}</span>
+          <span class="pb-st-plus" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
+          <span class="pb-st-slot__add">Add photo {{ i + 1 }}</span>
+        </button>
+      </li>
+    </ul>
+
+    <ul class="pb-st-tips">
+      <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>You'll crop each photo to a portrait (3:4) before it uploads.</span></li>
+      <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Use a recent photo where your face is clearly visible; avoid group photos, heavy filters and sunglasses.</span></li>
+      <li class="pb-st-tips__drop"><i class="fa-solid fa-check" aria-hidden="true"></i><span>On a computer you can also drag &amp; drop a photo anywhere on this page.</span></li>
+    </ul>
+  </section>
+
+  <!-- ===== action dock: camera / gallery / next ===== -->
+  <div class="pb-st-dock">
+    <button type="button" class="pb-st-src" (click)="openCamera()" aria-label="Take a photo with your camera">
+      <i class="fa-solid fa-camera" aria-hidden="true"></i><span>Camera</span>
+    </button>
+    <button type="button" class="pb-st-src" (click)="openGallery()" aria-label="Choose a photo from your gallery">
+      <i class="fa-regular fa-images" aria-hidden="true"></i><span>Gallery</span>
+    </button>
+    <a class="pb-st-next" routerLink="/v1/upload_id_proof" aria-label="Save and continue to ID proof">
+      <span>Save &amp; Next</span>
+      <span class="pb-st-next__arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+    </a>
+  </div>
+
+  <input #galleryInput type="file" accept="image/*" multiple hidden (change)="onInput($event)" />
+  <input #cameraInput type="file" accept="image/*" capture="user" hidden (change)="onInput($event)" />
+
+  <div class="pb-st-dropzone" *ngIf="dragOver" aria-hidden="true">
+    <span><i class="fa-solid fa-cloud-arrow-up"></i> Drop your photo to crop &amp; upload</span>
+  </div>
+</div>
+
+<div *ngIf="viewer" class="pb-up-viewer" role="dialog" aria-modal="true" aria-label="Photo" (click)="closeViewer()">
+  <img pbFallback="profile" [pbGender]="gender" [src]="viewer.user_profile_images" alt="Your uploaded photo"
+    (click)="$event.stopPropagation()" />
+  <button type="button" class="pb-up-viewer__close" (click)="closeViewer()" aria-label="Close">
+    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+  </button>
+</div>

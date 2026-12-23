@@ -1,0 +1,126 @@
+:host { display: block; }
+
+.pb-sub {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: clamp(18px, 3vw, 36px) var(--gutter) calc(36px + env(safe-area-inset-bottom));
+  min-width: 0;
+}
+
+.pb-sub__head { display: flex; align-items: center; gap: 16px; min-width: 0; @media (max-width: 480px) { align-items: flex-start; gap: 12px; } }
+.pb-sub__drop {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.95) 0 13%, rgba(255, 255, 255, 0) 40%),
+    var(--primary-gradient);
+  box-shadow: inset 0 -6px 12px rgba(120, 14, 30, 0.25), 0 10px 22px rgba(189, 38, 60, 0.22);
+  color: #f6d77a;
+  font-size: 1.4rem;
+  @media (max-width: 480px) { width: 48px; height: 48px; font-size: 1.1rem; }
+}
+.pb-sub__intro {
+  min-width: 0;
+  h1 { margin: 0 0 4px; font-size: clamp(1.4rem, 1.15rem + 1.1vw, 2rem); font-weight: 800; color: var(--text-primary); }
+  p { margin: 0; max-width: 70ch; color: var(--text-secondary); font-size: 0.95rem; line-height: 1.5; }
+}
+
+.pb-sub__current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: var(--shadow-raised-sm);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  i { color: var(--focus-color); }
+  strong { color: var(--text-primary); }
+  a { font-weight: 700; }
+}
+
+// cards: equal widths, centred, 1 → 2 → 3 → 4 per row
+.pb-sub__grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr));
+  align-items: stretch;
+}
+.pb-sub__skel {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: var(--shadow-raised-sm);
+}
+
+// ---- comparison ----
+.pb-sub__compare {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--text-primary); i { color: var(--primary); } }
+}
+.pb-sub__table-wrap {
+  max-width: 100%;
+  overflow-x: auto; // contained horizontal scroll on phones, never the page
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: var(--shadow-raised-sm);
+  -webkit-overflow-scrolling: touch;
+  &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+}
+.pb-sub__table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.88rem;
+  th, td { padding: 11px 14px; border-bottom: 1px solid rgba(226, 228, 227, 0.8); text-align: center; white-space: nowrap; }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--plan-soft, #f6f6f6);
+    border-bottom: 3px solid var(--plan, var(--border-color));
+    color: var(--plan-ink, var(--text-primary));
+    font-weight: 800;
+    small { display: block; font-size: 0.68rem; font-weight: 700; opacity: 0.85; }
+  }
+  thead th:first-child { background: #fafafa; }
+  tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #fff;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-secondary);
+    i { width: 18px; color: var(--primary); text-align: center; }
+  }
+  td { font-weight: 700; color: var(--plan-ink, var(--text-primary)); }
+  td.is-price { font-size: 1rem; }
+  td.is-unavailable { color: #8a8f8f; font-weight: 600; }
+  td.is-unknown { color: #8a8f8f; font-weight: 500; font-style: italic; }
+  // phones: the sticky label column wraps instead of taking most of the screen,
+  // so at least one or two plan columns stay visible beside it
+  @media (max-width: 575.98px) {
+    min-width: 480px;
+    th, td { padding: 10px; }
+    tbody th { white-space: normal; width: 40vw; min-width: 128px; line-height: 1.3; }
+  }
+}
+.pb-sub__note { margin: 0; font-size: 0.82rem; color: var(--text-secondary); }

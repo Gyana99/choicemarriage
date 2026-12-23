@@ -1,0 +1,138 @@
+// =============================================================
+// Site-wide dropdown design ("select → option").
+// One look for every option list on the site, matching <pb-select>:
+// white 12px-radius panel, soft float shadow, 44px touch-friendly rows,
+// grey hover/active row, rose-tinted selected row with brand colour.
+// =============================================================
+
+// Native <select>s upgraded by PbNativeSelectDirective stay in the form (bindings,
+// validation, change events) but are visually replaced by the themed trigger.
+select.pb-native-select {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+// ---------- shared panel tokens ----------
+$pb-option-hover: #f4f5f5;
+$pb-option-selected-hover: #f7e1e5;
+
+@mixin pb-option-panel {
+  border: 1px solid #dcdfde !important;
+  border-radius: var(--radius-md) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-float) !important;
+  font-family: var(--font-sans) !important;
+  overflow: hidden;
+}
+
+@mixin pb-option-row {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 0 2px;
+  padding: 8px 12px !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--text-primary) !important;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: normal;
+  @media (min-width: 1024px) { min-height: 40px; }
+}
+
+// ---------- PrimeNG p-dropdown / p-multiSelect ----------
+.p-dropdown-panel,
+.p-multiselect-panel {
+  @include pb-option-panel;
+  max-width: calc(100vw - 16px);
+
+  .p-dropdown-header,
+  .p-multiselect-header {
+    padding: 8px !important;
+    border-bottom: 1px solid #eceeed !important;
+    background: var(--surface) !important;
+  }
+  .p-dropdown-filter,
+  .p-multiselect-filter-container .p-inputtext {
+    min-height: 42px;
+    border-radius: var(--radius-sm) !important;
+    background: var(--field-gradient) !important;
+    box-shadow: var(--shadow-inset-sm) !important;
+    font-size: 16px; // prevents iOS zoom-on-focus
+    @media (min-width: 768px) { font-size: 0.875rem; }
+  }
+
+  .p-dropdown-items-wrapper,
+  .p-multiselect-items-wrapper {
+    max-height: min(320px, 50vh) !important;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #c9cdcc transparent;
+  }
+  .p-dropdown-items,
+  .p-multiselect-items { padding: 6px !important; }
+
+  .p-dropdown-item,
+  .p-multiselect-item {
+    @include pb-option-row;
+    background: transparent !important;
+    gap: 10px;
+
+    &:not(.p-highlight):not(.p-disabled):hover,
+    &:not(.p-highlight):not(.p-disabled).p-focus { background: $pb-option-hover !important; }
+    &.p-highlight {
+      background: var(--primary-tint) !important;
+      color: var(--primary-dark) !important;
+      font-weight: 700;
+    }
+    &.p-highlight:hover, &.p-highlight.p-focus { background: $pb-option-selected-hover !important; }
+    &:focus { outline: none; box-shadow: inset 0 0 0 2px rgba(64, 95, 156, 0.35) !important; }
+    &.p-disabled { color: #a3a8a7 !important; }
+  }
+  .p-dropdown-empty-message,
+  .p-multiselect-empty-message {
+    padding: 14px 12px !important;
+    color: var(--text-secondary) !important;
+    font-size: 0.875rem;
+    text-align: center;
+  }
+}
+
+// Trigger chevron in brand colour while open
+.p-dropdown.p-dropdown-open .p-dropdown-trigger,
+.p-multiselect.p-multiselect-open .p-multiselect-trigger { color: var(--primary); }
+
+// ---------- Angular Material mat-select ----------
+.mat-select-panel {
+  @include pb-option-panel;
+  padding: 6px !important;
+  max-height: min(320px, 50vh) !important;
+  overscroll-behavior: contain;
+
+  .mat-option {
+    @include pb-option-row;
+    height: auto !important;
+
+    &:hover:not(.mat-option-disabled),
+    &.mat-active { background: $pb-option-hover !important; }
+    &.mat-selected:not(.mat-option-multiple) {
+      background: var(--primary-tint) !important;
+      color: var(--primary-dark) !important;
+      font-weight: 700;
+    }
+    &.mat-option-disabled { color: #a3a8a7 !important; }
+    .mat-option-text { overflow: visible; white-space: normal; }
+  }
+  .mat-pseudo-checkbox-checked { background: var(--primary) !important; }
+}

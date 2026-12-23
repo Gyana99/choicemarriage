@@ -1,0 +1,28 @@
+.form-group {
+    margin-bottom: 8px;
+}
+
+.card {
+    box-shadow: 0.063rem 0 1.25rem 0 #c1c3c5;
+    border-radius: 14px;
+    border: none;
+    background: #fff;
+    color: black;
+    cursor: pointer;
+  }
+// loading / failed state of the saved preference
+.pp-state {
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 12px;
+    font-size: 0.84rem;
+    color: #1e40af;
+    background: #eff6ff;
+
+    &.is-error {
+        color: #991b1b;
+        background: #fef2f2;
+        border-color: rgba(239, 68, 68, 0.35);
+    }
+}

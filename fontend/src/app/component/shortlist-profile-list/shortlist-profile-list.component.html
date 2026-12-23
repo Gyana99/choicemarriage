@@ -1,0 +1,23 @@
+<pb-activity-page icon="fa-solid fa-bookmark" title="Shortlisted Profiles"
+  lead="Keep your favourite matches together in one place." [state]="state" [count]="rows.length"
+  emptyIcon="fa-regular fa-bookmark" emptyTitle="Your shortlist is empty"
+  emptyText="Save the profiles you like to revisit them later." emptyLink="/v1/search_match"
+  emptyLinkLabel="Explore matches" (retry)="load()">
+
+  <pb-member-card *ngFor="let r of rows; trackBy: trackById" [memberId]="r.id" [summary]="summaries[r.id]"
+    [imageFile]="r.image" [activity]="r.activity" activityIcon="fa-solid fa-bookmark" statusLabel="Shortlisted"
+    statusTone="brand" statusIcon="fa-solid fa-bookmark" [busy]="busyId === r.id">
+    <ng-container pbCardActions>
+      <button type="button" class="pb-btn pb-btn--secondary pb-btn--icon" (click)="remove(r)"
+        [disabled]="!!busyId" [attr.aria-label]="'Remove ' + r.id + ' from shortlist'" title="Remove from shortlist">
+        <span *ngIf="busyId === r.id" class="pb-spinner" aria-hidden="true"></span>
+        <i *ngIf="busyId !== r.id" class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="pb-btn pb-btn--secondary pb-btn--icon" (click)="message(r.id)"
+        [attr.aria-label]="'Send message to ' + r.id" title="Send message">
+        <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
+      </button>
+      <a class="pb-btn pb-btn--primary" [routerLink]="'/v1/member-profile/' + r.id">View</a>
+    </ng-container>
+  </pb-member-card>
+</pb-activity-page>

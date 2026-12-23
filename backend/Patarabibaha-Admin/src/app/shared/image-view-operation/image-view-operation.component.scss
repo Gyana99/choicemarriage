@@ -1,0 +1,196 @@
+@use '../dashboard-kit/pb-theme' as *;
+
+.iv-head {
+  align-items: flex-start;
+
+  h4 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: $ink;
+  }
+
+  small {
+    color: $muted;
+    overflow-wrap: anywhere;
+  }
+}
+
+.iv-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.iv-filters {
+  @include toggle;
+  align-self: flex-start;
+
+  span {
+    margin-left: 4px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    background: rgba(100, 116, 139, 0.12);
+  }
+}
+
+.iv-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 10px;
+  font-size: 0.88rem;
+  color: $muted;
+
+  i {
+    font-size: 1.5rem;
+    color: #cbd5e1;
+  }
+}
+
+.iv-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  color: #b91c1c;
+  background: rgba(239, 68, 68, 0.06);
+
+  span {
+    flex: 1;
+  }
+}
+
+.iv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.iv-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: $shadow;
+  overflow: hidden;
+  transition: opacity 0.2s ease;
+
+  &.is-busy {
+    opacity: 0.6;
+  }
+}
+
+.iv-card__img {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  background: #f4f5f8;
+
+  ::ng-deep .p-image,
+  ::ng-deep .p-image img,
+  ::ng-deep .iv-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.iv-tag,
+.iv-main {
+  position: absolute;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.iv-tag {
+  left: 8px;
+  bottom: 8px;
+  background: #f59e0b;
+
+  &.is-approved {
+    background: #10b981;
+  }
+
+  &.is-reject {
+    background: #ef4444;
+  }
+}
+
+.iv-main {
+  top: 8px;
+  right: 8px;
+  background: #d97706;
+}
+
+.iv-card__meta {
+  padding: 8px 10px 0;
+  font-size: 0.72rem;
+  color: $muted;
+}
+
+.iv-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px 12px;
+}
+
+.iv-btn {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid $line;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: $ink-2;
+  background: #fff;
+  cursor: pointer;
+
+  &.is-approve {
+    color: #047857;
+    border-color: rgba(16, 185, 129, 0.35);
+    background: rgba(16, 185, 129, 0.08);
+  }
+
+  &.is-reject {
+    color: #b45309;
+    border-color: rgba(245, 158, 11, 0.4);
+    background: rgba(245, 158, 11, 0.08);
+  }
+
+  &.is-delete {
+    color: #b91c1c;
+    border-color: rgba(239, 68, 68, 0.3);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .iv-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .iv-filters {
+    align-self: stretch;
+    overflow-x: auto;
+  }
+}

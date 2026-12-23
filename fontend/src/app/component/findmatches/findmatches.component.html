@@ -1,0 +1,106 @@
+<div class="pb-match-tabs">
+  <div class="pb-segmented" role="tablist" aria-label="Match category">
+    <button type="button" role="tab" class="pb-segmented__tab" [attr.aria-selected]="!!second" (click)="secondTrueFu()">Your Caste</button>
+    <!-- Other Caste only opens the partner site in a new tab; Your Caste stays selected here -->
+    <button type="button" role="tab" class="pb-segmented__tab" aria-selected="false"
+      aria-label="Other Caste (opens choicemarriage.com in a new tab)" (click)="openOtherCaste()">Other Caste</button>
+  </div>
+</div>
+<!--
+<ng-container *ngIf="first">
+
+  <div>
+
+    <div class="pb-bar">
+      <h2>Recommended
+        Matches</h2>
+    </div>
+    <app-recommended-matches-profile [sectionNameRequired]="false" apiName="recommend_matches"
+      [link]="'recommend_matches'"></app-recommended-matches-profile>
+  </div>
+
+  <div class="mt-4 mt-md-4">
+
+    <div class="pb-bar">
+      <h2>Spotlight
+        Profiles {{ sharedData?.spotlight }}</h2>
+    </div>
+    <app-recommended-matches-profile [sectionNameRequired]="false" [sectionNameRequired]="false" apiName="spotlight"
+      [link]="'spotlight'"></app-recommended-matches-profile>
+
+  </div>
+
+  <div class="mt-4 mt-md-4">
+
+    <div class="pb-bar">
+      <h2>Online
+        Profiles {{ sharedData?.getOnlinedata }}</h2>
+    </div>
+
+    <app-recommended-matches-profile [sectionNameRequired]="false" apiName="getOnlinedata"
+      [link]="'getOnlinedata'"></app-recommended-matches-profile>
+  </div>
+
+  <div class="mt-4 mt-md-4">
+
+    <div class="pb-bar">
+      <h2>Premium
+        Profiles{{ sharedData?.premium_matches }}</h2>
+    </div>
+ \
+    <app-recommended-matches-profile [sectionNameRequired]="false" apiName="premium_matches"
+      [link]="'premium_matches'"></app-recommended-matches-profile>
+
+  </div>
+
+  <div class="mt-4 mt-md-4">
+
+    <div class="pb-bar">
+      <h2>Recently
+        Joined Profiles {{ sharedData?.RecentlyJoinedMatches }}</h2>
+
+    </div>
+
+    <app-recommended-matches-profile [sectionNameRequired]="false" apiName="RecentlyJoinedMatches"
+      [link]="'RecentlyJoinedMatches'"></app-recommended-matches-profile>
+
+  </div>
+</ng-container> -->
+
+<!-- Match sections: heading + "See all" are rendered by app-recommended-matches-profile -->
+<!-- Tabs stay mounted once opened ([hidden]), so switching back shows the rails without re-fetching -->
+<div [hidden]="!second">
+  <app-recommended-matches-profile *ngFor="let s of yourCasteSections; trackBy: trackSection" class="pb-match-section"
+    [sectionNameRequired]="true" [sectionName]="s.title" [apiName]="s.api" [link]="s.api"></app-recommended-matches-profile>
+</div>
+
+<!-- "After Login" advertisements (admin: Advertisement > Banner Adv, position "After Login") -->
+<section class="fm-ad" *ngIf="adv3?.length" aria-label="Announcements">
+  <div class="fm-ad__box" [class.is-single]="adv3.length < 2">
+    <owl-carousel-o [options]="afterLoginAdOptions">
+      <ng-container *ngFor="let ad of adv3; trackBy: trackAdv">
+        <ng-template carouselSlide [id]="'ad-after-login-' + ad.id">
+          <ng-template #adFrame>
+            <div class="fm-ad__frame">
+              <img class="fm-ad__backdrop" [src]="ad.imageUrl" alt="" aria-hidden="true" loading="lazy" decoding="async"
+                (error)="$any($event.target).style.display = 'none'" />
+              <img class="fm-ad__img" [src]="ad.imageUrl" [alt]="ad.title || ('{brand} announcement' | brand)" loading="lazy"
+                decoding="async" (error)="onAdError(ad)" />
+            </div>
+          </ng-template>
+          <a *ngIf="ad.redirect_url && ad.external" class="fm-ad__link" [href]="ad.redirect_url" target="_blank"
+            rel="noopener sponsored" [attr.aria-label]="(ad.title || 'Advertisement') + ' (opens in a new tab)'">
+            <ng-container *ngTemplateOutlet="adFrame"></ng-container>
+          </a>
+          <a *ngIf="ad.redirect_url && !ad.external" class="fm-ad__link" [href]="ad.redirect_url"
+            (click)="openAd($event, ad)" [attr.aria-label]="ad.title || 'Advertisement'">
+            <ng-container *ngTemplateOutlet="adFrame"></ng-container>
+          </a>
+          <ng-container *ngIf="!ad.redirect_url">
+            <ng-container *ngTemplateOutlet="adFrame"></ng-container>
+          </ng-container>
+        </ng-template>
+      </ng-container>
+    </owl-carousel-o>
+  </div>
+</section>

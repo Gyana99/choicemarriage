@@ -1,0 +1,155 @@
+@use '../pb-theme' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.pb-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 2px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &--stack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 9px 8px;
+    border-radius: 12px;
+    transition: background 0.18s ease;
+
+    &.is-link {
+      cursor: pointer;
+    }
+
+    &:hover {
+      background: #fafafb;
+    }
+  }
+
+  img {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ffe4e1;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px #ffd5d2;
+  }
+}
+
+.pb-list__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.pb-list__name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+}
+
+.pb-list__text {
+  font-size: 0.76rem;
+  color: #475569;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pb-list__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: 0.72rem;
+  color: $muted;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.pb-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #475569;
+}
+
+.pb-list__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.pb-amount {
+  font-size: 0.82rem;
+  color: #047857;
+}
+
+.pb-date {
+  font-size: 0.72rem;
+  color: $muted;
+  white-space: nowrap;
+}
+
+.pb-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: capitalize;
+
+  &.ok {
+    color: #047857;
+    background: rgba(16, 185, 129, 0.12);
+  }
+
+  &.warn {
+    color: #b45309;
+    background: rgba(245, 158, 11, 0.15);
+  }
+
+  &.bad {
+    color: #b91c1c;
+    background: rgba(239, 68, 68, 0.12);
+  }
+
+  &.muted {
+    color: $muted;
+    background: #f1f5f9;
+  }
+}
+
+.pb-list-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 120px;
+  font-size: 0.85rem;
+  color: $muted;
+
+  i {
+    font-size: 1.5rem;
+    color: #cbd5e1;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .pb-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

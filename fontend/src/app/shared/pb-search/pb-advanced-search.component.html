@@ -1,0 +1,303 @@
+<form #formEl ngNoForm class="pb-as" [class.pb-as--quick]="quick" (submit)="submit($event)" novalidate
+  [attr.aria-label]="quick ? 'Quick search filters' : 'Advanced search filters'">
+
+  <div *ngIf="masters?.failed?.length" class="pb-as__notice" role="status">
+    <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+    <span>Some options could not be loaded ({{ masters?.failed?.join(', ') }}). You can still search with the rest.</span>
+    <button type="button" class="pb-as__link" (click)="loadMasters()">Retry</button>
+  </div>
+
+  <!-- ================= Quick: one card ================= -->
+  <section *ngIf="quick" class="pb-as__card" aria-label="Quick search">
+    <ng-container *ngIf="showGender"><ng-container *ngTemplateOutlet="genderT"></ng-container></ng-container>
+    <div class="pb-as__grid">
+      <ng-container *ngTemplateOutlet="ageT"></ng-container>
+      <ng-container *ngTemplateOutlet="heightT"></ng-container>
+      <ng-container *ngTemplateOutlet="maritalT"></ng-container>
+      <ng-container *ngTemplateOutlet="religionT"></ng-container>
+      <ng-container *ngTemplateOutlet="casteFieldsT"></ng-container>
+      <ng-container *ngTemplateOutlet="countryT"></ng-container>
+      <ng-container *ngTemplateOutlet="locFieldsT"></ng-container>
+      <ng-container *ngTemplateOutlet="educationT"></ng-container>
+    </div>
+    <p *ngIf="locationError" class="pb-error" role="alert">{{ locationError }}</p>
+    <ng-container *ngTemplateOutlet="photoT"></ng-container>
+  </section>
+
+  <ng-container *ngIf="!quick">
+  <!-- ================= Basic ================= -->
+  <section class="pb-as__card" aria-labelledby="as-basic">
+    <h2 id="as-basic" class="pb-as__title"><span class="pb-as__ico"><i class="fa-regular fa-user" aria-hidden="true"></i></span> Basic Preferences</h2>
+    <ng-container *ngIf="showGender"><ng-container *ngTemplateOutlet="genderT"></ng-container></ng-container>
+    <div class="pb-as__grid">
+      <ng-container *ngTemplateOutlet="ageT"></ng-container>
+      <ng-container *ngTemplateOutlet="heightT"></ng-container>
+      <ng-container *ngTemplateOutlet="maritalT"></ng-container>
+      <div class="pb-as__field">
+        <label class="pb-label" for="as-complexion"><i class="fa-solid fa-palette" aria-hidden="true"></i> Complexion</label>
+        <pb-select inputId="as-complexion" [options]="complexionOpts" valueKey="value" labelKey="label" placeholder="Any"
+          [(ngModel)]="f.complexion" [emptyText]="mastersLoading ? 'Loading…' : 'No options available'"></pb-select>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Religion ================= -->
+  <section class="pb-as__card" aria-labelledby="as-religion">
+    <h2 id="as-religion" class="pb-as__title"><span class="pb-as__ico"><i class="fa-solid fa-hands-praying" aria-hidden="true"></i></span> Religion &amp; Community</h2>
+    <div class="pb-as__grid">
+      <ng-container *ngTemplateOutlet="religionT"></ng-container>
+      <ng-container *ngTemplateOutlet="casteFieldsT"></ng-container>
+    </div>
+  </section>
+
+  <!-- ================= Education & career ================= -->
+  <section class="pb-as__card" aria-labelledby="as-edu">
+    <h2 id="as-edu" class="pb-as__title"><span class="pb-as__ico"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span> Education &amp; Career</h2>
+    <div class="pb-as__grid">
+      <ng-container *ngTemplateOutlet="educationT"></ng-container>
+      <div class="pb-as__field">
+        <label class="pb-label" id="as-occ-l" for="as-occ">Occupation</label>
+        <pb-multi-select inputId="as-occ" aria-labelledby="as-occ-l" [options]="masters?.occupations || []" [(values)]="f.occupation"
+          [emptyText]="mastersLoading ? 'Loading…' : 'No options available'"></pb-multi-select>
+      </div>
+      <div class="pb-as__field pb-as__range" [class.is-invalid]="incomeError" role="group" aria-labelledby="as-inc-l">
+        <span id="as-inc-l" class="pb-label">Annual Income</span>
+        <div class="pb-as__range-row">
+          <pb-select [options]="incomeOpts" valueKey="value" labelKey="label" placeholder="Min" [(ngModel)]="f.incomeMin"
+            (ngModelChange)="onFieldChange()" aria-label="Minimum annual income" [emptyText]="mastersLoading ? 'Loading…' : 'No options available'"></pb-select>
+          <span class="pb-as__to" aria-hidden="true">to</span>
+          <pb-select [options]="incomeOpts" valueKey="value" labelKey="label" placeholder="Max" [(ngModel)]="f.incomeMax"
+            (ngModelChange)="onFieldChange()" aria-label="Maximum annual income" [emptyText]="mastersLoading ? 'Loading…' : 'No options available'"></pb-select>
+        </div>
+        <p *ngIf="incomeError" class="pb-error" role="alert">{{ incomeError }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Location ================= -->
+  <section class="pb-as__card" aria-labelledby="as-loc">
+    <h2 id="as-loc" class="pb-as__title"><span class="pb-as__ico"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span> Location Preferences</h2>
+    <div class="pb-as__grid">
+      <ng-container *ngTemplateOutlet="countryT"></ng-container>
+      <ng-container *ngTemplateOutlet="locFieldsT"></ng-container>
+    </div>
+    <p *ngIf="locationError" class="pb-error" role="alert">{{ locationError }}</p>
+  </section>
+
+  <!-- ================= Horoscope ================= -->
+  <section class="pb-as__card" aria-labelledby="as-horo">
+    <h2 id="as-horo" class="pb-as__title"><span class="pb-as__ico"><i class="fa-solid fa-star-and-crescent" aria-hidden="true"></i></span> Horoscope Preferences</h2>
+    <div class="pb-as__grid">
+      <div class="pb-as__field">
+        <label class="pb-label" for="as-manglik">Manglik</label>
+        <pb-select inputId="as-manglik" [options]="manglikOpts" valueKey="value" labelKey="label" placeholder="Any"
+          [(ngModel)]="f.manglik" [searchable]="false"></pb-select>
+      </div>
+      <div class="pb-as__field">
+        <label class="pb-label" for="as-rashi">Rashi</label>
+        <pb-select inputId="as-rashi" [options]="zodiacOpts" valueKey="value" labelKey="label" placeholder="Any"
+          [(ngModel)]="f.rashi" [emptyText]="mastersLoading ? 'Loading…' : 'No options available'"></pb-select>
+      </div>
+      <div class="pb-as__field">
+        <label class="pb-label" for="as-nak">Nakshatra</label>
+        <pb-select inputId="as-nak" [options]="nakshatraOpts" valueKey="value" labelKey="label" placeholder="Any"
+          [(ngModel)]="f.nakshatra" [emptyText]="mastersLoading ? 'Loading…' : 'No options available'"></pb-select>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Lifestyle ================= -->
+  <section class="pb-as__card" aria-labelledby="as-life">
+    <h2 id="as-life" class="pb-as__title"><span class="pb-as__ico"><i class="fa-solid fa-leaf" aria-hidden="true"></i></span> Lifestyle Preferences</h2>
+    <div class="pb-as__grid">
+      <div class="pb-as__field">
+        <label class="pb-label" id="as-diet-l" for="as-diet">Diet</label>
+        <pb-multi-select inputId="as-diet" aria-labelledby="as-diet-l" [options]="masters?.diets || []" [(values)]="f.diet"
+          [searchable]="false" [emptyText]="mastersLoading ? 'Loading…' : 'No options available'"></pb-multi-select>
+      </div>
+      <ng-container *ngTemplateOutlet="photoT"></ng-container>
+    </div>
+  </section>
+  </ng-container>
+
+  <!-- ================= actions ================= -->
+  <div class="pb-as__actions">
+    <span class="pb-as__active" *ngIf="activeCount">{{ activeCount }} filter{{ activeCount === 1 ? '' : 's' }} selected</span>
+    <button type="button" class="pb-btn pb-as__reset" (click)="reset()" [disabled]="searching">
+      <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reset Filters
+    </button>
+    <button type="submit" class="pb-btn pb-btn--primary pb-as__go" [disabled]="searching || mastersLoading" [attr.aria-busy]="searching">
+      <span *ngIf="searching" class="pb-spinner" aria-hidden="true"></span>
+      <i *ngIf="!searching" class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      {{ searching ? 'Searching…' : mastersLoading ? 'Loading options…' : 'Search Matches' }}
+    </button>
+  </div>
+</form>
+
+<!-- ================= results ================= -->
+<section #resultsEl *ngIf="searched || searching" class="pb-as__results" tabindex="-1" aria-labelledby="as-res-title" [attr.aria-busy]="searching">
+  <header class="pb-as__res-head">
+    <h2 id="as-res-title">Search Results</h2>
+    <p *ngIf="!searching && !searchError" aria-live="polite">
+      <ng-container *ngIf="total; else none">Showing {{ firstShown }}–{{ lastShown }} of {{ total }} profile{{ total === 1 ? '' : 's' }}</ng-container>
+      <ng-template #none>No profiles found</ng-template>
+    </p>
+  </header>
+
+  <div *ngIf="searching" class="pb-as__skel" aria-hidden="true">
+    <div class="pb-as__skel-card" *ngFor="let s of [1, 2, 3]"></div>
+  </div>
+
+  <div *ngIf="!searching && searchError" class="pb-as__state pb-as__state--error" role="alert">
+    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+    <p>{{ searchError }}</p>
+    <button type="button" class="pb-btn pb-btn--primary pb-btn--sm" (click)="retry()">Try again</button>
+  </div>
+
+  <div *ngIf="!searching && !searchError && !total" class="pb-as__state" role="status">
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <p><strong>No matching profiles.</strong> Try removing a few filters or widening the age, height or income range.</p>
+  </div>
+
+  <div *ngIf="!searching && !searchError && total" class="pb-as__list">
+    <pb-member-card *ngFor="let r of results; trackBy: trackById" [memberId]="r.user_id" [summary]="r">
+      <ng-container pbCardActions>
+        <button type="button" class="pb-btn pb-btn--secondary" (click)="chat(r.user_id)"
+          [attr.aria-label]="'Chat with ' + r.user_id">
+          <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> Chat
+        </button>
+        <a class="pb-btn pb-btn--primary" [routerLink]="'/v1/member-profile/' + r.user_id"
+          [attr.aria-label]="'View profile ' + r.user_id">
+          <i class="fa-regular fa-eye" aria-hidden="true"></i> View
+        </a>
+      </ng-container>
+    </pb-member-card>
+  </div>
+
+  <nav *ngIf="!searching && !searchError && pages > 1" class="pb-as__pager" aria-label="Search result pages">
+    <button type="button" class="pb-as__pg" (click)="goTo(page - 1)" [disabled]="page === 0" aria-label="Previous page">
+      <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+    </button>
+    <span class="pb-as__pg-label">Page {{ page + 1 }} of {{ pages }}</span>
+    <button type="button" class="pb-as__pg" (click)="goTo(page + 1)" [disabled]="page >= pages - 1" aria-label="Next page">
+      <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+    </button>
+  </nav>
+</section>
+
+<!-- ================= shared field templates (Quick + Advanced) ================= -->
+<ng-template #genderT>
+  <fieldset class="pb-as__gender">
+    <legend class="pb-label">Looking for</legend>
+    <div class="pb-segmented" role="radiogroup" aria-label="Looking for">
+      <label class="pb-as__seg">
+        <input type="radio" name="as-gender" value="Female" [checked]="f.gender === 'Female'" (change)="f.gender = 'Female'" />
+        <span><i class="fa-solid fa-person-dress" aria-hidden="true"></i> Bride</span>
+      </label>
+      <label class="pb-as__seg">
+        <input type="radio" name="as-gender" value="Male" [checked]="f.gender === 'Male'" (change)="f.gender = 'Male'" />
+        <span><i class="fa-solid fa-person" aria-hidden="true"></i> Groom</span>
+      </label>
+    </div>
+  </fieldset>
+</ng-template>
+
+<ng-template #ageT>
+  <div class="pb-as__field pb-as__range" [class.is-invalid]="ageError" role="group" aria-labelledby="as-age-l">
+    <span id="as-age-l" class="pb-label"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Age</span>
+    <div class="pb-as__range-row">
+      <pb-select [options]="ages" valueKey="value" labelKey="label" placeholder="Min" [(ngModel)]="f.ageMin"
+        (ngModelChange)="onFieldChange()" aria-label="Minimum age" [searchable]="false"></pb-select>
+      <span class="pb-as__to" aria-hidden="true">to</span>
+      <pb-select [options]="ages" valueKey="value" labelKey="label" placeholder="Max" [(ngModel)]="f.ageMax"
+        (ngModelChange)="onFieldChange()" aria-label="Maximum age" [searchable]="false"></pb-select>
+    </div>
+    <p *ngIf="ageError" class="pb-error" role="alert">{{ ageError }}</p>
+  </div>
+</ng-template>
+
+<ng-template #heightT>
+  <div class="pb-as__field pb-as__range" [class.is-invalid]="heightError" role="group" aria-labelledby="as-h-l">
+    <span id="as-h-l" class="pb-label"><i class="fa-solid fa-ruler-vertical" aria-hidden="true"></i> Height</span>
+    <div class="pb-as__range-row">
+      <pb-select [options]="heights" valueKey="value" labelKey="label" [displayWith]="heightShort" placeholder="Min"
+        [(ngModel)]="f.heightMin" (ngModelChange)="onFieldChange()" aria-label="Minimum height" [searchable]="false" [panelMinWidth]="200"></pb-select>
+      <span class="pb-as__to" aria-hidden="true">to</span>
+      <pb-select [options]="heights" valueKey="value" labelKey="label" [displayWith]="heightShort" placeholder="Max"
+        [(ngModel)]="f.heightMax" (ngModelChange)="onFieldChange()" aria-label="Maximum height" [searchable]="false" [panelMinWidth]="200"></pb-select>
+    </div>
+    <p *ngIf="heightError" class="pb-error" role="alert">{{ heightError }}</p>
+  </div>
+</ng-template>
+
+<ng-template #maritalT>
+  <div class="pb-as__field">
+    <label class="pb-label" id="as-marital-l" for="as-marital"><i class="fa-regular fa-heart" aria-hidden="true"></i> Marital Status</label>
+    <pb-multi-select inputId="as-marital" aria-labelledby="as-marital-l" [options]="masters?.marital || []"
+      [(values)]="f.marital" [emptyText]="mastersLoading ? 'Loading…' : 'No options available'"></pb-multi-select>
+  </div>
+</ng-template>
+
+<ng-template #religionT>
+  <div class="pb-as__field">
+    <label class="pb-label" for="as-religion-f"><i class="fa-solid fa-hands-praying" aria-hidden="true"></i> Religion</label>
+    <pb-select inputId="as-religion-f" [options]="religionOpts" valueKey="value" labelKey="label" placeholder="Any"
+      [(ngModel)]="f.religion" (ngModelChange)="onReligionChange()" [emptyText]="mastersLoading ? 'Loading…' : 'No options available'"></pb-select>
+  </div>
+</ng-template>
+
+<ng-template #countryT>
+  <div class="pb-as__field">
+    <label class="pb-label" for="as-country"><i class="fa-solid fa-earth-asia" aria-hidden="true"></i> Country</label>
+    <pb-select inputId="as-country" [options]="countryOpts" valueKey="value" labelKey="label" [searchable]="true"
+      [placeholder]="countriesLoading ? 'Loading…' : 'Any'" searchPlaceholder="Search country…"
+      [(ngModel)]="f.country" (ngModelChange)="onCountryChange()"></pb-select>
+  </div>
+</ng-template>
+
+<ng-template #educationT>
+  <div class="pb-as__field">
+    <label class="pb-label" id="as-edu-l" for="as-edu-f"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Education / Qualification</label>
+    <pb-multi-select inputId="as-edu-f" aria-labelledby="as-edu-l" [options]="masters?.education || []" [(values)]="f.education"
+      [emptyText]="mastersLoading ? 'Loading…' : 'No options available'"></pb-multi-select>
+  </div>
+</ng-template>
+
+<ng-template #photoT>
+  <label class="pb-as__photo">
+    <input type="checkbox" [(ngModel)]="f.photoOnly" />
+    <span><strong>Only profiles with a photo</strong><small>Show members who have uploaded a profile picture.</small></span>
+  </label>
+</ng-template>
+
+<ng-template #casteFieldsT>
+  <div class="pb-as__field">
+    <label class="pb-label" for="as-caste"><i class="fa-solid fa-people-group" aria-hidden="true"></i> Caste</label>
+    <pb-select inputId="as-caste" [options]="casteOpts" valueKey="value" labelKey="label"
+      [placeholder]="f.religion ? 'Any' : 'Select religion first'" [disabled]="!f.religion"
+      [(ngModel)]="f.caste" (ngModelChange)="onCasteChange()"></pb-select>
+  </div>
+  <div class="pb-as__field">
+    <label class="pb-label" for="as-subcaste"><i class="fa-solid fa-sitemap" aria-hidden="true"></i> Sub-Caste</label>
+    <pb-select inputId="as-subcaste" [options]="subcasteOpts" valueKey="value" labelKey="label"
+      [placeholder]="!f.caste ? 'Select caste first' : subcastesLoading ? 'Loading…' : subcastes.length ? 'Any' : 'No sub-castes listed'"
+      [disabled]="!f.caste || subcastesLoading || !subcastes.length" [(ngModel)]="f.subcaste"></pb-select>
+  </div>
+</ng-template>
+
+<ng-template #locFieldsT>
+  <div class="pb-as__field">
+    <label class="pb-label" for="as-state"><i class="fa-regular fa-map" aria-hidden="true"></i> State</label>
+    <pb-select inputId="as-state" [options]="stateOpts" valueKey="value" labelKey="label" [searchable]="true"
+      searchPlaceholder="Search state…"
+      [placeholder]="!f.country ? 'Select country first' : statesLoading ? 'Loading…' : states.length ? 'Any' : 'No states listed'"
+      [disabled]="!f.country || statesLoading || !states.length" [(ngModel)]="f.state" (ngModelChange)="onStateChange()"></pb-select>
+  </div>
+  <div class="pb-as__field">
+    <label class="pb-label" for="as-city"><i class="fa-solid fa-city" aria-hidden="true"></i> City</label>
+    <pb-select inputId="as-city" [options]="cityOpts" valueKey="value" labelKey="label" [searchable]="true"
+      searchPlaceholder="Search city…"
+      [placeholder]="!f.state ? 'Select state first' : citiesLoading ? 'Loading…' : cities.length ? 'Any' : 'No cities listed'"
+      [disabled]="!f.state || citiesLoading || !cities.length" [(ngModel)]="f.city" (ngModelChange)="onFieldChange()"></pb-select>
+  </div>
+</ng-template>

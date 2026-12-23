@@ -1,0 +1,199 @@
+<div class="ap apf">
+  <header class="ap-head">
+    <div class="ap-head__text">
+      <nav class="pl-crumbs" aria-label="Breadcrumb">
+        <a routerLink="/">Home</a><i class="fa-solid fa-chevron-right"></i><a routerLink="/viweplan-page">Membership plans</a><i class="fa-solid fa-chevron-right"></i>
+        <span aria-current="page">{{ editing ? 'Edit plan' : 'Add plan' }}</span>
+      </nav>
+      <h1>
+        <span class="pl-title-icon tone-gold"><i class="fa-solid" [ngClass]="editing ? 'fa-pen-to-square' : 'fa-plus'"></i></span>
+        {{ editing ? 'Edit plan' : 'Add new plan' }}
+        <small class="apf-head-name" *ngIf="editing && saved">{{ saved.membership_plan_name }}</small>
+      </h1>
+      <p>{{ editing ? 'Change the price, validity or benefits. Members who already have this plan keep what they bought.' : 'Set the price, validity and benefits. The preview shows the plan as members will see it.' }}</p>
+    </div>
+    <div class="pl-head-actions">
+      <button type="button" class="ap-btn ap-btn--ghost" (click)="cancel()"><i class="fa-solid fa-arrow-left"></i><span>Back to plans</span></button>
+    </div>
+  </header>
+
+  <div class="ap-card ap-state ap-state--error" *ngIf="loadError" role="alert">
+    <span class="ap-state__icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+    <h3>Could not load the plan</h3>
+    <p>{{ loadError }}</p>
+    <div class="apf-row-actions">
+      <a class="ap-btn ap-btn--ghost" routerLink="/viweplan-page">Back to plans</a>
+      <button type="button" class="ap-btn ap-btn--primary" (click)="loadPlan()"><i class="fa-solid fa-rotate-right"></i> Try again</button>
+    </div>
+  </div>
+
+  <div class="apf-layout" *ngIf="!loadError">
+    <form class="apf-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate [attr.aria-busy]="loading">
+      <div class="apf-note" *ngIf="editing && saved && saved.active_subscribers > 0">
+        <i class="fa-solid fa-circle-info"></i>
+        <span><b>{{ saved.active_subscribers | number }} member{{ saved.active_subscribers === 1 ? ' has' : 's have' }}</b> this plan now. Their balances and expiry dates do not change when you edit it; new values apply to later purchases.</span>
+      </div>
+      <div class="apf-note apf-note--amber" *ngIf="editing && saved?.membership_plan_default === 1">
+        <i class="fa-solid fa-star"></i>
+        <span>This is the <b>default plan</b>: every newly approved member gets it, with these benefits.</span>
+      </div>
+
+      <!-- A. Basic information -->
+      <section class="ap-card apf-section">
+        <h2 class="apf-section__title"><span>A</span>Basic information</h2>
+        <div class="apf-grid">
+          <div class="pl-field">
+            <label for="pf-type">Plan type <span class="pl-req">*</span></label>
+            <ng-container *ngIf="!editing; else typeLocked">
+              <select id="pf-type" formControlName="membership_plan_type" [class.is-invalid]="invalid('membership_plan_type')">
+                <option value="">{{ typesLoading ? 'Loading…' : 'Choose a plan type' }}</option>
+                <option *ngFor="let t of freeTypes" [value]="t.name">{{ t.type_name }}</option>
+                <optgroup *ngIf="takenTypes.length" label="Not available">
+                  <option *ngFor="let t of takenTypes" [value]="t.name" disabled>{{ t.type_name }} — {{ t.plan ? 'used by ' + t.plan.name : 'inactive' }}</option>
+                </optgroup>
+              </select>
+              <small class="pl-help" *ngIf="!typesLoading && !freeTypes.length">
+                Every active type already has a plan. <a routerLink="/type-page">Add a plan type</a> first.
+              </small>
+              <small class="pl-help" *ngIf="freeTypes.length">Each type has one plan. The type is shown on the website as the plan's title. <a routerLink="/type-page">Manage types</a></small>
+            </ng-container>
+            <ng-template #typeLocked>
+              <input id="pf-type" type="text" [value]="savedTypeLabel" disabled />
+              <small class="pl-help"><i class="fa-solid fa-lock"></i> The type cannot be changed: members' subscriptions refer to it.</small>
+            </ng-template>
+            <small class="pl-error" *ngIf="invalid('membership_plan_type')">{{ errorOf('membership_plan_type') }}</small>
+          </div>
+          <div class="pl-field">
+            <label for="pf-name">Plan name <span class="pl-req">*</span></label>
+            <input id="pf-name" type="text" formControlName="membership_plan_name" maxlength="45" autocomplete="off" placeholder="e.g. Gold 3 months"
+              [class.is-invalid]="invalid('membership_plan_name') || serverField === 'membership_plan_name'" />
+            <small class="pl-help">Shown under the title on the website. {{ (form.get('membership_plan_name')?.value || '').length }}/45</small>
+            <small class="pl-error" *ngIf="invalid('membership_plan_name')">{{ errorOf('membership_plan_name') }}</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- B. Pricing and validity -->
+      <section class="ap-card apf-section">
+        <h2 class="apf-section__title"><span>B</span>Pricing and validity</h2>
+        <div class="apf-grid apf-grid--4">
+          <div class="pl-field">
+            <label for="pf-amount">Price <span class="pl-req">*</span></label>
+            <div class="apf-affix">
+              <span>₹</span>
+              <input id="pf-amount" type="number" min="0" step="1" inputmode="numeric" formControlName="membership_plan_amount" placeholder="0"
+                [class.is-invalid]="invalid('membership_plan_amount')" />
+            </div>
+            <small class="pl-help">0 makes the plan free.</small>
+            <small class="pl-error" *ngIf="invalid('membership_plan_amount')">{{ errorOf('membership_plan_amount') }}</small>
+          </div>
+          <div class="pl-field">
+            <label for="pf-currency">Currency <span class="pl-req">*</span></label>
+            <input id="pf-currency" type="text" formControlName="membership_plan_currency" maxlength="10" list="pf-currencies"
+              [class.is-invalid]="invalid('membership_plan_currency')" />
+            <datalist id="pf-currencies"><option *ngFor="let c of currencies" [value]="c"></option></datalist>
+            <small class="pl-error" *ngIf="invalid('membership_plan_currency')">{{ errorOf('membership_plan_currency') }}</small>
+          </div>
+          <div class="pl-field">
+            <label for="pf-discount">Discount</label>
+            <div class="apf-affix apf-affix--end">
+              <input id="pf-discount" type="number" min="0" max="99" step="1" inputmode="numeric" formControlName="membership_plan_dicount"
+                [class.is-invalid]="invalid('membership_plan_dicount') || freeWithDiscount" />
+              <span>%</span>
+            </div>
+            <small class="pl-help">0 to 99.</small>
+            <small class="pl-error" *ngIf="invalid('membership_plan_dicount')">{{ errorOf('membership_plan_dicount') }}</small>
+            <small class="pl-error" *ngIf="!invalid('membership_plan_dicount') && freeWithDiscount">A free plan cannot have a discount.</small>
+          </div>
+          <div class="pl-field">
+            <label for="pf-days">Validity <span class="pl-req">*</span></label>
+            <div class="apf-affix apf-affix--end">
+              <input id="pf-days" type="number" min="1" max="3650" step="1" inputmode="numeric" formControlName="membership_plan_validity_date"
+                [class.is-invalid]="invalid('membership_plan_validity_date')" />
+              <span>days</span>
+            </div>
+            <small class="pl-error" *ngIf="invalid('membership_plan_validity_date')">{{ errorOf('membership_plan_validity_date') }}</small>
+          </div>
+        </div>
+        <div class="apf-price" aria-live="polite">
+          <div><small>Price</small><b>{{ amount ? ('₹' + (amount | number)) : 'Free' }}</b></div>
+          <i class="fa-solid fa-minus" aria-hidden="true"></i>
+          <div><small>Discount</small><b>{{ discount }}%{{ discount ? ' (₹' + (youSave | number) + ')' : '' }}</b></div>
+          <i class="fa-solid fa-equals" aria-hidden="true"></i>
+          <div class="apf-price__final"><small>Members pay</small><b>{{ finalPrice ? ('₹' + (finalPrice | number)) : 'Free' }}</b></div>
+        </div>
+      </section>
+
+      <!-- C. Benefits and limits -->
+      <section class="ap-card apf-section">
+        <h2 class="apf-section__title"><span>C</span>Benefits and limits</h2>
+        <p class="apf-section__help">For each benefit, choose whether it is included, how many times it can be used, or unlimited. Opening the same member again does not use another one.</p>
+        <div class="apf-benefits">
+          <div class="apf-benefit" *ngFor="let b of benefits" [class.is-invalid]="limitInvalid(b.key)" [class.is-off]="modes[b.key] === 'off'">
+            <div class="apf-benefit__head">
+              <span class="apf-benefit__icon" aria-hidden="true"><i [class]="b.icon"></i></span>
+              <span class="apf-benefit__text">
+                <b [id]="'pf-l-' + b.key">{{ b.label }}</b>
+                <small>{{ b.help }}</small>
+              </span>
+            </div>
+            <div class="apf-benefit__control">
+              <div class="apf-seg" role="radiogroup" [attr.aria-labelledby]="'pf-l-' + b.key">
+                <button type="button" role="radio" [attr.aria-checked]="modes[b.key] === 'off'" [class.on]="modes[b.key] === 'off'" (click)="setMode(b.key, 'off')">Not included</button>
+                <button type="button" role="radio" [attr.aria-checked]="modes[b.key] === 'limit'" [class.on]="modes[b.key] === 'limit'" (click)="setMode(b.key, 'limit')">Limit</button>
+                <button type="button" role="radio" [attr.aria-checked]="modes[b.key] === 'unlimited'" [class.on]="modes[b.key] === 'unlimited'" (click)="setMode(b.key, 'unlimited')">Unlimited</button>
+              </div>
+              <input *ngIf="modes[b.key] === 'limit'" type="number" min="1" max="1000000" step="1" inputmode="numeric" [formControlName]="b.key"
+                class="apf-benefit__count" [class.is-invalid]="limitInvalid(b.key)" [attr.aria-label]="b.label + ' limit'" />
+            </div>
+            <small class="pl-error" *ngIf="limitInvalid(b.key)">Enter a whole number from 1 to 10,00,000.</small>
+          </div>
+        </div>
+      </section>
+
+      <div class="ap-state ap-state--error ap-state--inline apf-server" *ngIf="serverError" role="alert">
+        <i class="fa-solid fa-triangle-exclamation"></i> {{ serverError }}
+      </div>
+
+      <!-- F. Actions -->
+      <div class="apf-actions">
+        <button type="button" class="ap-btn ap-btn--ghost" (click)="cancel()" [disabled]="saving">Cancel</button>
+        <button type="button" class="ap-btn ap-btn--ghost" (click)="reset()" [disabled]="saving || canLeaveSafely">
+          <i class="fa-solid fa-rotate-left"></i> {{ editing ? 'Undo changes' : 'Reset' }}
+        </button>
+        <button type="button" class="ap-btn ap-btn--ghost apf-preview-btn" (click)="openPreview()"><i class="fa-solid fa-eye"></i> Preview</button>
+        <span class="ap-spacer"></span>
+        <small class="apf-changes" *ngIf="editing && changedCount">{{ changedCount }} change{{ changedCount === 1 ? '' : 's' }}</small>
+        <button type="submit" class="ap-btn ap-btn--primary" [disabled]="saving || loading || (editing && !changedCount)">
+          <i class="fa-solid" [ngClass]="saving ? 'fa-spinner fa-spin' : 'fa-check'"></i> {{ editing ? 'Update plan' : 'Save plan' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- E. Live preview -->
+    <aside class="apf-preview" aria-label="Live preview">
+      <div class="apf-preview__sticky">
+        <p class="apf-preview__caption"><i class="fa-solid fa-display"></i> Live preview — as members see it on the website</p>
+        <pb-plan-preview [plan]="previewPlan" [theme]="previewTheme"></pb-plan-preview>
+        <p class="apf-preview__foot" *ngIf="editing && saved && saved.membership_plan_status !== 1"><i class="fa-solid fa-eye-slash"></i> This plan is inactive, so it is hidden on the website.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<ng-template #previewTpl let-modal>
+  <div class="ap-modal">
+    <div class="ap-modal__head">
+      <h2 id="ap-preview-title">Preview</h2>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="ap-modal__body">
+      <p class="apf-preview__caption">As members see it on the website</p>
+      <pb-plan-preview [plan]="previewPlan" [theme]="previewTheme"></pb-plan-preview>
+    </div>
+    <div class="ap-modal__foot">
+      <span class="ap-spacer"></span>
+      <button type="button" class="ap-btn ap-btn--ghost" (click)="modal.dismiss()">Close</button>
+    </div>
+  </div>
+</ng-template>

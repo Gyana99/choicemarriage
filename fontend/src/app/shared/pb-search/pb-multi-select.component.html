@@ -1,0 +1,55 @@
+<button #trigger type="button" class="pb-field pb-ms__trigger" cdkOverlayOrigin #origin="cdkOverlayOrigin"
+  [id]="inputId" aria-haspopup="listbox" [attr.aria-expanded]="isOpen" [attr.aria-controls]="isOpen ? listId : null"
+  [attr.aria-labelledby]="ariaLabelledby ? ariaLabelledby + ' ' + inputId : null"
+  [disabled]="disabled" (click)="toggle()" (keydown)="onTriggerKeydown($event)">
+  <span class="pb-ms__value" [class.is-placeholder]="!summary">{{ summary || placeholder }}</span>
+  <span *ngIf="extraCount" class="pb-ms__more">+{{ extraCount }}</span>
+  <svg class="pb-ms__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+</button>
+
+<ng-template cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="isOpen"
+  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayWidth]="panelWidth"
+  [cdkConnectedOverlayViewportMargin]="8"
+  [cdkConnectedOverlayPush]="true"
+  cdkConnectedOverlayPanelClass="pb-select-pane"
+  (attach)="onAttached()"
+  (detach)="close(false)"
+  (overlayOutsideClick)="onOutsideClick($event)">
+  <div class="pb-ms__panel" [style.max-height.px]="panelMaxHeight" (keydown)="onPanelKeydown($event)">
+    <div class="pb-ms__search" *ngIf="isSearchable">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <input #search type="text" [value]="query" (input)="onQuery($any($event.target).value)" placeholder="Search…"
+        autocomplete="off" spellcheck="false" aria-label="Search options" [attr.aria-controls]="listId"
+        [attr.aria-activedescendant]="activeDescendant" />
+    </div>
+
+    <ul #list class="pb-ms__list" role="listbox" aria-multiselectable="true" [id]="listId" tabindex="-1"
+      [attr.aria-labelledby]="ariaLabelledby" [attr.aria-activedescendant]="isSearchable ? null : activeDescendant">
+      <li *ngFor="let o of filtered; let i = index; trackBy: trackByValue" class="pb-ms__option" role="option"
+        [id]="listId + '-' + i" [attr.data-index]="i" [class.is-active]="i === activeIndex"
+        [class.is-selected]="isSelected(o)" [attr.aria-selected]="isSelected(o)"
+        (mouseenter)="activeIndex = i" (mousedown)="$event.preventDefault()" (click)="pick(o)">
+        <span class="pb-ms__box" aria-hidden="true">
+          <svg *ngIf="isSelected(o)" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+        </span>
+        <span class="pb-ms__label">{{ o.label }}</span>
+      </li>
+      <li *ngIf="!filtered.length" class="pb-ms__empty" role="presentation">
+        {{ query ? 'No matches for “' + query + '”' : emptyText }}
+      </li>
+    </ul>
+
+    <div class="pb-ms__foot">
+      <button type="button" class="pb-ms__clear" (mousedown)="$event.preventDefault()" (click)="clear()"
+        [disabled]="!values.length">Clear</button>
+      <span class="pb-ms__count" aria-live="polite">{{ values.length }} selected</span>
+      <button type="button" class="pb-ms__done" (click)="close()">Done</button>
+    </div>
+  </div>
+</ng-template>

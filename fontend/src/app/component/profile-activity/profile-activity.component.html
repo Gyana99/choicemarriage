@@ -1,0 +1,45 @@
+<nav class="pb-side pb-card" aria-label="My activity">
+  <h2 class="pb-side__title"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> My Activity</h2>
+  <ul class="pb-side__list">
+    <li>
+      <a routerLink="/v1/activity/my_view_profile_list" routerLinkActive="is-active">
+        <i class="fa-regular fa-eye" aria-hidden="true"></i><span>I Viewed Profile</span><b>{{ iviewedprofile || 0 }}</b>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/v1/activity/who_view_my_profile_list" routerLinkActive="is-active">
+        <i class="fa-solid fa-user-clock" aria-hidden="true"></i><span>Viewed My Profile</span><b>{{ viewedmyprofile || 0 }}</b>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/v1/contact/i_viewed" routerLinkActive="is-active">
+        <i class="fa-regular fa-address-book" aria-hidden="true"></i><span>I Viewed Contact</span><b>{{ iviewedcontact || 0 }}</b>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/v1/contact/viewed_my_contact" routerLinkActive="is-active">
+        <i class="fa-solid fa-phone" aria-hidden="true"></i><span>Viewed My Contact</span><b>{{ ViewedMyContact || 0 }}</b>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/v1/shortlisted_profile_list" routerLinkActive="is-active">
+        <i class="fa-regular fa-bookmark" aria-hidden="true"></i><span>Shortlisted Profiles</span><b>{{ Shortlistedprofile || 0 }}</b>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/v1/like-profile" routerLinkActive="is-active">
+        <i class="fa-regular fa-heart" aria-hidden="true"></i><span>Liked Profiles</span><b>{{ LikeProfile || 0 }}</b>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/v1/acceptance" routerLinkActive="is-active">
+        <i class="fa-regular fa-envelope-open" aria-hidden="true"></i><span>Requested Profiles</span>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/v1/ignore_profile_list" routerLinkActive="is-active">
+        <i class="fa-solid fa-ban" aria-hidden="true"></i><span>Blocked Profiles</span><b>{{ BlockedProfile || 0 }}</b>
+      </a>
+    </li>
+  </ul>
+</nav>

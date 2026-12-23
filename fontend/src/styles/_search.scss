@@ -1,0 +1,71 @@
+// =============================================================
+// Keyword / ID search card (shared by /keyword-search and /id-search).
+// Tabs, header and the Quick/Advanced form live in shared/pb-search.
+// =============================================================
+
+.pb-search-card {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(90% 60% at 100% 0%, rgba(247, 210, 217, 0.3), rgba(247, 210, 217, 0) 65%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.66));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 28px rgba(66, 71, 71, 0.08);
+  @media (max-width: 480px) { padding: 18px 14px; border-radius: var(--radius-lg); }
+}
+
+.pb-kw__field {
+  position: relative;
+  .pb-field { height: 56px; padding-left: 46px; padding-right: 48px; font-size: 1rem; }
+  &.is-invalid .pb-field { box-shadow: var(--shadow-field), 0 0 0 2px rgba(189, 38, 60, 0.55); }
+}
+.pb-kw__id { text-transform: uppercase; letter-spacing: 0.04em; &::placeholder { text-transform: none; letter-spacing: normal; } }
+.pb-kw__icon {
+  position: absolute;
+  left: 17px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--primary);
+  pointer-events: none;
+}
+.pb-kw__clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  &:hover { background: rgba(251, 238, 240, 0.9); color: var(--primary); }
+  &:focus-visible { outline: 3px solid var(--focus-color); }
+}
+
+.pb-kw__photo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  input { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
+}
+
+.pb-kw__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+  .pb-btn { min-width: 180px; }
+  @media (max-width: 480px) { .pb-btn { width: 100%; } }
+}

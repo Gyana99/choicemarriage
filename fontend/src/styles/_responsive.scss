@@ -1,0 +1,140 @@
+// Layout primitives, page shells, motion, and responsive guards
+
+.pb-main {
+  display: block;
+  min-height: 60vh;
+  &:focus { outline: none; }
+}
+
+.pb-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.pb-section { padding-block: clamp(30px, 7vw, 88px); }
+.pb-section--tight { padding-block: clamp(20px, 4vw, 48px); }
+.pb-section--soft { background: var(--surface-page); }
+
+.pb-section-head {
+  text-align: center;
+  margin: 0 auto clamp(26px, 4vw, 44px);
+  max-width: 720px;
+  .pb-section-lead { margin-inline: auto; }
+}
+
+// Inner page header (About, Contact, Search...)
+.pb-page-head {
+  padding: clamp(28px, 5vw, 56px) 0 clamp(20px, 3vw, 32px);
+  text-align: center;
+  h1 {
+    margin: 10px 0 8px;
+    font-size: var(--fs-h2);
+  }
+  p { margin: 0 auto; color: var(--text-secondary); max-width: 60ch; }
+}
+
+.pb-page { padding-bottom: clamp(32px, 6vw, 72px); }
+
+// Two column auto grids
+.pb-grid-2, .pb-grid-3, .pb-grid-4 {
+  display: grid;
+  gap: clamp(14px, 2.4vw, 26px);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 768px) {
+  .pb-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pb-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pb-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .pb-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pb-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+// Responsive tables: scroll inside their own box, never the page
+.pb-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+}
+
+// Guard media against overflow
+img, video, iframe { max-width: 100%; }
+img { height: auto; }
+
+// Rich CMS content (privacy, terms, about) — keep it readable
+.pb-prose {
+  color: var(--text-primary);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  h1, h2, h3, h4 { margin: 1.4em 0 0.5em; }
+  p, ul, ol { margin: 0 0 1em; }
+  ul, ol { padding-left: 1.3em; }
+  a { color: var(--primary); }
+  img { border-radius: var(--radius-md); }
+  table { width: 100%; display: block; overflow-x: auto; }
+  // CMS HTML sometimes ships inline black; neutralise it
+  [style*="color: rgb(0, 0, 0)"], [style*="color:#000"], [style*="color: #000"], [style*="color:black"], [style*="color: black"] {
+    color: var(--text-primary) !important;
+  }
+  [style*="background-color: rgb(0, 0, 0)"], [style*="background:#000"], [style*="background-color:#000"] {
+    background-color: transparent !important;
+  }
+}
+
+// Touch targets
+@media (pointer: coarse) {
+  .btn, .pb-btn, .nav-link, .dropdown-item { min-height: 44px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; }
+  // text-link buttons: 44px+ hit area; the negative margin cancels the extra padding,
+  // so nothing moves (inline links in sentences ignore vertical margin/padding for layout)
+  .pb-link { padding-block: 12px; margin-block: -6px; }
+}
+
+// Section reveal (progressive enhancement; content visible without JS)
+@keyframes pb-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pb-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.pb-reveal { animation: pb-rise 0.6s var(--ease) both; }
+.pb-reveal--d1 { animation-delay: 0.08s; }
+.pb-reveal--d2 { animation-delay: 0.16s; }
+.pb-reveal--d3 { animation-delay: 0.24s; }
+.pb-fade { animation: pb-fade 0.35s var(--ease) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// Desktop/laptop only (1024px and up). Hidden on phones and tablets, with no leftover box:
+// put it on the outermost element of a section (e.g. a component's host element).
+.pb-desktop-only {
+  @media (max-width: 1023.98px) { display: none !important; }
+}
+
+.pb-sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+
+// Space for the fixed mobile bottom navigation
+@media (max-width: 767.98px) {
+  body.pb-has-bottom-nav { padding-bottom: calc(var(--pb-bottom-nav-h) + 16px + env(safe-area-inset-bottom)); }
+}
+
+.pb-content-card { max-width: 920px; margin-inline: auto; }

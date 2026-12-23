@@ -1,0 +1,38 @@
+<!-- All match lists (/v1/search_match/:search_type) — config per type in VIEWS (.ts) -->
+<pb-activity-page *ngIf="view as v" [icon]="v.icon" [iconAccent]="v.iconAccent || null"
+  [title]="v.title" [lead]="v.lead" [state]="recState" [count]="recList.length" [emptyIcon]="v.emptyIcon"
+  [emptyTitle]="v.emptyTitle" [emptyText]="v.emptyText" [emptyLink]="v.emptyLink" [emptyLinkLabel]="v.emptyLinkLabel"
+  [emptyLink2]="v.emptyLink2 || null" [emptyLink2Label]="v.emptyLink2Label || ''" (retry)="load()">
+
+  <div pbActivityToolbar class="pb-rec-tools" *ngIf="recState !== 'loading'">
+    <a class="pb-btn pb-btn--secondary pb-btn--sm" routerLink="/v1/my-preference">
+      <i class="fa-solid fa-sliders" aria-hidden="true"></i><span><span class="pb-rec-long">Update partner </span>preferences</span>
+    </a>
+    <ng-container *ngIf="recState === 'ready'">
+      <button *ngIf="v.refresh" type="button" class="pb-btn pb-btn--ghost pb-btn--sm" (click)="refreshRecommend()"
+        title="Show a fresh selection">
+        <i class="fa-solid fa-rotate" aria-hidden="true"></i><span class="pb-hide-narrow"> Refresh</span>
+      </button>
+      <span class="pb-rec-tools__spacer"></span>
+      <label class="pb-sr-only" for="rec-sort">Sort {{ v.title }}</label>
+      <select id="rec-sort" class="pb-field pb-results__sort" [ngModel]="sortBy" (ngModelChange)="onSortChange($event)"
+        [disabled]="recList.length < 2">
+        <option value="default">{{ v.sortDefaultLabel }}</option>
+        <option value="age_asc">Age: youngest first</option>
+        <option value="age_desc">Age: oldest first</option>
+      </select>
+    </ng-container>
+  </div>
+
+  <pb-member-card *ngFor="let profile of recList; trackBy: trackById" [memberId]="profile?.user_id || profile?.auth_ID"
+    [summary]="profile" [activity]="v.onlineMark && isOnline(profile) ? 'Online now' : v.activity"
+    [activityIcon]="v.onlineMark && isOnline(profile) ? 'fa-solid fa-circle pb-online-dot' : v.activityIcon" [planBadge]="v.planBadge">
+    <ng-container pbCardActions>
+      <button type="button" class="pb-btn pb-btn--secondary pb-btn--icon" (click)="message(profile)"
+        [attr.aria-label]="'Send message to ' + (profile?.user_id || profile?.auth_ID)" title="Send message">
+        <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
+      </button>
+      <a class="pb-btn pb-btn--primary" [routerLink]="'/v1/member-profile/' + (profile?.user_id || profile?.auth_ID)">View</a>
+    </ng-container>
+  </pb-member-card>
+</pb-activity-page>

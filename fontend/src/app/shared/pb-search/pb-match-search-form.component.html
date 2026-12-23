@@ -1,0 +1,165 @@
+<!-- Plain HTML POST to the old search endpoint (same names/values as before); see the .ts -->
+<form #form ngNoForm class="pb-msf" [class.pb-msf--advanced]="isAdvanced" [action]="action" method="post"
+  (submit)="onSubmit($event)" novalidate>
+
+  <!-- ===== Quick: one card ===== -->
+  <section *ngIf="!isAdvanced" class="pb-msf__card">
+    <ng-container *ngTemplateOutlet="casteMode ? casteT : gender"></ng-container>
+    <div class="pb-msf__grid">
+      <ng-container *ngTemplateOutlet="ageRange"></ng-container>
+      <ng-container *ngTemplateOutlet="heightRange"></ng-container>
+    </div>
+    <ng-container *ngTemplateOutlet="maritalT"></ng-container>
+    <div class="pb-msf__grid">
+      <ng-container *ngTemplateOutlet="religionT"></ng-container>
+      <ng-container *ngTemplateOutlet="tongueT"></ng-container>
+    </div>
+    <ng-container *ngTemplateOutlet="countryT"></ng-container>
+    <ng-container *ngTemplateOutlet="educationT"></ng-container>
+    <ng-container *ngTemplateOutlet="photoT"></ng-container>
+  </section>
+
+  <!-- ===== Advanced: grouped sections ===== -->
+  <ng-container *ngIf="isAdvanced">
+    <section class="pb-msf__card" aria-labelledby="msf-basic">
+      <h2 id="msf-basic" class="pb-msf__title"><i class="fa-regular fa-user" aria-hidden="true"></i> Basic preferences</h2>
+      <div class="pb-msf__grid">
+        <ng-container *ngTemplateOutlet="ageRange"></ng-container>
+        <ng-container *ngTemplateOutlet="heightRange"></ng-container>
+      </div>
+      <ng-container *ngTemplateOutlet="maritalT"></ng-container>
+      <ng-container *ngTemplateOutlet="tongueT"></ng-container>
+    </section>
+
+    <div class="pb-msf__pair">
+      <section class="pb-msf__card" aria-labelledby="msf-religion">
+        <h2 id="msf-religion" class="pb-msf__title"><i class="fa-solid fa-hands-praying" aria-hidden="true"></i> Religion</h2>
+        <ng-container *ngTemplateOutlet="religionT"></ng-container>
+      </section>
+      <section class="pb-msf__card" aria-labelledby="msf-location">
+        <h2 id="msf-location" class="pb-msf__title"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Location</h2>
+        <ng-container *ngTemplateOutlet="countryT"></ng-container>
+      </section>
+    </div>
+
+    <section class="pb-msf__card" aria-labelledby="msf-edu">
+      <h2 id="msf-edu" class="pb-msf__title"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Education</h2>
+      <ng-container *ngTemplateOutlet="educationT"></ng-container>
+    </section>
+
+    <section class="pb-msf__card" aria-labelledby="msf-more">
+      <h2 id="msf-more" class="pb-msf__title"><i class="fa-regular fa-image" aria-hidden="true"></i> Additional preferences</h2>
+      <ng-container *ngTemplateOutlet="photoT"></ng-container>
+    </section>
+  </ng-container>
+
+  <!-- ===== actions ===== -->
+  <div class="pb-msf__actions">
+    <button type="button" class="pb-btn pb-btn--secondary" (click)="reset()" [disabled]="submitting">
+      <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{ isAdvanced ? 'Reset all filters' : 'Reset' }}
+    </button>
+    <button type="submit" class="pb-btn pb-btn--primary" [disabled]="submitting" [attr.aria-busy]="submitting">
+      <span *ngIf="submitting" class="pb-spinner" aria-hidden="true"></span>
+      <i *ngIf="!submitting" class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      {{ submitting ? 'Searching…' : 'Search matches' }}
+    </button>
+  </div>
+</form>
+
+<!-- ================= field templates ================= -->
+<ng-template #gender>
+  <fieldset class="pb-msf__gender">
+    <legend class="pb-label">Gender</legend>
+    <div class="pb-segmented" role="radiogroup" aria-label="Gender">
+      <label class="pb-msf__seg">
+        <input type="radio" name="gender" value="Male" checked />
+        <span><i class="fa-solid fa-person" aria-hidden="true"></i> Male</span>
+      </label>
+      <label class="pb-msf__seg">
+        <input type="radio" name="gender" value="Female" />
+        <span><i class="fa-solid fa-person-dress" aria-hidden="true"></i> Female</span>
+      </label>
+    </div>
+  </fieldset>
+</ng-template>
+
+<!-- Signed-in member: Caste / Other Caste replaces Gender; gender + own caste go as hidden fields -->
+<ng-template #casteT>
+  <fieldset class="pb-msf__gender">
+    <legend class="pb-label">Caste</legend>
+    <input type="hidden" name="gender" [value]="memberGender" />
+    <input type="hidden" name="user_caste" [value]="memberCaste" />
+    <div class="pb-segmented" role="radiogroup" aria-label="Caste">
+      <label class="pb-msf__seg">
+        <input type="radio" name="caste_type" value="own" checked />
+        <span><i class="fa-solid fa-people-group" aria-hidden="true"></i> Caste</span>
+      </label>
+      <label class="pb-msf__seg">
+        <input type="radio" name="caste_type" value="other" />
+        <span><i class="fa-solid fa-users" aria-hidden="true"></i> Other Caste</span>
+      </label>
+    </div>
+  </fieldset>
+</ng-template>
+
+<ng-template #ageRange>
+  <div class="pb-msf__range" [class.is-invalid]="ageError" role="group" aria-labelledby="msf-age-l">
+    <span id="msf-age-l" class="pb-label">Age</span>
+    <div class="pb-msf__range-row">
+      <label class="pb-sr-only" for="msf-from-age">Age from</label>
+      <select id="msf-from-age" class="pb-field" name="from_age" (change)="onFieldChange()">
+        <option *ngFor="let o of ages; trackBy: trackByValue" [value]="o.value" [attr.selected]="o.value === defaultFromAge ? '' : null">{{ o.label }}</option>
+      </select>
+      <span class="pb-msf__to" aria-hidden="true">to</span>
+      <label class="pb-sr-only" for="msf-to-age">Age to</label>
+      <select id="msf-to-age" class="pb-field" name="to_age" (change)="onFieldChange()"
+        [attr.aria-invalid]="ageError ? true : null" [attr.aria-describedby]="ageError ? 'msf-age-err' : null">
+        <option *ngFor="let o of ages; trackBy: trackByValue" [value]="o.value" [attr.selected]="o.value === defaultToAge ? '' : null">{{ o.label }}</option>
+      </select>
+    </div>
+    <p *ngIf="ageError" id="msf-age-err" class="pb-error" role="alert">{{ ageError }}</p>
+  </div>
+</ng-template>
+
+<ng-template #heightRange>
+  <div class="pb-msf__range" [class.is-invalid]="heightError" role="group" aria-labelledby="msf-height-l">
+    <span id="msf-height-l" class="pb-label">Height</span>
+    <div class="pb-msf__range-row">
+      <label class="pb-sr-only" for="msf-from-h">Height from</label>
+      <select id="msf-from-h" class="pb-field" name="from_height" (change)="onFieldChange()">
+        <option value="">From (any)</option>
+        <option *ngFor="let o of heights; trackBy: trackByValue" [value]="o.value">{{ o.label }}</option>
+      </select>
+      <span class="pb-msf__to" aria-hidden="true">to</span>
+      <label class="pb-sr-only" for="msf-to-h">Height to</label>
+      <select id="msf-to-h" class="pb-field" name="to_height" (change)="onFieldChange()"
+        [attr.aria-invalid]="heightError ? true : null" [attr.aria-describedby]="heightError ? 'msf-h-err' : null">
+        <option value="">To (any)</option>
+        <option *ngFor="let o of heights; trackBy: trackByValue" [value]="o.value">{{ o.label }}</option>
+      </select>
+    </div>
+    <p *ngIf="heightError" id="msf-h-err" class="pb-error" role="alert">{{ heightError }}</p>
+  </div>
+</ng-template>
+
+<ng-template #maritalT>
+  <pb-multi-check name="looking_for[]" label="Marital status" [options]="marital" [chips]="true"></pb-multi-check>
+</ng-template>
+<ng-template #religionT>
+  <pb-multi-check name="religion[]" label="Religion" [options]="religions" [chips]="true"></pb-multi-check>
+</ng-template>
+<ng-template #tongueT>
+  <pb-multi-check name="mothertongue[]" label="Mother tongue" [options]="tongues" [chips]="true"></pb-multi-check>
+</ng-template>
+<ng-template #countryT>
+  <pb-multi-check name="country[]" label="Country" [options]="countries" [chips]="true"></pb-multi-check>
+</ng-template>
+<ng-template #educationT>
+  <pb-multi-check name="education[]" label="Education / occupation" [options]="education" [searchable]="true"></pb-multi-check>
+</ng-template>
+<ng-template #photoT>
+  <label class="pb-msf__photo">
+    <input type="checkbox" name="photo_search" value="photo_search" />
+    <span><strong>Only profiles with a photo</strong><small>Show members who have uploaded a profile picture.</small></span>
+  </label>
+</ng-template>

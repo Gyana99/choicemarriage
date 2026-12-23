@@ -1,0 +1,101 @@
+<div class="card p-3">
+    <form [formGroup]="banner">
+        <label class="text-muted fw-bold" >Upload Banner Images</label>
+        <input type="file" (change)="handleInputChange($event)" #fileUpload class="form-control" id="customFile" />
+        <ng-container *ngIf="imageSrc!=''">
+            <div class="img-thumbnail ">
+                <img [src]="imageSrc" class="img-thumbnail  w-25 h-25" alt="" height="25px">
+            </div>
+        </ng-container>
+        <div class="mb-3 mt-3">
+            <mat-form-field appearance="outline" class="flex-fill w-100">
+                <mat-label>Order No</mat-label>
+                <input matInput placeholder="Order No" formControlName="index" type="text" />
+            </mat-form-field>
+        </div>
+        <button type="submit" (click)="submit()" class="btn btn-primary mb-2">Submit</button>
+    </form>
+</div>
+
+
+<div class="">
+    <div class="table-holder">
+        <div class="caption-header">
+            <div class="caption-item">
+                <i class="fa-solid fa-chart-simple me-2 text-primary fs-5"></i>
+                <span class="fs-5">Showing of results</span>
+            </div>
+            <div class="caption-item">
+                <!-- Search Start -->
+                <div class="search">
+                    <input type="text" [(ngModel)]="filterText" placeholder="Filter by any column" />
+                    <div class="symbol">
+                        <svg class="cloud">
+                            <use xlink:href="#cloud" />
+                        </svg>
+                        <svg class="lens">
+                            <use xlink:href="#lens" />
+                        </svg>
+                    </div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+                    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" id="cloud">
+                        <path d="M31.714,25.543c3.335-2.17,4.27-6.612,2.084-9.922c-1.247-1.884-3.31-3.077-5.575-3.223h-0.021
+                      C27.148,6.68,21.624,2.89,15.862,3.931c-3.308,0.597-6.134,2.715-7.618,5.708c-4.763,0.2-8.46,4.194-8.257,8.919
+                      c0.202,4.726,4.227,8.392,8.991,8.192h4.873h13.934C27.784,26.751,30.252,26.54,31.714,25.543z" />
+                    </symbol>
+                    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" id="lens">
+                        <path d="M15.656,13.692l-3.257-3.229c2.087-3.079,1.261-7.252-1.845-9.321c-3.106-2.068-7.315-1.25-9.402,1.83
+                      s-1.261,7.252,1.845,9.32c1.123,0.748,2.446,1.146,3.799,1.142c1.273-0.016,2.515-0.39,3.583-1.076l3.257,3.229
+                      c0.531,0.541,1.404,0.553,1.95,0.025c0.009-0.008,0.018-0.017,0.026-0.025C16.112,15.059,16.131,14.242,15.656,13.692z M2.845,6.631
+                      c0.023-2.188,1.832-3.942,4.039-3.918c2.206,0.024,3.976,1.816,3.951,4.004c-0.023,2.171-1.805,3.918-3.995,3.918
+                      C4.622,10.623,2.833,8.831,2.845,6.631L2.845,6.631z" />
+                    </symbol>
+                </svg>
+                <!-- Search End -->
+            </div>
+        </div>
+        <div class="mt-3 data-view-container">
+            <table class="table">
+                <thead class="table-header">
+                    <tr>
+                        <th>#SI</th>
+                        <th>Image</th>
+                        <th>Index</th>
+                        <th>Created At</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody class="table-body table-striped">
+                    <tr *ngFor="let data of image | fillter:['created_At']:filterText ; index as i">
+
+                        <td>{{i+1}}</td>
+                        <td>
+                            <img [src]="url+data.image"  alt="" class="img-thumbnails"  height="100px">
+                        </td>
+                        <td>{{data.index}}</td>
+                        <td>{{data.created_At | date :'medium'}}</td>
+                        <td>
+                            <p class="badge badge-danger" *ngIf="data.status == 0">
+                                NOT PUBLISHED
+                            </p>
+                            <p class="badge badge-success" *ngIf="data.status == 1">PUBLISHED</p>
+                        </td>
+                        <td>
+                            <button type="button"
+                                [class]="data.status == 0 ? 'btn btn-outline-success btn-fw me-2 w-50' : 'btn btn-outline-warning btn-fw me-2 w-50'"
+                                (click)="publish(data.id,data.status)"> {{ data.status == 0 ? 'PUBLISHED' :
+                                'UNPUBLISHED' }} </button>
+                            <button type="button" (click)="delete(data.id)"
+                                class="btn btn-outline-danger btn-fw w-50">Delete</button>
+
+
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>

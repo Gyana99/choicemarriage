@@ -1,0 +1,18 @@
+<div class="pb-page">
+  <header class="pb-page-head pb-container">
+    <span class="pb-eyebrow">{{ '{brand}' | brand }}</span>
+    <h1>{{ 'About {brand}' | brand }}</h1>
+    <p>Our story, values and the people behind every match.</p>
+  </header>
+  <div class="pb-container">
+    <article class="pb-card pb-prose pb-content-card" *ngIf="privacypalicy; else loading" [innerHTML]="privacypalicy | richText"></article>
+    <ng-template #loading>
+      <div class="pb-card pb-content-card" aria-busy="true" aria-label="Loading content">
+        <div class="pb-skeleton" style="height: 26px; width: 40%"></div>
+        <div class="pb-skeleton mt-3" style="height: 14px"></div>
+        <div class="pb-skeleton mt-2" style="height: 14px"></div>
+        <div class="pb-skeleton mt-2" style="height: 14px; width: 80%"></div>
+      </div>
+    </ng-template>
+  </div>
+</div>

@@ -1,0 +1,157 @@
+// Raised neumorphic buttons (53px, 14px radius)
+
+.pb-btn {
+  --btn-h: 53px;
+  @media (max-width: 767.98px) { --btn-h: 46px; }
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--btn-h);
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-btn);
+  font-family: var(--font-sans);
+  font-size: clamp(0.875rem, 0.85rem + 0.1vw, 1rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), background 0.18s var(--ease), color 0.18s var(--ease), opacity 0.18s;
+
+  &:hover { transform: translateY(-2px); text-decoration: none; }
+  &:active { transform: translate(1px, 2px); }
+  &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 3px; }
+
+  &:disabled,
+  &.is-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: var(--shadow-inset) !important;
+  }
+
+  i, svg, .material-icons, mat-icon { font-size: 1.1em; }
+}
+
+.pb-btn--primary {
+  background: var(--primary-gradient);
+  color: #fff;
+  border-color: var(--primary-dark);
+  box-shadow: var(--shadow-primary);
+  &:hover { color: #fff; box-shadow: 7px 9px 16px #d4a1a9, -3px -3px 8px #fff; }
+  &:active { box-shadow: inset 3px 3px 7px #8f1729, inset -2px -2px 6px #d6384b; color: #fff; }
+}
+
+.pb-btn--secondary {
+  background: var(--surface-gradient);
+  color: var(--text-primary);
+  border-color: #dfe2e1;
+  box-shadow: var(--shadow-raised);
+  &:hover { color: var(--primary); }
+  &:active { box-shadow: var(--shadow-inset); }
+}
+
+.pb-btn--outline {
+  background: var(--surface);
+  color: var(--primary);
+  border-color: #e7b9c0;
+  box-shadow: var(--shadow-raised-sm);
+  &:hover { color: var(--primary-dark); border-color: var(--primary); }
+  &:active { box-shadow: var(--shadow-inset-sm); }
+}
+
+.pb-btn--gold {
+  background: var(--gold-gradient);
+  color: #fff;
+  border-color: #c57716;
+  box-shadow: 5px 6px 10px #dcc09b, -3px -3px 8px #fff;
+  &:hover { color: #fff; }
+}
+
+.pb-btn--ghost {
+  background: transparent;
+  color: var(--text-primary);
+  box-shadow: none;
+  &:hover { background: rgba(255, 255, 255, 0.7); color: var(--primary); transform: none; }
+}
+
+.pb-btn--sm { --btn-h: 40px; padding: 0 16px; font-size: 0.875rem; border-radius: var(--radius-md); }
+.pb-btn--lg { --btn-h: 58px; padding: 0 30px; font-size: 1.0625rem; }
+.pb-btn--block { display: flex; width: 100%; }
+.pb-btn--pill { border-radius: var(--radius-pill); }
+
+.pb-btn--icon {
+  --btn-h: 46px;
+  width: var(--btn-h);
+  padding: 0;
+  border-radius: var(--radius-btn);
+}
+
+// Loading state: add .is-loading + keep text for screen readers
+.pb-btn.is-loading {
+  position: relative;
+  pointer-events: none;
+  color: transparent !important;
+
+  &::after {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(255, 255, 255, 0.45);
+    border-top-color: #fff;
+    animation: pb-spin 0.7s linear infinite;
+  }
+}
+.pb-btn--secondary.is-loading::after,
+.pb-btn--outline.is-loading::after {
+  border-color: rgba(189, 38, 60, 0.25);
+  border-top-color: var(--primary);
+}
+
+.pb-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(189, 38, 60, 0.2);
+  border-top-color: var(--primary);
+  animation: pb-spin 0.7s linear infinite;
+  vertical-align: middle;
+}
+
+@keyframes pb-spin { to { transform: rotate(360deg); } }
+
+// Full-screen loader shown after sign-in until the member area opens (nothing else visible)
+.pb-route-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2000; // above the header, bottom nav and WhatsApp button
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: linear-gradient(180deg, #f8f6f6, #f1f0f0);
+  color: var(--primary-dark);
+  font-weight: 600;
+  animation: pb-fade 0.15s ease-out both;
+
+  .pb-spinner { width: 44px; height: 44px; border-width: 4px; }
+}
+
+// Text link button
+.pb-link {
+  background: none;
+  border: 0;
+  padding: 6px 2px;
+  color: var(--primary);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  &:hover { color: var(--primary-dark); text-decoration: underline; }
+}

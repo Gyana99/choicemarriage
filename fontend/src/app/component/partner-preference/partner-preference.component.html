@@ -1,0 +1,398 @@
+<!-- My Partner Preferences — Water Drop glass sections (route /v1/my-preference) -->
+<section class="pp" *ngIf="!showOnlyRegistrationPage" [class.pp--embedded]="embedded"
+  [attr.aria-labelledby]="embedded ? null : 'pp-title'" [attr.aria-label]="embedded ? 'Partner preferences' : null">
+  <header class="pp__head" *ngIf="!embedded">
+    <span class="pp__head-ico" aria-hidden="true"><i class="fa-solid fa-heart"></i></span>
+    <div class="pp__head-text">
+      <h1 class="pp__title" id="pp-title">My Partner Preferences</h1>
+      <p class="pp__sub">Customize your preferences to find your ideal life partner.</p>
+    </div>
+  </header>
+
+  <form class="pp__form" [formGroup]="partnerPreferenceForm" (ngSubmit)="userupartnerpreferenceForm_submit()" novalidate
+    [attr.aria-busy]="loading || saving">
+    <div class="pp__sections">
+      <section class="pp__card" aria-labelledby="pp-s-basic">
+        <h2 class="pp__card-title" id="pp-s-basic"><span class="pp__ico" aria-hidden="true"><i class="fa-solid fa-user"></i></span>Basic Preferences</h2>
+        <div class="pp__grid">
+          <div class="pp__field" [class.is-invalid]="isBad('from_user_age') || isBad('to_user_age') || ageerrormsg">
+            <span class="pb-label" id="pp-age-l"><i class="fa-solid fa-cake-candles" aria-hidden="true"></i>Age <span class="pb-req">*</span></span>
+            <div class="pp__range" role="group" aria-labelledby="pp-age-l">
+              <p-dropdown [options]="ageOptions" formControlName="from_user_age" optionLabel="name" optionValue="name" [filter]="true"
+                filterBy="name" [showClear]="true" placeholder="From" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+                ariaLabel="Minimum age"></p-dropdown>
+              <span class="pp__to" aria-hidden="true">to</span>
+              <p-dropdown [options]="toAgeOptions" formControlName="to_user_age" optionLabel="name" optionValue="name" [filter]="true"
+                filterBy="name" [showClear]="true" placeholder="To" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+                ariaLabel="Maximum age"></p-dropdown>
+            </div>
+            <p class="pb-error pp__err" *ngIf="!ageerrormsg && (isBad('from_user_age') || isBad('to_user_age'))">Please choose both age values.</p>
+            <p class="pb-error pp__err" *ngIf="ageerrormsg">To Age should be greater than From Age.</p>
+          </div>
+          <div class="pp__field" [class.is-invalid]="isBad('user_min_height') || isBad('user_max_height') || highterror">
+            <span class="pb-label" id="pp-height-l"><i class="fa-solid fa-ruler-vertical" aria-hidden="true"></i>Height <span class="pb-req">*</span></span>
+            <div class="pp__range" role="group" aria-labelledby="pp-height-l">
+              <p-dropdown [options]="heightOptions" formControlName="user_min_height" optionLabel="name" optionValue="value" [filter]="true"
+                filterBy="name" [showClear]="true" placeholder="Min" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+                ariaLabel="Minimum height"></p-dropdown>
+              <span class="pp__to" aria-hidden="true">to</span>
+              <p-dropdown [options]="maxHeightOptions" formControlName="user_max_height" optionLabel="name" optionValue="value" [filter]="true"
+                filterBy="name" [showClear]="true" placeholder="Max" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+                ariaLabel="Maximum height"></p-dropdown>
+            </div>
+            <p class="pb-error pp__err" *ngIf="!highterror && (isBad('user_min_height') || isBad('user_max_height'))">Please choose both height values.</p>
+            <p class="pb-error pp__err" *ngIf="highterror">Max Height should be greater than Min Height.</p>
+          </div>
+          <div class="pp__field">
+            <label class="pb-label" for="pp-complexion"><i class="fa-solid fa-palette" aria-hidden="true"></i>Complexion</label>
+            <p-multiSelect inputId="pp-complexion" [options]="Colouroption" formControlName="user_complextion" optionLabel="name" optionValue="name"
+              display="chip" placeholder="Any" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+              [resetFilterOnHide]="true"></p-multiSelect>
+          </div>
+          <div class="pp__field" [class.is-invalid]="isBad('user_marital_status')">
+            <label class="pb-label" for="pp-marital"><i class="fa-solid fa-ring" aria-hidden="true"></i>Marital Status <span class="pb-req">*</span></label>
+            <p-multiSelect inputId="pp-marital" [options]="maritalOptions" formControlName="user_marital_status" optionLabel="name" optionValue="name"
+              display="chip" placeholder="Select" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+              [resetFilterOnHide]="true"></p-multiSelect>
+            <p class="pb-error pp__err" *ngIf="isBad('user_marital_status')">Marital Status is required.</p>
+          </div>
+        </div>
+      </section>
+      <section class="pp__card" aria-labelledby="pp-s-religion">
+        <h2 class="pp__card-title" id="pp-s-religion"><span class="pp__ico" aria-hidden="true"><i class="fa-solid fa-hands-praying"></i></span>Religion &amp; Community</h2>
+        <div class="pp__grid">
+          <div class="pp__field" [class.is-invalid]="isBad('user_religion')">
+            <label class="pb-label" for="pp-religion"><i class="fa-solid fa-hands-praying" aria-hidden="true"></i>Religion <span class="pb-req">*</span></label>
+            <p-multiSelect inputId="pp-religion" [options]="religionOptions" formControlName="user_religion" optionLabel="name" optionValue="name"
+              display="chip" placeholder="Select" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+              [resetFilterOnHide]="true"></p-multiSelect>
+            <p class="pb-error pp__err" *ngIf="isBad('user_religion')">Religion is required.</p>
+          </div>
+          <div class="pp__field" [class.is-invalid]="isBad('user_cast')">
+            <label class="pb-label" for="pp-caste"><i class="fa-solid fa-users" aria-hidden="true"></i>Caste <span class="pb-req">*</span></label>
+            <p-multiSelect inputId="pp-caste" [options]="cast" formControlName="user_cast" optionLabel="name" optionValue="name"
+              display="chip" placeholder="Select" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+              [resetFilterOnHide]="true"></p-multiSelect>
+            <p class="pb-error pp__err" *ngIf="isBad('user_cast')">Caste is required.</p>
+          </div>
+          <div class="pp__field">
+            <label class="pb-label" for="pp-gotra"><i class="fa-solid fa-sitemap" aria-hidden="true"></i>Gotra</label>
+            <p-multiSelect inputId="pp-gotra" [options]="gotraOptions" formControlName="user_gotra" optionLabel="name" optionValue="name"
+              display="chip" placeholder="Any" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+              [resetFilterOnHide]="true"></p-multiSelect>
+          </div>
+        </div>
+      </section>
+      <section class="pp__card" aria-labelledby="pp-s-career">
+        <h2 class="pp__card-title" id="pp-s-career"><span class="pp__ico" aria-hidden="true"><i class="fa-solid fa-graduation-cap"></i></span>Education &amp; Career</h2>
+        <div class="pp__grid">
+          <div class="pp__field">
+            <label class="pb-label" for="pp-education"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>Qualification</label>
+            <p-multiSelect inputId="pp-education" [options]="Qulification" formControlName="user_highest_education" optionLabel="name" optionValue="name"
+              display="chip" placeholder="Any" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+              [resetFilterOnHide]="true"></p-multiSelect>
+          </div>
+          <div class="pp__field">
+            <label class="pb-label" for="pp-occupation"><i class="fa-solid fa-briefcase" aria-hidden="true"></i>Occupation</label>
+            <p-multiSelect inputId="pp-occupation" [options]="ocupationOptions" formControlName="user_occupation" optionLabel="name" optionValue="name"
+              display="chip" placeholder="Any" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+              [resetFilterOnHide]="true"></p-multiSelect>
+          </div>
+          <div class="pp__field">
+            <label class="pb-label" for="pp-designation"><i class="fa-solid fa-id-badge" aria-hidden="true"></i>Designation</label>
+            <p-multiSelect inputId="pp-designation" [options]="Designation" formControlName="user_deg" optionLabel="name" optionValue="name"
+              display="chip" placeholder="Any" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+              [resetFilterOnHide]="true"></p-multiSelect>
+          </div>
+          <div class="pp__field" [class.is-invalid]="anualincomeerroe">
+            <span class="pb-label" id="pp-income-l"><i class="fa-solid fa-indian-rupee-sign" aria-hidden="true"></i>Annual Income</span>
+            <div class="pp__range" role="group" aria-labelledby="pp-income-l">
+              <p-dropdown [options]="anualIncomeOptions" formControlName="user_min_anual_income" optionLabel="name" optionValue="value" [filter]="true"
+                filterBy="name" [showClear]="true" placeholder="Min" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+                ariaLabel="Minimum annual income"></p-dropdown>
+              <span class="pp__to" aria-hidden="true">to</span>
+              <p-dropdown [options]="anualIncomeOptions" formControlName="user_max_anual_income" optionLabel="name" optionValue="value" [filter]="true"
+                filterBy="name" [showClear]="true" placeholder="Max" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+                ariaLabel="Maximum annual income"></p-dropdown>
+            </div>
+            <p class="pb-error pp__err" *ngIf="anualincomeerroe">Max Annual Income should be greater than Min Annual Income.</p>
+          </div>
+        </div>
+      </section>
+      <section class="pp__card" aria-labelledby="pp-s-location">
+        <h2 class="pp__card-title" id="pp-s-location"><span class="pp__ico" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span>Location Preferences</h2>
+        <div class="pp__grid">
+          <div class="pp__field">
+            <label class="pb-label" for="pp-country"><i class="fa-solid fa-earth-asia" aria-hidden="true"></i>Country</label>
+            <p-multiSelect inputId="pp-country" [options]="countryOption" formControlName="user_country" optionLabel="name" optionValue="name"
+              display="chip" placeholder="Any" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+              [resetFilterOnHide]="true"
+              (onChange)="getstatefilter(partnerPreferenceForm.value.user_country)"></p-multiSelect>
+          </div>
+          <div class="pp__field">
+            <label class="pb-label" for="pp-state"><i class="fa-solid fa-map" aria-hidden="true"></i>State</label>
+            <p-multiSelect inputId="pp-state" [options]="stateOption" formControlName="user_state" optionLabel="name" optionValue="name"
+              display="chip" placeholder="Any" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+              [resetFilterOnHide]="true" emptyMessage="Choose a country first"
+              (onChange)="getcityfilter(partnerPreferenceForm.value.user_state)"></p-multiSelect>
+          </div>
+          <div class="pp__field">
+            <label class="pb-label" for="pp-city"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>City</label>
+            <p-multiSelect inputId="pp-city" [options]="cityOption" formControlName="user_city" optionLabel="name" optionValue="name"
+              display="chip" placeholder="Any" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+              [resetFilterOnHide]="true" emptyMessage="Choose a state first"></p-multiSelect>
+          </div>
+        </div>
+      </section>
+      <section class="pp__card" aria-labelledby="pp-s-horoscope">
+        <h2 class="pp__card-title" id="pp-s-horoscope"><span class="pp__ico" aria-hidden="true"><i class="fa-solid fa-moon"></i></span>Horoscope Preferences</h2>
+        <div class="pp__grid">
+          <div class="pp__field">
+            <label class="pb-label" for="pp-mangalik"><i class="fa-solid fa-sun" aria-hidden="true"></i>Manglik</label>
+            <p-dropdown inputId="pp-mangalik" [options]="Mangalik" formControlName="user_mangalik" optionLabel="name" optionValue="name"
+              [showClear]="true" placeholder="Doesn't matter" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"></p-dropdown>
+          </div>
+          <div class="pp__field">
+            <label class="pb-label" for="pp-rashi"><i class="fa-solid fa-moon" aria-hidden="true"></i>Rashi</label>
+            <p-multiSelect inputId="pp-rashi" [options]="zodiacsOptions" formControlName="user_zodiacs" optionLabel="display" optionValue="name"
+              display="chip" placeholder="Any" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+              [resetFilterOnHide]="true"></p-multiSelect>
+          </div>
+          <div class="pp__field">
+            <label class="pb-label" for="pp-nakshatra"><i class="fa-solid fa-star" aria-hidden="true"></i>Nakshatra</label>
+            <p-multiSelect inputId="pp-nakshatra" [options]="nakshatraOptions" formControlName="user_nakshatra" optionLabel="name" optionValue="name"
+              display="chip" placeholder="Any" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+              [resetFilterOnHide]="true"></p-multiSelect>
+          </div>
+        </div>
+      </section>
+      <section class="pp__card" aria-labelledby="pp-s-lifestyle">
+        <h2 class="pp__card-title" id="pp-s-lifestyle"><span class="pp__ico" aria-hidden="true"><i class="fa-solid fa-people-roof"></i></span>Lifestyle &amp; Family</h2>
+        <div class="pp__grid">
+          <div class="pp__field">
+            <label class="pb-label" for="pp-body"><i class="fa-solid fa-person" aria-hidden="true"></i>Body Type</label>
+            <p-multiSelect inputId="pp-body" [options]="Bodytypeoption" formControlName="user_body_type" optionLabel="name" optionValue="name"
+              display="chip" placeholder="Any" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+              [resetFilterOnHide]="true"></p-multiSelect>
+          </div>
+          <div class="pp__field">
+            <label class="pb-label" for="pp-family-value"><i class="fa-solid fa-people-roof" aria-hidden="true"></i>Family Values</label>
+            <p-multiSelect inputId="pp-family-value" [options]="FamilyValue" formControlName="user_family_value" optionLabel="name" optionValue="name"
+              display="chip" placeholder="Any" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+              [resetFilterOnHide]="true"></p-multiSelect>
+          </div>
+          <div class="pp__field">
+            <label class="pb-label" for="pp-family-status"><i class="fa-solid fa-house" aria-hidden="true"></i>Family Status</label>
+            <p-multiSelect inputId="pp-family-status" [options]="FamilyStatus" formControlName="user_family_status" optionLabel="name" optionValue="name"
+              display="chip" placeholder="Any" appendTo="body" styleClass="pp-ctl" [style]="{ width: '100%' }"
+              [resetFilterOnHide]="true"></p-multiSelect>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="pp__actions">
+      <p class="pp__hint"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>Fields marked <span class="pb-req">*</span> are required. Leave others empty for “any”.</p>
+      <button type="submit" class="pb-btn pb-btn--primary pp__save" [class.is-loading]="saving" [disabled]="saving || loading">
+        <i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>{{ saving ? 'Saving…' : 'Save Preferences' }}</span>
+      </button>
+    </div>
+  </form>
+</section>
+
+<!-- Registration (Profile Setup) step: compact required-only form -->
+<div class="mt-3 p-3" *ngIf="showOnlyRegistrationPage">
+  <div>
+    <ng-container *ngIf="showOnlyRegistrationPage">
+      <form [formGroup]="partnerPreferenceForm">
+        <div class="row mb-3">
+          <div class="form-group col-md-12">
+            <label class="mb-1">Marital Status</label>
+            <p-multiSelect [options]="maritalOptions" placeholder="Select" formControlName="user_marital_status"
+              optionLabel="name" optionValue="name" [style]="{ width: '100%' }" display="chip"
+              [title]="partnerPreferenceForm.value.user_marital_status"></p-multiSelect>
+            <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+              *ngIf="partnerPreferenceForm.controls['user_marital_status']?.invalid && partnerPreferenceForm.controls['user_marital_status']?.touched">
+              Marital Status is required.
+            </div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="form-group col-md-6">
+            <label class="mb-1">Religion</label>
+            <p-multiSelect [options]="religionOptions" placeholder="Select" formControlName="user_religion"
+              optionLabel="name" optionValue="name" [style]="{ width: '100%' }" display="chip"
+              [title]="partnerPreferenceForm.value.user_religion"></p-multiSelect>
+            <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+              *ngIf="partnerPreferenceForm.controls['user_religion']?.invalid && partnerPreferenceForm.controls['user_religion']?.touched">
+              Religion is required.
+            </div>
+
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="form-group col-md-12">
+            <label class="mb-1">Cast</label>
+            <p-multiSelect [options]="cast" placeholder="Select" formControlName="user_cast" optionLabel="name"
+              optionValue="name" [style]="{ width: '100%' }" display="chip"
+              [title]="partnerPreferenceForm.value.user_cast"></p-multiSelect>
+            <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+              *ngIf="partnerPreferenceForm.controls['user_cast']?.invalid && partnerPreferenceForm.controls['user_cast']?.touched">
+              Cast is required.
+            </div>
+          </div>
+        </div>
+        <!-- age -->
+        <div class="row mb-3">
+          <div class="form-group col-md-6">
+            <label class="mb-1">From Age</label>
+
+            <p-dropdown [options]="ageOptions" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+              placeholder="Select" [style]="{ width: '100%' }" formControlName="from_user_age" optionValue="name">
+              <ng-template pTemplate="selectedItem">
+                <div class="country-item country-item-value">
+                  <div>
+                    {{
+                    partnerPreferenceForm.value
+                    .from_user_age | formatdropdown
+                    }}
+                  </div>
+                </div>
+              </ng-template>
+              <ng-template let-item pTemplate="item">
+                <div class="country-item">
+                  <div>
+                    {{ item.name }}
+                  </div>
+                </div>
+              </ng-template>
+            </p-dropdown>
+            <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+              *ngIf="partnerPreferenceForm.controls['from_user_age']?.invalid && partnerPreferenceForm.controls['from_user_age']?.touched">
+              From Age is required.
+            </div>
+          </div>
+          <div class="form-group col-md-6">
+            <label class="mb-1">To Age</label>
+            <p-dropdown [options]="toAgeOptions" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+              placeholder="Select" [style]="{ width: '100%' }" formControlName="to_user_age" optionValue="name">
+              <ng-template pTemplate="selectedItem">
+                <div class="country-item country-item-value">
+                  <div>
+                    {{
+                    partnerPreferenceForm.value
+                    .to_user_age | formatdropdown
+                    }}
+                  </div>
+                </div>
+              </ng-template>
+              <ng-template let-item pTemplate="item">
+                <div class="country-item">
+                  <div>
+                    {{ item.name }}
+                  </div>
+                </div>
+              </ng-template>
+            </p-dropdown>
+            <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+              *ngIf="!(ageerrormsg) &&partnerPreferenceForm.controls['to_user_age']?.invalid && partnerPreferenceForm.controls['to_user_age']?.touched">
+              To Age is required.
+            </div>
+
+            <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] " *ngIf="ageerrormsg">
+              To Age should be greater than From Age.
+            </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            <!-- <p-multiSelect [options]="ageOptions" placeholder="Select" formControlName="user_age"
+                [style]="{ width: '100%' }" display="chip"
+                [title]="partnerPreferenceForm.value.user_age"></p-multiSelect> -->
+          </div>
+        </div>
+         <!-- age -->
+         <!-- hight -->
+        <div class="row mb-3">
+          <div class="form-group col-md-6">
+            <label class="mb-1">Min Height</label>
+            <p-dropdown [options]="heightOptions" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+              placeholder="Select" [style]="{ width: '100%' }" formControlName="user_min_height" optionValue="value">
+              <ng-template pTemplate="selectedItem">
+                <div class="country-item country-item-value">
+                  <div>
+                    {{
+                    partnerPreferenceForm.value
+                    .user_min_height | formatAnnual:heightOptions
+                    }}
+                  </div>
+                </div>
+              </ng-template>
+              <ng-template let-item pTemplate="item">
+                <div class="country-item">
+                  <div>
+                    {{ item.name }}
+                  </div>
+                </div>
+              </ng-template>
+            </p-dropdown>
+            <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+              *ngIf="partnerPreferenceForm.controls['user_min_height']?.invalid && partnerPreferenceForm.controls['user_min_height']?.touched">
+              Min Height is required.
+            </div>
+          </div>
+          <div class="form-group col-md-6">
+            <label class="mb-1">Max Height</label>
+            <p-dropdown [options]="maxHeightOptions" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+              placeholder="Select" [style]="{ width: '100%' }" formControlName="user_max_height" optionValue="value">
+              <ng-template pTemplate="selectedItem">
+                <div class="country-item country-item-value">
+                  <div>
+                    {{
+                    partnerPreferenceForm.value
+                    .user_max_height | formatAnnual:heightOptions
+                    }}
+                  </div>
+                </div>
+              </ng-template>
+              <ng-template let-item pTemplate="item">
+                <div class="country-item">
+                  <div>
+                    {{ item.name }}
+                  </div>
+                </div>
+              </ng-template>
+            </p-dropdown>
+            <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+              *ngIf="!(highterror) && partnerPreferenceForm.controls['user_max_height']?.invalid && partnerPreferenceForm.controls['user_max_height']?.touched">
+              Max Height is required.
+            </div>
+            <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] " *ngIf="highterror">
+              Max Height should be greater than  Min Height.
+            </div>
+          </div>
+        </div>
+        <!-- hight -->
+        <!-- <button type="button" 
+          class="btn w-100 text-center py-2 border border-transparent rounded-[5px] shadow-sm text-[14px] text-[#FFFFFF] font-semibold bg-[#D10A11] hover:bg-[#D10A11]  focus:outline-none focus:ring-2 hover:text-[#fff] focus:ring-offset-2 next"
+          (click)="userupartnerpreferenceFormSubmitForReg()">Save & Complet</button> -->
+          <button type="submit" (click)="userupartnerpreferenceFormSubmitForReg()" [disabled]="saving"
+          class="w-full sm:w-auto py-2 px-4 border border-transparent rounded-lg shadow-sm text-sm text-white font-semibold bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary">
+          Save & Complet
+        </button>
+      </form>
+    </ng-container>
+  </div>
+</div>

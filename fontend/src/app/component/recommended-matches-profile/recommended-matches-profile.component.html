@@ -1,0 +1,48 @@
+<section class="pb-matches" [attr.aria-label]="sectionName">
+  <!-- heading on the left, "See all" on the right (same bar) -->
+  <div class="pb-bar pb-matches__head" *ngIf="sectionNameRequired">
+    <h2>{{ sectionName }}</h2>
+    <div class="pb-matches__tools">
+      <a *ngIf="link && (loadingSkeltonLoader || matchUserList.length > 0)" class="pb-matches__all"
+        [routerLink]="'/v1/search_match/' + link">
+        See all<span class="pb-sr-only"> {{ sectionName }}</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </a>
+      <!-- Previous / Next: shown only when the slider has more cards than fit -->
+      <div class="pb-matches__nav" *ngIf="sideScollView && !loadingSkeltonLoader && (canPrev || canNext)">
+        <button type="button" class="pb-matches__arrow" (click)="slide(-1)" [disabled]="!canPrev"
+          [attr.aria-controls]="railId" [attr.aria-label]="'Previous profiles in ' + sectionName">
+          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="pb-matches__arrow" (click)="slide(1)" [disabled]="!canNext"
+          [attr.aria-controls]="railId" [attr.aria-label]="'Next profiles in ' + sectionName">
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading skeletons (same shape as the tiles) -->
+  <div [ngClass]="sideScollView ? 'pb-tile-rail' : 'pb-tile-grid'" *ngIf="loadingSkeltonLoader" aria-busy="true" aria-label="Loading profiles">
+    <div class="pb-tile-skel" *ngFor="let s of [1, 2, 3, 4, 5, 6]">
+      <div class="pb-skeleton pb-tile-skel__photo"></div>
+      <div class="pb-tile-skel__body">
+        <div class="pb-skeleton" style="height: 14px; width: 75%"></div>
+        <div class="pb-skeleton" style="height: 11px; width: 60%"></div>
+        <div class="pb-skeleton" style="height: 34px; border-radius: 999px; margin-top: 6px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profiles: vertical tile (photo, ID, age + height, View full profile) -->
+  <div #rail [id]="railId" [ngClass]="sideScollView ? 'pb-tile-rail' : 'pb-tile-grid'" *ngIf="!loadingSkeltonLoader && matchUserList.length > 0">
+    <pb-profile-tile *ngFor="let profile of matchUserList; trackBy: trackById"
+      [memberId]="profile?.user_id || profile?.auth_ID" [summary]="profile"></pb-profile-tile>
+  </div>
+
+  <div class="pb-empty" *ngIf="!loadingSkeltonLoader && matchUserList.length == 0">
+    <span class="pb-empty__icon" aria-hidden="true"><i class="fa-regular fa-face-smile"></i></span>
+    <h3>No Matching Profiles Found</h3>
+    <p>Explore other matches or adjust your preferences.</p>
+    <a class="pb-btn pb-btn--secondary pb-btn--sm mt-1" routerLink="/v1/my-preference">Edit preferences</a>
+  </div>
+</section>

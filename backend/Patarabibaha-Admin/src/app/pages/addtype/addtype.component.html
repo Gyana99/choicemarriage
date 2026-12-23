@@ -1,0 +1,175 @@
+<div class="ap">
+  <header class="ap-head">
+    <div class="ap-head__text">
+      <nav class="pl-crumbs" aria-label="Breadcrumb">
+        <a routerLink="/">Home</a><i class="fa-solid fa-chevron-right"></i><span>Membership</span><i class="fa-solid fa-chevron-right"></i><span aria-current="page">Plan Types</span>
+      </nav>
+      <h1><span class="pl-title-icon tone-violet"><i class="fa-solid fa-layer-group"></i></span>Plan Types</h1>
+      <p>Types of membership plan. Each plan has one type, shown on the website as the plan's title.</p>
+    </div>
+    <div class="pl-head-actions">
+      <a class="ap-btn ap-btn--ghost" routerLink="/viweplan-page"><i class="fa-solid fa-crown"></i><span>View plans</span></a>
+      <button type="button" class="ap-btn ap-btn--ghost" (click)="load()" [disabled]="loading" title="Reload the list">
+        <i class="fa-solid fa-rotate-right" [class.fa-spin]="loading"></i><span>Refresh</span>
+      </button>
+      <button type="button" class="ap-btn ap-btn--primary" (click)="openForm(null)"><i class="fa-solid fa-plus"></i><span>Add plan type</span></button>
+    </div>
+  </header>
+
+  <section class="ap-stats" aria-label="Summary">
+    <ng-container *ngIf="summary; else statSkeleton">
+      <button type="button" class="ap-stat tone-slate" [class.is-active]="status === 'all'" (click)="setStatus('all')">
+        <span class="ap-stat__icon"><i class="fa-solid fa-layer-group"></i></span>
+        <span class="ap-stat__body"><b>{{ summary.total | number }}</b><small>Total plan types</small></span>
+      </button>
+      <button type="button" class="ap-stat tone-green" [class.is-active]="status === 'active'" (click)="setStatus('active')">
+        <span class="ap-stat__icon"><i class="fa-solid fa-circle-check"></i></span>
+        <span class="ap-stat__body"><b>{{ summary.active | number }}</b><small>Active</small></span>
+      </button>
+      <button type="button" class="ap-stat tone-red" [class.is-active]="status === 'inactive'" (click)="setStatus('inactive')">
+        <span class="ap-stat__icon"><i class="fa-solid fa-circle-pause"></i></span>
+        <span class="ap-stat__body"><b>{{ summary.inactive | number }}</b><small>Inactive</small></span>
+      </button>
+      <a class="ap-stat tone-amber" routerLink="/viweplan-page" title="Open the plans">
+        <span class="ap-stat__icon"><i class="fa-solid fa-crown"></i></span>
+        <span class="ap-stat__body"><b>{{ summary.withPlan | number }}</b><small>Used by a plan</small></span>
+      </a>
+    </ng-container>
+    <ng-template #statSkeleton>
+      <div class="ap-stat ap-stat--skeleton" *ngFor="let s of [1, 2, 3, 4]"><span class="ap-sk ap-sk--icon"></span><span class="ap-sk ap-sk--text"></span></div>
+    </ng-template>
+  </section>
+
+  <section class="ap-card">
+    <div class="ap-toolbar">
+      <nav class="ap-tabs" aria-label="Filter by status">
+        <button type="button" [class.active]="status === 'all'" (click)="setStatus('all')">All<span class="ap-tabs__count" *ngIf="summary">{{ summary.total }}</span></button>
+        <button type="button" [class.active]="status === 'active'" (click)="setStatus('active')">Active<span class="ap-tabs__count" *ngIf="summary">{{ summary.active }}</span></button>
+        <button type="button" [class.active]="status === 'inactive'" (click)="setStatus('inactive')">Inactive<span class="ap-tabs__count" *ngIf="summary">{{ summary.inactive }}</span></button>
+      </nav>
+      <div class="ap-filters">
+        <label class="ap-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" [ngModel]="search" (ngModelChange)="onSearch($event)" placeholder="Search plan type" aria-label="Search plan type" maxlength="45" />
+          <button type="button" *ngIf="search" (click)="onSearch('')" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
+        </label>
+        <button type="button" class="ap-btn ap-btn--link" *ngIf="hasFilters" (click)="resetFilters()"><i class="fa-solid fa-filter-circle-xmark"></i> Clear filters</button>
+      </div>
+    </div>
+
+    <div class="ap-state ap-state--error" *ngIf="!loading && loadError" role="alert">
+      <span class="ap-state__icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+      <h3>Could not load the plan types</h3>
+      <p>{{ loadError }}</p>
+      <button type="button" class="ap-btn ap-btn--primary" (click)="load()"><i class="fa-solid fa-rotate-right"></i> Try again</button>
+    </div>
+
+    <div class="ap-state" *ngIf="!loading && !loadError && !rows.length">
+      <span class="ap-state__icon"><i class="fa-solid" [ngClass]="hasFilters ? 'fa-filter' : 'fa-layer-group'"></i></span>
+      <h3>{{ hasFilters ? 'No plan type matches' : 'No plan types yet' }}</h3>
+      <p>{{ hasFilters ? 'Try another search or status.' : 'Add a plan type to create a membership plan with it.' }}</p>
+      <button type="button" class="ap-btn ap-btn--ghost" *ngIf="hasFilters" (click)="resetFilters()">Clear filters</button>
+      <button type="button" class="ap-btn ap-btn--primary" *ngIf="!hasFilters" (click)="openForm(null)"><i class="fa-solid fa-plus"></i> Add plan type</button>
+    </div>
+
+    <div class="ap-table-wrap" *ngIf="loading || (!loadError && rows.length)" [attr.aria-busy]="loading">
+      <table class="ap-table">
+        <thead>
+          <tr>
+            <th class="col-sl">Sl.</th>
+            <th [attr.aria-sort]="ariaSort('name')"><button type="button" (click)="sortBy('name')">Plan type <i class="fa-solid" [ngClass]="sortIcon('name')"></i></button></th>
+            <th>Stored as</th>
+            <th>Plan</th>
+            <th [attr.aria-sort]="ariaSort('status')"><button type="button" (click)="sortBy('status')">Status <i class="fa-solid" [ngClass]="sortIcon('status')"></i></button></th>
+            <th class="col-actions">Action</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="loading">
+          <tr *ngFor="let s of skeletonRows" class="is-skeleton">
+            <td data-label="Sl."><span class="ap-sk ap-sk--xs"></span></td>
+            <td data-label="Plan type"><span class="ap-sk ap-sk--md"></span></td>
+            <td data-label="Stored as"><span class="ap-sk ap-sk--sm"></span></td>
+            <td data-label="Plan"><span class="ap-sk ap-sk--md"></span></td>
+            <td data-label="Status"><span class="ap-sk ap-sk--sm"></span></td>
+            <td data-label="Action"><span class="ap-sk ap-sk--md"></span></td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="!loading">
+          <tr *ngFor="let r of rows; index as i; trackBy: trackRow" [class.is-done]="!r.active">
+            <td data-label="Sl." class="col-sl">{{ firstShown + i }}</td>
+            <td data-label="Plan type"><span class="pl-strong">{{ r.type_name }}</span></td>
+            <td data-label="Stored as"><code class="pl-code">{{ r.name }}</code></td>
+            <td data-label="Plan">
+              <button type="button" class="pl-link" *ngIf="r.plan; else noPlan" (click)="openPlan(r)" title="Edit this plan">
+                {{ r.plan.name }}<span class="ap-badge" [ngClass]="r.plan.active ? 'is-approved' : 'is-rejected'">{{ r.plan.active ? 'Active' : 'Inactive' }}</span>
+              </button>
+              <ng-template #noPlan><span class="ap-muted">Not used yet</span></ng-template>
+            </td>
+            <td data-label="Status">
+              <span class="ap-badge" [ngClass]="r.active ? 'is-approved' : 'is-rejected'">
+                <i class="fa-solid" [ngClass]="r.active ? 'fa-circle-check' : 'fa-circle-pause'"></i>{{ r.active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td data-label="Action" class="col-actions">
+              <div class="ap-actions">
+                <button type="button" class="ap-icon-btn" (click)="openForm(r)" title="Edit" aria-label="Edit"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" class="ap-btn ap-btn--sm" [ngClass]="r.active ? 'ap-btn--ghost' : 'ap-btn--success'" (click)="toggle(r)" [disabled]="busyId !== null">
+                  <i class="fa-solid" [ngClass]="busyId === r.id ? 'fa-spinner fa-spin' : r.active ? 'fa-pause' : 'fa-play'"></i><span>{{ r.active ? 'Deactivate' : 'Activate' }}</span>
+                </button>
+                <button type="button" class="ap-icon-btn pl-danger" (click)="remove(r)" [disabled]="busyId !== null" [title]="r.plan ? 'In use by a plan: cannot be deleted' : 'Delete'" aria-label="Delete" [class.is-off]="!!r.plan">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="ap-foot" *ngIf="!loadError && total > 0">
+      <div class="ap-foot__info">
+        Showing <b>{{ firstShown }}</b>–<b>{{ lastShown }}</b> of <b>{{ total | number }}</b>
+        <label class="ap-size">
+          <span>Rows</span>
+          <select [(ngModel)]="pageSize" (change)="onPageSize()" aria-label="Rows per page">
+            <option *ngFor="let s of pageSizes" [ngValue]="s">{{ s }}</option>
+          </select>
+        </label>
+      </div>
+      <ngb-pagination *ngIf="total > pageSize" [collectionSize]="total" [pageSize]="pageSize" [page]="page" (pageChange)="onPage($event)"
+        [maxSize]="5" [rotate]="true" [boundaryLinks]="true" size="sm" aria-label="Pages"></ngb-pagination>
+    </footer>
+  </section>
+</div>
+
+<ng-template #formTpl let-modal>
+  <form class="ap-modal" (ngSubmit)="save(modal)" novalidate>
+    <div class="ap-modal__head">
+      <h2 id="pt-form-title">{{ editing ? 'Edit plan type' : 'Add plan type' }}</h2>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()" [disabled]="saving"></button>
+    </div>
+    <div class="ap-modal__body">
+      <div class="pl-field">
+        <label for="pt-name">Plan type name <span class="pl-req">*</span></label>
+        <input id="pt-name" name="type_name" type="text" [(ngModel)]="formName" maxlength="45" autocomplete="off" [disabled]="renameLocked"
+          [class.is-invalid]="submitted && nameError" placeholder="e.g. Platinum" />
+        <small class="pl-help" *ngIf="!renameLocked">Stored as <code class="pl-code">{{ storedAs || '—' }}</code>. Shown on the website as the plan title.</small>
+        <small class="pl-help pl-help--warn" *ngIf="renameLocked"><i class="fa-solid fa-lock"></i> Used by the plan "{{ editing?.plan?.name }}", whose subscribers store this name, so it cannot be renamed.</small>
+        <small class="pl-error" *ngIf="submitted && nameError">{{ nameError }}</small>
+      </div>
+      <label class="pl-switch">
+        <input type="checkbox" name="active" [(ngModel)]="formActive" />
+        <span class="pl-switch__track" aria-hidden="true"></span>
+        <span><b>{{ formActive ? 'Active' : 'Inactive' }}</b> — {{ formActive ? 'can be chosen when adding a plan' : 'not offered for new plans' }}</span>
+      </label>
+      <div class="ap-state ap-state--error ap-state--inline" *ngIf="formError" role="alert"><i class="fa-solid fa-triangle-exclamation"></i> {{ formError }}</div>
+    </div>
+    <div class="ap-modal__foot">
+      <span class="ap-spacer"></span>
+      <button type="button" class="ap-btn ap-btn--ghost" (click)="modal.dismiss()" [disabled]="saving">Cancel</button>
+      <button type="submit" class="ap-btn ap-btn--primary" [disabled]="saving">
+        <i class="fa-solid" [ngClass]="saving ? 'fa-spinner fa-spin' : 'fa-check'"></i> {{ editing ? 'Update' : 'Save' }}
+      </button>
+    </div>
+  </form>
+</ng-template>

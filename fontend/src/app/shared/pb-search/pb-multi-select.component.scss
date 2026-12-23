@@ -1,0 +1,162 @@
+// Multi-select dropdown — same family as <pb-select>; the panel renders in the CDK overlay.
+:host { display: block; position: relative; min-width: 0; }
+
+.pb-ms__trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  &:disabled { cursor: not-allowed; opacity: 0.6; }
+}
+.pb-ms__value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  &.is-placeholder { color: var(--text-secondary); font-weight: 400; }
+}
+.pb-ms__more {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-tint);
+  color: var(--primary-dark);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.pb-ms__chevron {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  transition: transform var(--dur, 0.2s) var(--ease, ease);
+}
+:host(.is-open) .pb-ms__chevron { transform: rotate(180deg); color: var(--primary); }
+
+// ---------- panel ----------
+.pb-ms__panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-md, 16px);
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.98), rgba(255, 249, 250, 0.96));
+  box-shadow: inset 0 1px 0 #fff, 0 18px 40px rgba(66, 71, 71, 0.16), 0 2px 6px rgba(66, 71, 71, 0.06);
+  font-family: var(--font-sans);
+  animation: pb-ms-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: top center;
+}
+@keyframes pb-ms-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.pb-ms__search {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 8px;
+  border-bottom: 1px solid #f0e6e8;
+  svg { position: absolute; top: 50%; left: 20px; transform: translateY(-50%); color: var(--text-secondary); pointer-events: none; }
+  input {
+    display: block;
+    width: 100%;
+    height: 42px;
+    padding: 0 12px 0 36px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm, 12px);
+    background: var(--field-gradient, #fff);
+    box-shadow: var(--shadow-inset-sm, none);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 16px;
+    &:focus { outline: 2px solid var(--focus-color); outline-offset: 1px; background: #fff; }
+    @media (min-width: 768px) { font-size: 0.875rem; }
+  }
+}
+
+.pb-ms__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  &:focus { outline: none; }
+}
+
+.pb-ms__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm, 12px);
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  & + & { margin-top: 2px; }
+  &.is-active { background: #f6f2f3; }
+  &.is-selected { color: var(--primary-dark); font-weight: 700; }
+}
+.pb-ms__box {
+  display: grid;
+  place-items: center;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #cfd3d2;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: inset 0 1px 2px rgba(66, 71, 71, 0.08);
+  color: #fff;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  .is-selected & { border-color: var(--primary); background: var(--primary); box-shadow: 0 2px 6px rgba(189, 38, 60, 0.3); }
+}
+.pb-ms__label { min-width: 0; overflow-wrap: anywhere; }
+.pb-ms__empty { padding: 14px 12px; color: var(--text-secondary); font-size: 0.875rem; }
+
+.pb-ms__foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  border-top: 1px solid #f0e6e8;
+  background: rgba(255, 255, 255, 0.85);
+}
+.pb-ms__count { flex: 1 1 auto; color: var(--text-secondary); font-size: 0.8rem; text-align: center; }
+.pb-ms__clear,
+.pb-ms__done {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pb-ms__clear {
+  border: 1px solid #e4dfe0;
+  background: #fff;
+  color: var(--text-primary);
+  &:disabled { opacity: 0.5; cursor: default; }
+}
+.pb-ms__done {
+  border: 0;
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(189, 38, 60, 0.28);
+}
+.pb-ms__clear:focus-visible,
+.pb-ms__done:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-ms__panel { animation: none; }
+}

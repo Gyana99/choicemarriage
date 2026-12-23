@@ -1,0 +1,19 @@
+// =============================================================
+// Patarabibaha theme entry point.
+// Registered LAST in angular.json "styles" so it re-skins Bootstrap,
+// Tailwind, PrimeNG, Material, Toastr and SweetAlert2 consistently.
+// =============================================================
+
+@import "variables";
+@import "typography";
+@import "buttons";
+@import "forms";
+@import "cards";
+@import "responsive";
+@import "vendor";
+@import "alerts";
+@import "select";
+@import "upload";
+@import "studio";
+@import "search";
+@import "account";

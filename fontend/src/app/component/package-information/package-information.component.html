@@ -1,0 +1,30 @@
+<section class="pb-pack pb-card" aria-labelledby="pack-title">
+  <h2 id="pack-title" class="pb-pack__title"><i class="fa-regular fa-gem" aria-hidden="true"></i> My Membership</h2>
+
+  <div *ngIf="loading" aria-busy="true">
+    <div class="pb-skeleton" style="height: 16px; width: 60%"></div>
+    <div class="pb-skeleton mt-2" style="height: 16px; width: 40%"></div>
+  </div>
+
+  <ng-container *ngIf="!loading && plan">
+    <dl class="pb-pack__grid">
+      <div><dt>Plan</dt><dd>{{ plan.membership_plan_type || plan.membership_plan_name }}</dd></div>
+      <div><dt>Price</dt><dd>{{ +plan.membership_plan_amount ? (plan.membership_plan_amount | currency: 'INR':'symbol':'1.0-0') : 'Free' }}</dd></div>
+      <div class="pb-pack__wide" *ngIf="plan.plan_ending_date">
+        <dt>Valid until</dt>
+        <dd>{{ plan.plan_ending_date | date: 'd MMM yyyy' }}
+          <span class="pb-badge ms-1" [ngClass]="daysLeft !== null && daysLeft < 0 ? 'pb-badge--muted' : 'pb-badge--gold'">
+            {{ daysLeft !== null && daysLeft < 0 ? 'Expired' : daysLeft + ' days left' }}
+          </span>
+        </dd>
+      </div>
+    </dl>
+  </ng-container>
+
+  <p class="pb-pack__none" *ngIf="!loading && !plan">You don't have an active plan yet.</p>
+
+  <a class="pb-btn pb-btn--primary pb-btn--block pb-btn--sm mt-3" routerLink="/subscription/plan">
+    {{ plan ? 'Upgrade Plan' : 'View Plans' }}
+  </a>
+  <a class="pb-link d-block text-center mt-1" routerLink="/v1/my-plan" *ngIf="plan">Plan details</a>
+</section>

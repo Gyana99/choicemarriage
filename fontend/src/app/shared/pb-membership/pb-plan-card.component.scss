@@ -1,0 +1,150 @@
+// Colours come from --plan / --plan-ink / --plan-soft set on the card (see membership-theme.ts).
+:host { display: block; min-width: 0; height: 100%; }
+
+.pb-pc {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  padding: 22px 20px 20px;
+  border: 1px solid color-mix(in srgb, var(--plan) 30%, white);
+  border-top: 4px solid var(--plan);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--plan-soft) 95%, transparent), transparent 60%),
+    linear-gradient(170deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.8));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 28px color-mix(in srgb, var(--plan) 14%, transparent);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+
+  &:not(.is-summary):hover {
+    transform: translateY(-3px);
+    box-shadow: inset 0 1px 0 #fff, 0 18px 36px color-mix(in srgb, var(--plan) 24%, transparent);
+  }
+  &.is-current { box-shadow: 0 0 0 2px var(--plan), 0 12px 28px color-mix(in srgb, var(--plan) 20%, transparent); }
+  @media (max-width: 480px) { padding: 18px 16px 16px; }
+}
+
+// soft water-drop reflections in the plan colour
+.pb-pc__drop {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.9) 0 12%, color-mix(in srgb, var(--plan) 16%, transparent) 60%, transparent 72%);
+  &--a { width: 120px; height: 120px; top: -40px; right: -30px; }
+  &--b { width: 70px; height: 70px; bottom: 70px; left: -28px; opacity: 0.6; }
+}
+
+.pb-pc__head { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 58px; }
+.pb-pc__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.9) 0 13%, rgba(255, 255, 255, 0) 40%),
+    linear-gradient(145deg, var(--plan), var(--plan-ink));
+  box-shadow: inset 0 -5px 10px rgba(0, 0, 0, 0.12), 0 8px 16px color-mix(in srgb, var(--plan) 30%, transparent);
+  color: #fff;
+  font-size: 1.15rem;
+}
+.pb-pc__title {
+  flex: 1 1 120px;
+  min-width: 0;
+  h3 { margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--plan-ink); overflow-wrap: anywhere; }
+  p {
+    margin: 2px 0 0;
+    font-size: 0.82rem;
+    line-height: 1.3;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+    // two lines max so every card's price and specification rows start at the same height
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+.pb-pc__current {
+  // a tab hanging from the top border: takes no space in the header
+  position: absolute;
+  top: 0;
+  right: 18px;
+  border-radius: 0 0 10px 10px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--plan);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pb-pc__price {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 6px;
+  min-height: 92px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--plan-soft) 80%, white);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.pb-pc__off {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--plan);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.pb-pc__amount {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  strong { font-size: clamp(1.9rem, 1.6rem + 1vw, 2.3rem); font-weight: 800; line-height: 1; color: var(--plan-ink); letter-spacing: -0.02em; }
+  del { font-size: 0.95rem; color: #8a8f8f; }
+}
+.pb-pc__validity { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 600; color: var(--plan-ink); }
+
+.pb-pc__specs { flex: 1; }
+
+.pb-pc__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border-radius: var(--radius-pill);
+  background:
+    radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.35) 0 10%, rgba(255, 255, 255, 0) 38%),
+    linear-gradient(145deg, var(--plan), var(--plan-ink));
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--plan) 32%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  &:hover { color: #fff; transform: translateY(-1px); box-shadow: 0 12px 22px color-mix(in srgb, var(--plan) 40%, transparent); }
+  &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-pc, .pb-pc__cta { transition: none; }
+  .pb-pc:not(.is-summary):hover, .pb-pc__cta:hover { transform: none; }
+}

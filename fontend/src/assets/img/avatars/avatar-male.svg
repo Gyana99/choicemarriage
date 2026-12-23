@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Default groom avatar">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="25%" r="85%">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#eef2f8"/><stop offset="1" stop-color="#d9e1ee"/>
+    </radialGradient>
+    <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#405f9c" stop-opacity="0.55"/><stop offset="1" stop-color="#405f9c" stop-opacity="0.78"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" fill="url(#bg)"/>
+  <circle cx="120" cy="98" r="40" fill="url(#fg)"/>
+  <path d="M80 82c4-26 20-38 40-38s38 10 42 36c-14-10-30-12-42-12s-28 4-40 14z" fill="#405f9c" opacity="0.85"/>
+  <path d="M38 224c6-48 40-76 82-76s76 28 82 76z" fill="url(#fg)"/>
+  <path d="M104 150l16 26 16-26" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" opacity="0.8"/>
+  <ellipse cx="86" cy="56" rx="40" ry="16" fill="#ffffff" opacity="0.45"/>
+</svg>

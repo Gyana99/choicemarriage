@@ -1,0 +1,30 @@
+<article class="pb-pc" [ngStyle]="vars" [class.is-current]="current" [class.is-summary]="summary"
+  [attr.aria-label]="name + ' membership plan'">
+  <span class="pb-pc__drop pb-pc__drop--a" aria-hidden="true"></span>
+  <span class="pb-pc__drop pb-pc__drop--b" aria-hidden="true"></span>
+
+  <header class="pb-pc__head">
+    <span class="pb-pc__icon" aria-hidden="true"><i [class]="icon"></i></span>
+    <div class="pb-pc__title">
+      <h3>{{ name }}</h3>
+      <p *ngIf="description" [title]="description">{{ description }}</p>
+    </div>
+    <span *ngIf="current" class="pb-pc__current"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Current plan</span>
+  </header>
+
+  <div class="pb-pc__price">
+    <span *ngIf="discount" class="pb-pc__off">{{ discount }}% off</span>
+    <div class="pb-pc__amount">
+      <strong>{{ free ? 'Free' : payable }}</strong>
+      <del *ngIf="discount && !free">{{ original }}</del>
+    </div>
+    <span *ngIf="validity" class="pb-pc__validity"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Valid for {{ validity }}</span>
+  </div>
+
+  <pb-plan-specs class="pb-pc__specs" [specs]="specs"></pb-plan-specs>
+
+  <a *ngIf="link && !summary" class="pb-pc__cta" [routerLink]="link"
+    [attr.aria-label]="ctaLabel + ' – ' + name + (free ? '' : ', ' + payable)">
+    {{ ctaLabel }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+  </a>
+</article>

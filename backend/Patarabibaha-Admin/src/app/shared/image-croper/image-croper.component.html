@@ -1,0 +1,61 @@
+<div class="modal-header">
+  <button mat-raised-button color="primary">Upload Photos <i class="fa-solid fa-upload fa-fade"></i></button>
+  <button mat-raised-button color="accent" (click)="activeModal.dismiss()"><i
+      class="fa-regular fa-rectangle-xmark"></i></button>
+</div>
+<div class="modal-body">
+
+  <ng-container *ngIf="!fileSelected">
+    <form class="form-container" enctype='multipart/form-data'>
+      <div class="upload-files-container">
+        <div class="drag-file-area text-center">
+          <label class="d-flex align-items-center flex-column">
+            <span class="material-icons-outlined upload-icon"> <i class="fa-solid fa-upload fa-fade"></i>
+            </span>
+            <h3 class="dynamic-message text-center"><span class="browse-files me-2"> <input type="file" accept="image/*"
+                  class="default-file-input" (change)="fileChangeEvent($event)" />
+                <span class="browse-files-text me-2">browse file</span>
+              </span></h3>
+            <span>from device</span>
+          </label>
+        </div>
+
+      </div>
+    </form>
+  </ng-container>
+  <!-- <input type="file" (change)="fileChangeEvent($event)" /> -->
+  <ng-container *ngIf="fileSelected">
+    <image-cropper [imageChangedEvent]="imageChangedEvent" [maintainAspectRatio]="false" [aspectRatio]="4 / 3"
+      format="jpeg" (imageCropped)="imageCropped($event)" (imageLoaded)="imageLoaded($event)"
+      (cropperReady)="cropperReady()" (loadImageFailed)="loadImageFailed()"></image-cropper>
+    <div class="text-center">
+      <p class="p-2">Preview</p>
+      <!-- <img [src]="croppedImage" width="200px" height="200px" loading="lazy" /> -->
+      <div class="image-container" *ngIf="!loadingImage">
+        <img [src]="croppedImage" width="200px" height="200px">
+
+      </div>
+
+    </div>
+
+    <!-- <button mat-raised-button color="primary" class="w-100" (click)="uploadFile()" [disabled]="isUploading">
+            <div class="progress-wrapper">
+                <div class="progress-bar" [style.width.%]="uploadProgress"></div>
+                <span *ngIf="!isUploading">Upload <i class="fa-solid fa-cloud ps-1"></i> </span>
+                <span *ngIf="isUploading">Uploading... {{ uploadProgress }}%</span>
+            </div>
+        </button>
+        <mat-progress-bar *ngIf="isUploading" mode="determinate" [value]="uploadProgress"></mat-progress-bar> -->
+  </ng-container>
+</div>
+<div class="modal-footer text-center">
+  <button mat-raised-button color="primary" class="w-100" (click)="uploadFile()"
+    [disabled]="isUploading || !fileSelected">
+    <div class="progress-wrapper">
+      <div class="progress-bar" [style.width.%]="uploadProgress"></div>
+      <span *ngIf="!isUploading">Upload <i class="fa-solid fa-cloud ps-1"></i> </span>
+      <span *ngIf="isUploading">Uploading... {{ uploadProgress }}%</span>
+    </div>
+  </button>
+  <mat-progress-bar *ngIf="isUploading" mode="determinate" [value]="uploadProgress"></mat-progress-bar>
+</div>

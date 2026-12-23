@@ -1,0 +1,53 @@
+<div class="ep">
+  <header class="ep__head">
+    <div>
+      <h2>Update Phone / Email</h2>
+      <p>Member <b>{{ data?.id }}</b>. The member signs in with the new value.</p>
+    </div>
+    <button mat-icon-button type="button" (click)="close()" aria-label="Close"><mat-icon>close</mat-icon></button>
+  </header>
+
+  <form [formGroup]="form" class="ep__body" (ngSubmit)="$event.preventDefault()">
+    <div class="ep__current">
+      <span><i class="fa-solid fa-phone"></i>+{{ current.c_code }} {{ current.phone || 'Not Provided' }}</span>
+      <span><i class="fa-regular fa-envelope"></i>{{ current.email || 'Not Provided' }}</span>
+    </div>
+
+    <div class="ep__choice">
+      <mat-checkbox formControlName="phone">Change phone number</mat-checkbox>
+      <mat-checkbox formControlName="email">Change email address</mat-checkbox>
+    </div>
+
+    <section class="ep__section" *ngIf="form.get('phone')?.value">
+      <div class="ep__row">
+        <mat-form-field appearance="outline" class="ep__code">
+          <mat-label>Country code</mat-label>
+          <mat-select formControlName="countryCode">
+            <mat-option *ngFor="let c of countrycode" [value]="'' + c?.phonecode">{{ c?.name }} (+{{ c?.phonecode }})</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ep__grow">
+          <mat-label>New phone number</mat-label>
+          <input matInput type="tel" inputmode="numeric" formControlName="phoneNumber" maxlength="15" autocomplete="off" />
+          <mat-error *ngIf="form.get('phoneNumber')?.hasError('required')">Enter the phone number.</mat-error>
+          <mat-error *ngIf="form.get('phoneNumber')?.hasError('pattern')">Digits only, 6 to 15 digits.</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="ep__actions">
+        <button mat-raised-button color="accent" type="button" (click)="phoneNo()">Update phone</button>
+      </div>
+    </section>
+
+    <section class="ep__section" *ngIf="form.get('email')?.value">
+      <mat-form-field appearance="outline" class="ep__grow">
+        <mat-label>New email address</mat-label>
+        <input matInput type="email" formControlName="emailText" autocomplete="off" />
+        <mat-error *ngIf="form.get('emailText')?.hasError('required')">Enter the email address.</mat-error>
+        <mat-error *ngIf="form.get('emailText')?.hasError('pattern')">Enter a valid email address.</mat-error>
+      </mat-form-field>
+      <div class="ep__actions">
+        <button mat-raised-button color="accent" type="button" (click)="emailId()">Update email</button>
+      </div>
+    </section>
+  </form>
+</div>

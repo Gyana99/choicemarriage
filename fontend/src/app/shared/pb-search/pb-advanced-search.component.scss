@@ -1,0 +1,276 @@
+// Advanced Search — Water Drop glass section cards, 1 / 2 / 3 column field grid.
+:host { display: grid; gap: 18px; min-width: 0; }
+
+.pb-as { display: grid; gap: 16px; min-width: 0; }
+
+.pb-as__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 12px 16px;
+  border: 1px solid #f1d9a8;
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, rgba(255, 248, 232, 0.95), rgba(255, 252, 244, 0.85));
+  color: #7a4c0c;
+  font-size: 0.875rem;
+  i { color: var(--gold); }
+  span { flex: 1 1 220px; }
+}
+.pb-as__link {
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+// ---------- glass section card ----------
+.pb-as__card {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(90% 60% at 100% 0%, rgba(247, 210, 217, 0.28), rgba(247, 210, 217, 0) 65%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.66));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 28px rgba(66, 71, 71, 0.08);
+  @media (max-width: 480px) { padding: 18px 14px; border-radius: var(--radius-lg); gap: 14px; }
+}
+
+.pb-as__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.pb-as__ico {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0%, var(--primary-tint) 55%, #f6dce1 100%);
+  box-shadow: inset 0 1px 2px #fff, 0 3px 8px rgba(189, 38, 60, 0.14);
+  color: var(--primary);
+  font-size: 0.85rem;
+}
+
+// ---------- field grid: 1 col phone, 2 col tablet, 3 col desktop ----------
+.pb-as__grid {
+  display: grid;
+  gap: 16px 20px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  @media (min-width: 640px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 1000px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.pb-as__field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  .pb-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    i { color: var(--primary); font-size: 0.8rem; opacity: 0.85; }
+  }
+  .pb-error { margin: 0; }
+}
+
+// disabled cascade fields look recessed and quiet
+:host ::ng-deep .pb-as__field pb-select.is-disabled .pb-select__trigger,
+:host ::ng-deep .pb-as__field pb-multi-select.is-disabled .pb-ms__trigger {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+// ---------- ranges: [min] to [max], side by side ----------
+.pb-as__range-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.pb-as__to { font-size: 0.8rem; color: var(--text-secondary); }
+@media (max-width: 320px) {
+  .pb-as__range-row { grid-template-columns: minmax(0, 1fr); }
+  .pb-as__to { display: none; }
+}
+:host ::ng-deep .pb-as__range.is-invalid .pb-select__trigger {
+  box-shadow: var(--shadow-field), 0 0 0 2px rgba(189, 38, 60, 0.55);
+}
+
+// ---------- Looking for ----------
+.pb-as__gender { min-width: 0; margin: 0; padding: 0; border: 0; legend { float: none; margin-bottom: 8px; } }
+.pb-as__gender .pb-segmented { display: grid; grid-template-columns: 1fr 1fr; max-width: 420px; }
+.pb-as__seg {
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+  input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+    font-weight: 600;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  input:checked + span { color: #fff; background: var(--primary-gradient); box-shadow: 0 6px 14px rgba(189, 38, 60, 0.25); }
+  input:focus-visible + span { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+}
+
+// ---------- photo only ----------
+.pb-as__photo {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(241, 241, 241, 0.75);
+  box-shadow: inset 0 1px 2px rgba(66, 71, 71, 0.06);
+  cursor: pointer;
+  align-self: end;
+  input { flex: none; width: 20px; height: 20px; margin-top: 2px; accent-color: var(--primary); }
+  span { display: grid; gap: 2px; }
+  strong { font-size: 0.92rem; color: var(--text-primary); }
+  small { font-size: 0.8rem; color: var(--text-secondary); }
+  &:focus-within { outline: 2px solid var(--focus-color); outline-offset: 2px; }
+}
+
+// ---------- actions ----------
+.pb-as__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  .pb-btn { min-width: 180px; }
+  @media (max-width: 480px) {
+    .pb-btn { flex: 1 1 100%; min-width: 0; }
+    .pb-as__go { order: -1; }
+  }
+}
+.pb-as__active {
+  margin-right: auto;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  @media (max-width: 480px) { order: -2; flex: 1 1 100%; text-align: center; margin: 0; }
+}
+// neutral glass reset
+.pb-as__reset {
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(244, 244, 244, 0.8));
+  color: var(--text-primary);
+  box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(66, 71, 71, 0.1);
+  &:hover:not(:disabled) { color: var(--primary); }
+  &:active:not(:disabled) { box-shadow: inset 0 2px 5px rgba(66, 71, 71, 0.12); }
+}
+
+// ---------- results ----------
+.pb-as__results {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  scroll-margin-top: 90px;
+  &:focus { outline: none; }
+}
+.pb-as__res-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  h2 { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--text-primary); }
+  p { margin: 0; color: var(--text-secondary); font-size: 0.875rem; }
+}
+.pb-as__list {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  @media (min-width: 900px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.pb-as__state {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 28px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.7));
+  box-shadow: 0 10px 28px rgba(66, 71, 71, 0.07);
+  text-align: center;
+  i {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--primary-tint);
+    color: var(--primary);
+    font-size: 1.2rem;
+  }
+  p { margin: 0; max-width: 46ch; color: var(--text-secondary); }
+  strong { color: var(--text-primary); }
+  &--error i { background: #fdecef; }
+}
+
+.pb-as__skel {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  @media (min-width: 900px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.pb-as__skel-card {
+  height: 170px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(100deg, rgba(240, 240, 240, 0.9) 30%, rgba(255, 255, 255, 0.95) 50%, rgba(240, 240, 240, 0.9) 70%);
+  background-size: 300% 100%;
+  animation: pb-as-shine 1.3s ease-in-out infinite;
+}
+@keyframes pb-as-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+.pb-as__pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 4px;
+}
+.pb-as__pg {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  background: linear-gradient(160deg, #fff, #f3f3f3);
+  color: var(--primary);
+  box-shadow: inset 0 1px 0 #fff, 0 4px 12px rgba(66, 71, 71, 0.12);
+  cursor: pointer;
+  &:disabled { opacity: 0.45; cursor: default; }
+  &:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 2px; }
+}
+.pb-as__pg-label { font-weight: 700; color: var(--text-primary); font-size: 0.9rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-as__seg span { transition: none; }
+  .pb-as__skel-card { animation: none; }
+}

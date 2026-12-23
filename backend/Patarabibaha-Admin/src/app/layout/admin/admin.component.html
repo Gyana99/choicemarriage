@@ -1,0 +1,14 @@
+<div class="container-scroller" [ngClass]="isSidenavCoolapsed?'sidebar-icon-only':'sidebar-hidden'">
+    <div class="sidebar-backdrop custom-backdrop" *ngIf="!isSidenavCoolapedForSmallScreen" (click)="closeSideNavForSmallScreen()"></div>
+    <app-side-nav (click)="closeAfterLinkClick($event)" [isSidenavCoolapedForSmallScreen]="isSidenavCoolapedForSmallScreen" [isSidenavCoolapsed]="isSidenavCoolapsed" ></app-side-nav>
+    <div class="container-fluid page-body-wrapper" style="padding: 0px;">
+        <app-nav-bar (isSidenavCoolapsed)="Show($event)" (isSidenavCoolapedForSmallScreen)="toggleSideNavForSmallScreen()"></app-nav-bar>
+        <div class="main-panel ">
+            <div class="content-wrapper">
+                <router-outlet></router-outlet>
+
+                <app-footer></app-footer>
+            </div>
+        </div>
+    </div>
+</div>

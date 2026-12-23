@@ -1,0 +1,74 @@
+<div class="col-12 grid-margin stretch-card">
+    <div class="card">
+        <div class="card-body">
+       
+            <h4 class="card-title mb-3">Term And Condition</h4>
+            <button type="submit" (click)="public()" class="btn btn-outline-danger btn-lg mb-3 w-100">Public</button>
+            <form class="forms-sample" [formGroup]="termand_condition_Form">
+                <div class="form-group">
+                    <!-- <label for="exampleFormControlTextarea1">Example textarea</label> -->
+                    <p-editor formControlName="termand_condition_content"  [style]="{ height: '620px' }"></p-editor>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- 
+<div class="row">
+
+    <div class="col-lg grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+    
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <input type="checkbox" class="">
+                                </th>
+                                <th>#SI</th>
+                                <th>Privacy Policy</th>
+                                <th>Created in</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                                <th>Deleted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let countryalldatahtml of allData ; index as i">
+                                <th>
+                                    <input type="checkbox" class="">
+                                </th>
+                                <td>{{i+1}}</td>
+                                <td>{{ countryalldatahtml.termand_condition_content }}</td>
+                                <td>{{ countryalldatahtml.termand_condition_date_time }}</td>
+                                <td>
+                                    <p class="badge badge-danger" *ngIf="countryalldatahtml.status == 0">
+                                        NOT PUBLISHED
+                                    </p>
+                                    <p class="badge badge-success" *ngIf="countryalldatahtml.status == 1">PUBLISHED</p>
+                                </td>
+                                <td>
+                                    <button type="submit" (click)="update(countryalldatahtml.id)"
+                                        class="btn btn-primary mb-2">Edit</button>
+                                </td>
+                                <td>
+                                    <p class="badge badge-danger" *ngIf="countryalldatahtml.deleted == 0">
+                                        DELETED
+                                    </p>
+                                    <p class="badge badge-success" *ngIf="countryalldatahtml.deleted == 1">
+                                        PRESENT
+                                    </p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div> -->
+
+

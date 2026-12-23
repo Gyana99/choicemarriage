@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Announcement placeholder">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbeef0"/><stop offset="1" stop-color="#eaeaea"/></linearGradient></defs>
+  <rect width="1200" height="400" fill="url(#bg)"/>
+  <ellipse cx="300" cy="60" rx="420" ry="90" fill="#fff" opacity="0.55"/>
+  <circle cx="1040" cy="320" r="120" fill="#d6384b" opacity="0.08"/>
+  <path d="M600 165c-12-20-46-17-46 9 0 21 46 44 46 44s46-23 46-44c0-26-34-29-46-9z" fill="#bd263c" opacity="0.35"/>
+  <rect x="510" y="240" width="180" height="12" rx="6" fill="#bd263c" opacity="0.18"/>
+</svg>

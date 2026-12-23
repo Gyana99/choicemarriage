@@ -1,0 +1,23 @@
+.pb-contact {
+  display: grid;
+  gap: clamp(18px, 3vw, 28px);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  @media (min-width: 1024px) { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+
+  h2 { font-size: var(--fs-h3); margin: 0 0 6px; }
+  &__info { display: grid; gap: 12px; @media (min-width: 1024px) { position: sticky; top: 110px; } }
+  &__note {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 6px 0 0;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    background: var(--background);
+    box-shadow: var(--shadow-inset-sm);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    i { color: var(--primary); }
+  }
+}

@@ -1,0 +1,347 @@
+// =====================================================================
+// SweetAlert2 — global Water Drop / Liquid Glass theme
+// ---------------------------------------------------------------------
+// Every Swal.fire() on the site (and any added later) picks this up: no per-alert classes or options.
+// SweetAlert2 injects its own stylesheet at runtime, after ours, so rules here are scoped under
+// .swal2-container (one class more specific) and use !important only where the library sets
+// inline styles (button colours, popup width/padding).
+// Layering: header 1030 < drawer 1045 < WhatsApp 1050 < Bootstrap/Ngb modals 1055 < alerts 1070.
+// =====================================================================
+
+$pb-swal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+.swal2-container {
+  z-index: 1070 !important;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)) !important;
+
+  &.swal2-backdrop-show {
+    background: rgba(66, 71, 71, 0.38) !important;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  &.swal2-backdrop-hide { background: transparent !important; }
+
+  // toasts never dim or blur the page
+  body.swal2-toast-shown & {
+    background: transparent !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  // ---------- popup: glass droplet ----------
+  .swal2-popup:not(.swal2-toast) {
+    width: min(440px, 100%) !important;
+    max-height: calc(100dvh - 24px);
+    padding: 26px 22px 22px !important;
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 26px !important;
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgba(251, 238, 240, 0.7), rgba(251, 238, 240, 0) 60%),
+      rgba(255, 255, 255, 0.94) !important;
+    -webkit-backdrop-filter: saturate(1.5) blur(18px);
+    backdrop-filter: saturate(1.5) blur(18px);
+    box-shadow:
+      0 28px 60px -18px rgba(66, 71, 71, 0.35),
+      0 6px 18px rgba(66, 71, 71, 0.1),
+      inset 0 1px 0 #fff,
+      inset 0 -1px 0 rgba(189, 38, 60, 0.05) !important;
+    font-family: var(--font-sans) !important;
+    color: var(--text-primary) !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    @media (max-width: 480px) {
+      padding: 22px 16px 18px !important;
+      border-radius: 22px !important;
+    }
+  }
+
+  // ---------- open / close: soft scale + fade (no bounce) ----------
+  .swal2-popup.swal2-show { animation: pb-swal-in 260ms $pb-swal-ease both !important; }
+  .swal2-popup.swal2-hide { animation: pb-swal-out 200ms ease-in both !important; }
+
+  // ---------- text ----------
+  .swal2-title {
+    padding: 4px 6px 0 !important;
+    color: var(--text-primary) !important;
+    font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+  .swal2-html-container {
+    margin: 10px 6px 0 !important;
+    color: var(--text-secondary) !important;
+    font-size: 0.9375rem !important;
+    line-height: 1.55 !important;
+    overflow-wrap: anywhere;
+    // long messages scroll here, so the buttons stay on screen even on short phones
+    max-height: min(50vh, max(120px, calc(100dvh - 380px)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .swal2-image { margin: 6px auto 4px !important; border-radius: 18px; max-width: min(100%, 220px); height: auto; }
+  .swal2-close {
+    top: 10px; right: 10px;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    color: var(--text-secondary) !important;
+    font-size: 1.6rem;
+    transition: background 0.2s, color 0.2s;
+    &:hover { background: var(--primary-tint); color: var(--primary) !important; }
+    &:focus-visible { box-shadow: 0 0 0 3px rgba(189, 38, 60, 0.3) !important; }
+  }
+  .swal2-validation-message {
+    margin: 12px 0 0 !important;
+    border-radius: 12px;
+    background: var(--primary-tint) !important;
+    color: var(--primary-dark) !important;
+    font-size: 0.875rem;
+    &::before { background-color: var(--primary) !important; }
+  }
+  .swal2-timer-progress-bar { background: rgba(189, 38, 60, 0.35) !important; }
+
+  // ---------- fields (prompt alerts) ----------
+  .swal2-input, .swal2-textarea, .swal2-select, .swal2-file {
+    max-width: 100%;
+    margin: 14px 0 0 !important;
+    border: 1px solid #e3e5e4 !important;
+    border-radius: 14px !important;
+    background: #fff !important;
+    box-shadow: inset 0 2px 4px rgba(66, 71, 71, 0.06) !important;
+    color: var(--text-primary) !important;
+    font-family: var(--font-sans);
+    font-size: 1rem !important; // 16px: no iOS zoom on focus
+    &:focus { border-color: rgba(189, 38, 60, 0.5) !important; box-shadow: 0 0 0 3px rgba(189, 38, 60, 0.15) !important; }
+  }
+
+  // ---------- icons: same droplet, semantic colour per type ----------
+  .swal2-icon {
+    width: 4.4em !important;
+    height: 4.4em !important;
+    margin: 4px auto 10px !important;
+    border-width: 0.22em !important;
+    font-size: 0.85rem;
+    box-shadow: 0 8px 18px -6px var(--pb-swal-tone, rgba(66, 71, 71, 0.25)), inset 0 2px 6px rgba(255, 255, 255, 0.8);
+    .swal2-icon-content { font-size: 2.9em !important; }
+
+    &.swal2-success {
+      --pb-swal-tone: rgba(47, 125, 85, 0.35);
+      border-color: rgba(47, 125, 85, 0.35) !important;
+      background: var(--success-tint);
+      color: var(--success) !important;
+      [class^='swal2-success-line'] { background-color: var(--success) !important; }
+      .swal2-success-ring { border-color: rgba(47, 125, 85, 0.3) !important; }
+      // the library masks the ring with half-circles painted in the popup colour: match the tinted face
+      .swal2-success-circular-line-left,
+      .swal2-success-circular-line-right,
+      .swal2-success-fix { background-color: var(--success-tint) !important; }
+    }
+    &.swal2-error {
+      --pb-swal-tone: rgba(189, 38, 60, 0.35);
+      border-color: rgba(189, 38, 60, 0.4) !important;
+      background: var(--primary-tint);
+      color: var(--primary) !important;
+      [class^='swal2-x-mark-line'] { background-color: var(--primary) !important; }
+    }
+    &.swal2-warning {
+      --pb-swal-tone: rgba(216, 135, 34, 0.35);
+      border-color: rgba(216, 135, 34, 0.45) !important;
+      background: #fdf4e7;
+      color: var(--gold) !important;
+    }
+    &.swal2-info {
+      --pb-swal-tone: rgba(64, 95, 156, 0.3);
+      border-color: rgba(64, 95, 156, 0.35) !important;
+      background: #edf1f8;
+      color: var(--focus-color) !important;
+    }
+    &.swal2-question {
+      --pb-swal-tone: rgba(189, 38, 60, 0.28);
+      border-color: rgba(189, 38, 60, 0.3) !important;
+      background: #fff;
+      color: var(--primary) !important;
+    }
+    &.swal2-icon-show { animation: pb-swal-icon 300ms $pb-swal-ease both !important; }
+  }
+
+  // ---------- buttons ----------
+  .swal2-actions {
+    width: 100%;
+    gap: 10px;
+    margin: 20px 0 0 !important;
+    padding: 0 !important;
+    flex-wrap: wrap;
+  }
+  .swal2-styled {
+    flex: 1 1 140px;
+    max-width: 220px;
+    min-height: 46px;
+    margin: 0 !important;
+    padding: 0 22px !important;
+    border-radius: 16px !important;
+    font-family: var(--font-sans) !important;
+    font-size: 0.9375rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2;
+    transition: transform 0.2s $pb-swal-ease, box-shadow 0.2s, background 0.2s, color 0.2s, border-color 0.2s !important;
+    &:hover { transform: translateY(-1px); }
+    &:active { transform: scale(0.97); }
+    &:focus, &:focus-visible { outline: none; }
+    @media (pointer: coarse) { min-height: 48px; }
+  }
+  // primary action: brand red (overrides any confirmButtonColor passed inline)
+  .swal2-styled.swal2-confirm {
+    border: 1px solid var(--primary-dark) !important;
+    background: var(--primary-gradient) !important;
+    color: #fff !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 18px -6px rgba(189, 38, 60, 0.55) !important;
+    &:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 12px 22px -6px rgba(189, 38, 60, 0.6) !important; }
+    &:focus-visible { box-shadow: 0 0 0 3px rgba(189, 38, 60, 0.3), 0 8px 18px -6px rgba(189, 38, 60, 0.55) !important; }
+  }
+  // secondary actions: soft white glass
+  .swal2-styled.swal2-cancel,
+  .swal2-styled.swal2-deny {
+    border: 1px solid rgba(66, 71, 71, 0.14) !important;
+    background: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.8)) !important;
+    color: var(--text-primary) !important;
+    box-shadow: inset 0 1px 0 #fff, 0 4px 12px rgba(66, 71, 71, 0.08) !important;
+    &:hover { border-color: rgba(189, 38, 60, 0.3) !important; color: var(--primary) !important; background: linear-gradient(180deg, #fff, #fdf3f4) !important; }
+    &:focus-visible { box-shadow: 0 0 0 3px rgba(64, 95, 156, 0.3) !important; }
+  }
+  // destructive confirmations (warning alerts: delete, logout, cancel plan…): deeper red so it reads as "careful"
+  .swal2-icon-warning .swal2-styled.swal2-confirm {
+    background: linear-gradient(145deg, #c42a40, #8f1a2c) !important;
+    border-color: #8f1a2c !important;
+  }
+  // very narrow screens: stack the buttons full width instead of squeezing them
+  @media (max-width: 359.98px) {
+    .swal2-styled { flex-basis: 100%; max-width: none; }
+  }
+
+  // ---------- loading (Swal.showLoading / showLoaderOnConfirm) ----------
+  .swal2-loader {
+    width: 2.4em; height: 2.4em;
+    border-width: 0.25em;
+    border-color: var(--primary) transparent var(--primary) transparent !important;
+  }
+  .swal2-actions.swal2-loading .swal2-styled.swal2-confirm { box-shadow: none !important; }
+
+  // ---------- toast notifications ----------
+  .swal2-popup.swal2-toast {
+    padding: 10px 14px !important;
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 18px !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 14px 30px -10px rgba(66, 71, 71, 0.3), inset 0 1px 0 #fff !important;
+    font-family: var(--font-sans) !important;
+    max-width: calc(100vw - 24px);
+    .swal2-title { margin: 0 8px !important; font-size: 0.9375rem !important; font-weight: 700 !important; color: var(--text-primary) !important; }
+    .swal2-html-container { margin: 2px 8px 0 !important; font-size: 0.85rem !important; }
+    .swal2-icon { width: 2em !important; height: 2em !important; margin: 0 !important; box-shadow: none; .swal2-icon-content { font-size: 1.6em !important; } }
+    .swal2-styled { flex: none; min-height: 36px; padding: 0 14px !important; font-size: 0.85rem !important; }
+  }
+  &.swal2-top, &.swal2-top-end, &.swal2-top-start {
+    // toasts at the top clear the sticky header
+    padding-top: max(84px, env(safe-area-inset-top)) !important;
+  }
+  &.swal2-bottom, &.swal2-bottom-end, &.swal2-bottom-start {
+    // …and at the bottom clear the phone bottom navigation
+    padding-bottom: calc(var(--pb-bottom-nav-h, 0px) + 12px + env(safe-area-inset-bottom)) !important;
+  }
+  .swal2-popup.swal2-toast.swal2-show { animation: pb-swal-toast-in 240ms $pb-swal-ease both !important; }
+  .swal2-popup.swal2-toast.swal2-hide { animation: pb-swal-out 200ms ease-in both !important; }
+}
+
+@keyframes pb-swal-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pb-swal-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(0.96); }
+}
+@keyframes pb-swal-toast-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pb-swal-icon {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swal2-container {
+    .swal2-popup.swal2-show, .swal2-popup.swal2-toast.swal2-show { animation: pb-swal-fade 1ms both !important; }
+    .swal2-popup.swal2-hide { animation: pb-swal-fade-out 1ms both !important; }
+    .swal2-icon, .swal2-icon * { animation: none !important; }
+    .swal2-styled { transition: none !important; &:hover, &:active { transform: none; } }
+  }
+  @keyframes pb-swal-fade { from { opacity: 1; } to { opacity: 1; } }
+  @keyframes pb-swal-fade-out { from { opacity: 1; } to { opacity: 0; } }
+}
+
+// ---------- membership upgrade prompt (MembershipService.showUpgradePrompt) ----------
+.swal2-container .pb-upg-popup .swal2-html-container { max-height: none; }
+.pb-upg {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.pb-upg__icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.9) 0 13%, rgba(255, 255, 255, 0) 40%),
+    var(--primary-gradient);
+  box-shadow: inset 0 -5px 10px rgba(0, 0, 0, 0.12), 0 8px 18px rgba(189, 38, 60, 0.28);
+  color: #fff;
+  font-size: 1.35rem;
+}
+.pb-upg__msg { margin: 0; }
+.pb-upg__box {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: inset 2px 2px 5px #d9dddb, inset -2px -2px 5px #ffffff;
+  text-align: left;
+}
+.pb-upg__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  font-size: 0.875rem;
+  > span { color: var(--text-secondary); }
+  > strong { color: var(--text-primary); font-weight: 700; }
+}
+.pb-upg__tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 8px;
+  border-radius: 50px;
+  background: var(--success-tint);
+  color: var(--success);
+  font-size: 0.72rem;
+  font-weight: 700;
+  vertical-align: 1px;
+  &--red { background: var(--primary-tint); color: var(--primary-dark); }
+}
+.pb-upg__bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 50px;
+  background: rgba(0, 0, 0, 0.06);
+  span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+}

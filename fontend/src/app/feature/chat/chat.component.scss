@@ -1,0 +1,271 @@
+// =============================================================
+// Chat shell — conversation list + conversation, liquid glass.
+// ≥ 900px: two panels side by side. < 900px: one panel at a time.
+// --pb-chat-top is measured at runtime (sticky site header height).
+// =============================================================
+
+:host {
+  display: block;
+  --pb-chat-top: 88px;
+}
+
+.pb-chat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 8px var(--gutter) 12px;
+  // fill the screen below the header; the list leaves room for the mobile bottom nav
+  height: calc(100vh - var(--pb-chat-top));
+  height: calc(100dvh - var(--pb-chat-top));
+  min-height: 420px;
+
+  @media (max-width: 767.98px) {
+    padding: 4px 10px 8px;
+    height: calc(100dvh - var(--pb-chat-top) - var(--pb-bottom-nav-h) - env(safe-area-inset-bottom) - 16px);
+    &.has-room {
+      // bottom nav is hidden inside a conversation; use the full height
+      height: calc(100dvh - var(--pb-chat-top) - env(safe-area-inset-bottom));
+      padding-bottom: calc(6px + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (min-width: 900px) {
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    gap: 18px;
+    padding-bottom: 18px;
+  }
+
+  // One panel at a time below 900px
+  @media (max-width: 899.98px) {
+    &.has-room .pb-chat__list { display: none; }
+    &:not(.has-room) .pb-chat__room { display: none; }
+  }
+}
+
+// ---------- shared glass panel ----------
+.pb-chat__list,
+.pb-chat__room {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow: inset 0 1px 0 #fff, 0 14px 34px rgba(140, 40, 60, 0.07), 0 2px 8px rgba(66, 71, 71, 0.05);
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: rgba(255, 255, 255, 0.97);
+  }
+  @media (max-width: 480px) { border-radius: 20px; }
+}
+
+// ---------- list ----------
+.pb-chat__list-head {
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid rgba(226, 228, 227, 0.8);
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+}
+
+.pb-chat__total {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 12px;
+  background: var(--primary-gradient);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 24px;
+  text-align: center;
+}
+
+.pb-chat__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  background: rgba(241, 241, 241, 0.85);
+  box-shadow: var(--shadow-inset-sm);
+  color: var(--text-secondary);
+  &:focus-within { outline: 3px solid var(--focus-color); outline-offset: 2px; background: #fff; }
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    &::placeholder { color: var(--text-secondary); }
+  }
+}
+
+.pb-chat__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  scrollbar-width: thin;
+}
+
+.pb-convs {
+  display: grid;
+  // minmax(0, …): an implicit auto column grows to the no-wrap preview text and scrolls sideways
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pb-conv {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: background 0.2s var(--ease), border-color 0.2s, box-shadow 0.2s;
+
+  &:hover { background: rgba(255, 255, 255, 0.85); border-color: rgba(255, 255, 255, 0.95); }
+  &:focus-visible { outline: 3px solid var(--focus-color); outline-offset: -3px; }
+
+  &.is-active {
+    background: linear-gradient(145deg, rgba(251, 238, 240, 0.95), rgba(255, 255, 255, 0.9));
+    border-color: rgba(247, 210, 217, 0.9);
+    box-shadow: inset 3px 0 0 var(--primary), 0 6px 16px rgba(189, 38, 60, 0.08);
+  }
+
+  &--skeleton { pointer-events: none; }
+
+  &__avatar {
+    position: relative;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #f6eef0;
+    box-shadow: 0 0 0 2px #fff, 0 3px 8px rgba(66, 71, 71, 0.1);
+    img { display: block !important; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  }
+  &__online {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--success);
+  }
+
+  &__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  &__top, &__bottom { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  &__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+  &__time { flex: none; font-size: 0.72rem; color: var(--text-secondary); }
+  &__preview {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+  }
+  &__you { color: var(--text-primary); font-weight: 600; }
+  &__meta { font-style: normal; }
+
+  // water-drop unread badge
+  &__badge {
+    flex: none;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 11px;
+    background:
+      radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55) 0 12%, rgba(255, 255, 255, 0) 40%),
+      var(--primary-gradient);
+    box-shadow: 0 3px 8px rgba(189, 38, 60, 0.3);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    line-height: 20px;
+    text-align: center;
+  }
+
+  &.is-unread &__name { font-weight: 800; }
+  &.is-unread &__preview { color: var(--text-primary); font-weight: 600; }
+  &.is-unread &__time { color: var(--primary); font-weight: 700; }
+}
+
+// ---------- room panel ----------
+.pb-chat__room > ::ng-deep app-chat-room {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+// ---------- empty / error / pick states (shared with the room) ----------
+:host ::ng-deep .pb-chat-state {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 340px;
+  padding: 32px 18px;
+  text-align: center;
+  color: var(--text-secondary);
+  h2 { margin: 6px 0 0; font-size: 1.05rem; color: var(--text-primary); }
+  p { margin: 0; font-size: 0.9rem; }
+  .pb-btn { margin-top: 6px; }
+  &--compact { padding: 22px 12px; }
+}
+:host ::ng-deep .pb-chat-state__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background:
+    radial-gradient(circle at 30% 25%, #fff 0 16%, rgba(255, 255, 255, 0) 40%),
+    linear-gradient(145deg, rgba(251, 238, 240, 0.95), rgba(214, 56, 75, 0.2));
+  box-shadow: inset 0 -3px 8px rgba(189, 38, 60, 0.12), 0 8px 18px rgba(189, 38, 60, 0.12);
+  color: var(--primary);
+  font-size: 1.5rem;
+}
+.pb-chat-state--pick { flex: 1; justify-content: center; }

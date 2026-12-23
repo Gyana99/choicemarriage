@@ -1,0 +1,52 @@
+<article class="pb-cc" [class.is-busy]="busy" [class.is-plan]="!!planLabel" [attr.aria-busy]="busy || null"
+  [attr.aria-label]="'Profile ' + memberId">
+  <!-- photo (left) -->
+  <a *ngIf="linkable; else plainPhoto" class="pb-cc__photo" [routerLink]="link" tabindex="-1" aria-hidden="true">
+    <ng-container *ngTemplateOutlet="photo"></ng-container>
+  </a>
+  <ng-template #plainPhoto><div class="pb-cc__photo"><ng-container *ngTemplateOutlet="photo"></ng-container></div></ng-template>
+  <ng-template #photo>
+    <img pbFallback="profile" [pbGender]="gender" [src]="imageUrl" alt="" loading="lazy" width="120" height="150" />
+    <span *ngIf="privateProfile" class="pb-cc__lock" title="Private profile" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
+  </ng-template>
+
+  <!-- details (right) -->
+  <div class="pb-cc__main">
+    <div class="pb-cc__head">
+      <h3 class="pb-cc__id">
+        <a *ngIf="linkable; else plainId" [routerLink]="link" [title]="'View profile ' + memberId">{{ memberId }}</a>
+        <ng-template #plainId>{{ memberId }}</ng-template>
+      </h3>
+      <i *ngIf="verified" class="fa-solid fa-circle-check pb-cc__verified" title="Admin approved" aria-label="Admin approved"></i>
+      <span *ngIf="planLabel" class="pb-cc__plan" [title]="planLabel + ' (membership plan, not identity verification)'">
+        <i class="fa-solid fa-crown" aria-hidden="true"></i>{{ planLabel }}
+      </span>
+      <span *ngIf="premium && !planLabel" class="pb-cc__plan" title="Premium member"><i class="fa-solid fa-crown" aria-hidden="true"></i>Premium</span>
+      <span *ngIf="privateProfile" class="pb-sr-only">Private profile</span>
+      <span *ngIf="statusLabel" class="pb-cc__status" [ngClass]="'pb-cc__status--' + statusTone">
+        <i *ngIf="statusIcon" [class]="statusIcon" aria-hidden="true"></i>{{ statusLabel }}
+      </span>
+    </div>
+    <p *ngIf="name" class="pb-cc__name">{{ name }}</p>
+
+    <ul class="pb-cc__facts">
+      <li *ngIf="age || height || marital">
+        <i class="fa-regular fa-user" aria-hidden="true"></i>
+        <span>{{ age }}<ng-container *ngIf="age && height"> · </ng-container>{{ height }}<ng-container *ngIf="(age || height) && marital"> · </ng-container>{{ marital }}</span>
+      </li>
+      <li *ngIf="community"><i class="fa-solid fa-hands-praying" aria-hidden="true"></i><span>{{ community }}</span></li>
+      <li *ngIf="profession || education">
+        <i class="fa-solid fa-briefcase" aria-hidden="true"></i>
+        <span>{{ profession }}<ng-container *ngIf="profession && education"> · </ng-container>{{ education }}</span>
+      </li>
+      <li *ngIf="location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>{{ location }}</span></li>
+    </ul>
+
+    <p class="pb-cc__activity" *ngIf="activity"><i [class]="activityIcon" aria-hidden="true"></i><span>{{ activity }}</span></p>
+  </div>
+
+  <!-- actions: full-width row under photo + details -->
+  <div class="pb-cc__actions">
+    <ng-content select="[pbCardActions]"></ng-content>
+  </div>
+</article>

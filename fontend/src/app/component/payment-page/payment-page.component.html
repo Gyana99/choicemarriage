@@ -1,0 +1,106 @@
+<div class="pb-pay" [ngStyle]="vars">
+  <a class="pb-pay__back" routerLink="/subscription/plan"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to plans</a>
+
+  <header class="pb-pay__head">
+    <span class="pb-pay__drop" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+    <div>
+      <h1>Complete Your Membership Payment</h1>
+      <p>Review your selected membership and complete your payment.</p>
+    </div>
+  </header>
+
+  <!-- loading -->
+  <div *ngIf="state === 'loading'" class="pb-pay__grid" aria-busy="true" aria-label="Loading payment details">
+    <div class="pb-pay__card"><div class="pb-skeleton" style="height: 26px; width: 50%"></div><div class="pb-skeleton" style="height: 260px; margin-top: 14px"></div></div>
+    <div class="pb-pay__card"><div class="pb-skeleton" style="height: 120px"></div><div class="pb-skeleton" style="height: 200px; margin-top: 14px"></div></div>
+  </div>
+
+  <div *ngIf="state === 'notfound'" class="pb-empty" role="alert">
+    <span class="pb-empty__icon" aria-hidden="true"><i class="fa-regular fa-gem"></i></span>
+    <h3>This plan is not available</h3>
+    <p>The plan may have been changed or withdrawn. Please choose a plan again.</p>
+    <a class="pb-btn pb-btn--primary pb-btn--sm" routerLink="/subscription/plan">View membership plans</a>
+  </div>
+
+  <div *ngIf="state === 'error'" class="pb-empty" role="alert">
+    <span class="pb-empty__icon" aria-hidden="true"><i class="fa-solid fa-cloud-bolt"></i></span>
+    <h3>We couldn't load the payment details</h3>
+    <p>Please check your connection and try again.</p>
+    <button type="button" class="pb-btn pb-btn--primary pb-btn--sm" (click)="load()"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Try again</button>
+  </div>
+
+  <div *ngIf="state === 'ready'" class="pb-pay__grid">
+    <!-- ===== summary (first on mobile) ===== -->
+    <aside class="pb-pay__summary" aria-labelledby="pay-summary-title">
+      <h2 id="pay-summary-title" class="pb-sr-only">Selected membership</h2>
+      <pb-plan-card [plan]="planInformation" [theme]="theme" [summary]="true"></pb-plan-card>
+
+      <section class="pb-pay__card pb-pay__breakdown" aria-labelledby="pay-amount-title">
+        <h3 id="pay-amount-title">Payment summary</h3>
+        <dl>
+          <div><dt>{{ name }} membership</dt><dd>{{ amount }}</dd></div>
+          <div *ngIf="discount"><dt>Plan discount ({{ discount }}%)</dt><dd class="is-off">− {{ discountAmount }}</dd></div>
+          <div class="is-total"><dt>Amount to pay</dt><dd>{{ payable }}</dd></div>
+        </dl>
+        <a class="pb-pay__change" routerLink="/subscription/plan"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Change plan</a>
+      </section>
+    </aside>
+
+    <!-- ===== how to pay ===== -->
+    <section class="pb-pay__card pb-pay__method" aria-labelledby="pay-method-title">
+      <h2 id="pay-method-title">How to pay</h2>
+
+      <div class="pb-pay__option" role="radiogroup" aria-label="Payment method">
+        <div class="pb-pay__opt is-selected" role="radio" aria-checked="true" tabindex="0">
+          <span class="pb-pay__opt-icon" aria-hidden="true"><i class="fa-solid fa-qrcode"></i></span>
+          <span><strong>UPI / QR code</strong><small>Scan with any UPI app — Google Pay, PhonePe, Paytm, BHIM…</small></span>
+          <i class="fa-solid fa-circle-dot pb-pay__radio" aria-hidden="true"></i>
+        </div>
+      </div>
+
+      <ol class="pb-pay__steps">
+        <li>
+          <span class="pb-pay__step">1</span>
+          <div class="pb-pay__step-body">
+            <strong>Scan and pay {{ payable }}</strong>
+            <div class="pb-pay__qr" *ngIf="qrcode && !qrFailed; else noQr">
+              <img pbNoFallback [src]="qrcode" alt="UPI QR code for payment" width="260" height="260" (error)="qrFailed = true" />
+            </div>
+            <ng-template #noQr>
+              <p class="pb-pay__warn"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> The QR code is not available right now. Please contact our team below for payment details.</p>
+            </ng-template>
+            <div class="pb-pay__upi" *ngIf="upiid">
+              <span><small>UPI ID</small><strong>{{ upiid }}</strong><small *ngIf="upiName">{{ upiName }}</small></span>
+              <button type="button" class="pb-btn pb-btn--secondary pb-btn--sm" (click)="copyUpi()" [attr.aria-label]="'Copy UPI ID ' + upiid">
+                <i [class]="copied ? 'fa-solid fa-check' : 'fa-regular fa-copy'" aria-hidden="true"></i> {{ copied ? 'Copied' : 'Copy' }}
+              </button>
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="pb-pay__step">2</span>
+          <div class="pb-pay__step-body">
+            <strong>Send us the payment screenshot</strong>
+            <div class="pb-pay__contacts">
+              <a *ngIf="whatsappLink" class="pb-btn pb-btn--secondary pb-btn--sm" [href]="whatsappLink" target="_blank" rel="noopener">
+                <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp
+              </a>
+              <a *ngIf="phone_no" class="pb-btn pb-btn--secondary pb-btn--sm" [href]="'tel:' + phone_no"><i class="fa-solid fa-phone" aria-hidden="true"></i> {{ phone_no }}</a>
+              <a *ngIf="gmail_id" class="pb-btn pb-btn--secondary pb-btn--sm" [href]="'mailto:' + gmail_id"><i class="fa-regular fa-envelope" aria-hidden="true"></i> E-mail</a>
+            </div>
+            <p class="pb-pay__or">or <a routerLink="/v1/upload_payment_slip">upload the payment slip</a> from your account.</p>
+          </div>
+        </li>
+        <li>
+          <span class="pb-pay__step">3</span>
+          <div class="pb-pay__step-body">
+            <strong>We activate your plan</strong>
+            <p>Our team verifies the payment and activates your membership. You can follow it on <a routerLink="/v1/my-plan">My Plan</a>.</p>
+          </div>
+        </li>
+      </ol>
+
+      <p class="pb-pay__secure"><i class="fa-solid fa-lock" aria-hidden="true"></i> We never ask for card numbers, PINs or OTPs. Pay only to the UPI ID shown above.</p>
+    </section>
+  </div>
+</div>

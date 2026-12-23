@@ -1,0 +1,55 @@
+<div class="modal-header iv-head">
+  <div>
+    <h4 class="modal-title" id="modal-title">Review Photos</h4>
+    <small>{{ memberName || user_id }} <span *ngIf="memberName">· {{ user_id }}</span> · {{ photos.length }} photo(s)</small>
+  </div>
+  <button type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+</div>
+
+<div class="modal-body iv-body">
+  <div class="iv-filters" role="tablist" aria-label="Filter photos by status">
+    <button type="button" role="tab" *ngFor="let f of filters" [class.active]="filter === f.key"
+      [attr.aria-selected]="filter === f.key" (click)="filter = f.key">
+      {{ f.label }} <span>{{ countOf(f.key) }}</span>
+    </button>
+  </div>
+
+  <div class="iv-state" *ngIf="loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading photos…</div>
+
+  <div class="iv-error" *ngIf="!loading && loadError" role="alert">
+    <i class="fa-solid fa-triangle-exclamation"></i><span>{{ loadError }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Retry</button>
+  </div>
+
+  <div class="iv-state" *ngIf="!loading && !loadError && !visible.length">
+    <i class="fa-regular fa-images"></i>
+    {{ photos.length ? 'No photos with this status.' : 'This member has not uploaded any photos.' }}
+  </div>
+
+  <div class="iv-grid" *ngIf="!loading && visible.length">
+    <article class="iv-card" *ngFor="let p of visible" [class.is-busy]="busyId === p.id">
+      <div class="iv-card__img">
+        <p-image [src]="p.src" [preview]="true" [alt]="'Photo ' + p.id" imageClass="iv-img" (onImageError)="onImageError($event)">
+          <ng-template pTemplate="indicator"><i class="pi pi-eye"></i></ng-template>
+        </p-image>
+        <span class="iv-tag" [ngClass]="'is-' + p.status">{{ p.statusLabel }}</span>
+        <span class="iv-main" *ngIf="p.isProfile"><i class="fa-solid fa-star"></i> Profile photo</span>
+      </div>
+      <div class="iv-card__meta">{{ p.uploadedAt || 'Upload date not recorded' }}</div>
+      <div class="iv-card__actions">
+        <button type="button" class="iv-btn is-approve" *ngIf="p.status !== 'approved'" (click)="act(p, 'approve')"
+          [disabled]="busyId !== null"><i class="fa-solid fa-check"></i>Approve</button>
+        <button type="button" class="iv-btn is-reject" *ngIf="p.status !== 'reject'" (click)="act(p, 'reject')"
+          [disabled]="busyId !== null"><i class="fa-solid fa-ban"></i>Reject</button>
+        <button type="button" class="iv-btn" *ngIf="p.status === 'approved' && !p.isProfile" (click)="act(p, 'setProfile')"
+          [disabled]="busyId !== null"><i class="fa-solid fa-star"></i>Set as profile</button>
+        <button type="button" class="iv-btn is-delete" (click)="act(p, 'delete')" [disabled]="busyId !== null"
+          [attr.aria-label]="'Delete photo ' + p.id"><i class="fa-regular fa-trash-can"></i>Delete</button>
+      </div>
+    </article>
+  </div>
+</div>
+
+<div class="modal-footer">
+  <button type="button" class="btn btn-outline-secondary" (click)="close()">Close</button>
+</div>

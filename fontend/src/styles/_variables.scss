@@ -1,0 +1,116 @@
+// =============================================================
+// Patarabibaha design tokens — light neumorphism
+// Single source of truth for colour, radius, shadow and motion.
+// No black anywhere: darkest ink is Text Gray #424747.
+// =============================================================
+
+:root {
+  // Brand
+  --primary: #bd263c;
+  --primary-dark: #a91e34;
+  --primary-light: #d6384b;
+  --primary-tint: #fbeef0;
+  --gold: #d88722;
+  --gold-light: #f0b44c;
+  --focus-color: #405f9c;
+  --success: #2f7d55;
+  --success-tint: #e8f4ed;
+  --branding: #bd263c; // legacy alias used by assets/css/home.css
+
+  // Surfaces
+  --background: #f1f1f1;
+  --surface: #ffffff;
+  --surface-soft: #eaeaea;
+  --surface-page: #fafafa;
+
+  // Ink
+  --text-primary: #424747;
+  --text-secondary: #737777;
+  --border-color: #c9cdcc;
+  --shadow-color: #d0d0d0;
+
+  // Gradients
+  --primary-gradient: linear-gradient(145deg, #d6384b, #a91e34);
+  --gold-gradient: linear-gradient(145deg, #f0b44c, #d88722);
+  --surface-gradient: linear-gradient(145deg, #eaeaea, #ffffff);
+  --field-gradient: linear-gradient(180deg, #fafafa, #ededed);
+  --tab-off-gradient: linear-gradient(145deg, #e9e9e9, #f7f7f7);
+
+  // Shadows (grey + white only)
+  --shadow-raised: 6px 6px 12px #d0d0d0, -6px -6px 12px #ffffff;
+  --shadow-raised-sm: 3px 3px 7px #d0d0d0, -3px -3px 7px #ffffff;
+  --shadow-raised-lg: 10px 12px 24px #cfd2d1, -8px -8px 18px #ffffff;
+  --shadow-inset: inset 4px 4px 8px #d0d0d0, inset -4px -4px 8px #ffffff;
+  --shadow-inset-sm: inset 2px 2px 5px #d9dddb, inset -2px -2px 5px #ffffff;
+  --shadow-field: inset 3px 4px 8px #c8cccb, inset -3px -3px 6px #ffffff;
+  --shadow-primary: 5px 6px 12px #d8a9b0, -3px -3px 8px #ffffff;
+  --shadow-float: 0 18px 40px rgba(66, 71, 71, 0.16);
+
+  // Radius
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-btn: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 50px;
+
+  // Layout
+  --container-max: 1240px;
+  --header-h: 72px;
+  --pb-bottom-nav-h: 64px; // mobile bottom navigation (excl. safe-area inset)
+  --gutter: clamp(16px, 4vw, 32px);
+
+  // Typography
+  --font-sans: "DM Sans", "Noto Sans Oriya", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-hero: clamp(2.1rem, 1.4rem + 3vw, 3.5rem);
+  --fs-h2: clamp(1.6rem, 1.25rem + 1.4vw, 2.25rem);
+  --fs-h3: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+  --fs-body: clamp(0.875rem, 0.84rem + 0.15vw, 1rem);
+  --fs-label: 0.8125rem;
+
+  // Motion
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur: 0.2s;
+  // tap / toggle feedback: short, decelerating, compositor-friendly (transform / opacity)
+  --ease-fast: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+
+  // Bootstrap 5 runtime variables (re-tint the whole framework)
+  --bs-body-font-family: var(--font-sans);
+  --bs-body-color: #424747;
+  --bs-body-bg: #f1f1f1;
+  --bs-primary: #bd263c;
+  --bs-primary-rgb: 189, 38, 60;
+  --bs-danger: #bd263c;
+  --bs-danger-rgb: 189, 38, 60;
+  --bs-dark: #424747;
+  --bs-dark-rgb: 66, 71, 71;
+  --bs-black: #424747;
+  --bs-black-rgb: 66, 71, 71;
+  --bs-emphasis-color: #424747;
+  --bs-heading-color: #424747;
+  --bs-secondary-color: #737777;
+  --bs-border-color: #dcdfde;
+  --bs-link-color: #bd263c;
+  --bs-link-hover-color: #a91e34;
+}
+
+// Phones: slightly smaller scale so more of each screen is visible (headings, radii, gutters).
+// Text stays readable (body >= 14px) and touch targets stay >= 44px (see _responsive.scss).
+@media (max-width: 767.98px) {
+  :root {
+    --gutter: clamp(12px, 3.6vw, 18px);
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+    --radius-btn: 12px;
+    --fs-hero: clamp(1.75rem, 1.3rem + 2.4vw, 2.4rem);
+    --fs-h2: clamp(1.3rem, 1.1rem + 1.2vw, 1.7rem);
+    --fs-h3: clamp(1.02rem, 0.98rem + 0.3vw, 1.15rem);
+  }
+}
+
+// Sass mirrors for media queries (CSS vars can't be used in @media)
+$bp-sm: 576px;
+$bp-md: 768px;
+$bp-lg: 1024px;
+$bp-xl: 1440px;

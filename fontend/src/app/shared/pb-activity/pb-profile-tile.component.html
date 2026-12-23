@@ -1,0 +1,11 @@
+<article class="pb-tile" [attr.aria-label]="'Profile ' + memberId">
+  <a class="pb-tile__photo" [routerLink]="link" tabindex="-1" aria-hidden="true">
+    <img pbFallback="profile" [pbGender]="gender" [src]="imageUrl" alt="" loading="lazy" width="240" height="200" />
+    <span *ngIf="premium" class="pb-tile__premium">Premium</span>
+  </a>
+  <div class="pb-tile__body">
+    <h3 class="pb-tile__id">{{ memberId }}<span *ngIf="premium" class="pb-sr-only">, Premium member</span></h3>
+    <p class="pb-tile__facts" *ngIf="facts">{{ facts }}</p>
+    <a class="pb-tile__btn" [routerLink]="link">View full profile<span class="pb-sr-only"> of {{ memberId }}</span></a>
+  </div>
+</article>

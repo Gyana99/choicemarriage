@@ -1,0 +1,89 @@
+// Base typography & document defaults
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--text-primary);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+[lang="or"],
+.font-odia {
+  font-family: "Noto Sans Oriya", var(--font-sans);
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+h1, .h1 { font-size: var(--fs-h2); }
+h2, .h2 { font-size: clamp(1.4rem, 1.2rem + 0.9vw, 1.9rem); }
+h3, .h3 { font-size: var(--fs-h3); }
+
+p { color: inherit; }
+
+a {
+  color: var(--primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color var(--dur) var(--ease);
+}
+a:hover { color: var(--primary-dark); }
+
+small, .small { color: var(--text-secondary); }
+
+::selection { background: #f3c9cf; color: var(--text-primary); }
+
+// Accessible focus everywhere
+:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 3px;
+}
+
+// Section heading pattern
+.pb-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.pb-eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--primary-gradient);
+}
+
+.pb-section-title {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  margin: 10px 0 12px;
+}
+
+.pb-section-lead {
+  color: var(--text-secondary);
+  max-width: 62ch;
+  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.0625rem);
+}
+
+.pb-text-muted { color: var(--text-secondary) !important; }
+.pb-text-primary { color: var(--primary) !important; }

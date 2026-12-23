@@ -1,0 +1,146 @@
+<div class="main-pane p-0">
+    <div class="container-fluid content-wrapper p-0">
+        <div class="row">
+            <div class="col-xl-3 col-sm-6 grid-margin stretch-card curser-pointer">
+                <div class="card" (click)="loadAuthData('active')">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-9">
+                                <div class="d-flex align-items-center align-self-start">
+                                    <h3 class="mb-0">{{activeAuthUserCount}}</h3>
+                                    <!-- <p class="text-success ml-2 mb-0 font-weight-medium">+3.5%</p> -->
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="icon icon-box-success ">
+                                    <i class="fa-solid fa-users"></i>
+                                    <!-- <span class="mdi mdi-arrow-top-right icon-item"></span> -->
+                                </div>
+                            </div>
+                        </div>
+                        <h6 class="text-muted font-weight-normal">Active Members Credential</h6>
+                        <ng-container *ngIf="activeAuthUserClick">
+                            <mat-progress-bar mode="indeterminate" [color]="'accent'"></mat-progress-bar>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+          
+            <div class="col-xl-3 col-sm-6 grid-margin stretch-card curser-pointer">
+                <div class="card" (click)="loadAuthData('inactive')">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-9">
+                                <div class="d-flex align-items-center align-self-start">
+                                    <h3 class="mb-0">{{inactiveAuthUserCount}}</h3>
+                                    <!-- <p class="text-danger ml-2 mb-0 font-weight-medium">-2.4%</p> -->
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="icon icon-box-warning">
+                                    <i class="fa-solid fa-users" style="color: #f91f06;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <h6 class="text-muted font-weight-normal">Inactive Members Credential</h6>
+                        <ng-container *ngIf="inactiveAuthUserClick">
+                            <mat-progress-bar mode="indeterminate" [color]="'accent'"></mat-progress-bar>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-sm-6 grid-margin stretch-card curser-pointer">
+                <div class="card" (click)="loadAuthData('All')">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-9">
+                                <div class="d-flex align-items-center align-self-start">
+                                    <h3 class="mb-0">{{allAuthUserCount}}</h3>
+                                    <!-- <p class="text-success ml-2 mb-0 font-weight-medium">+3.5%</p> -->
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="icon icon-box-success ">
+                                    <i class="fa-solid fa-users" style="color: #005af5;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <h6 class="text-muted font-weight-normal">Total Members Credential</h6>
+                        <ng-container *ngIf="allAuthUserClick">
+                            <mat-progress-bar mode="indeterminate" [color]="'accent'"></mat-progress-bar>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="">
+        <div class="table-holder">
+            <div class="caption-header p-2">
+                <div class="caption-item">
+                    <app-search (getSerachText)="getSearchText($event)" ></app-search>
+                </div>
+                <div class="caption-item">
+                    <i class="fa-solid fa-chart-simple me-2 text-primary fs-5"></i>
+                    <span class="fs-5">Showing {{totalFetchrecord}} of {{totalCount}} results</span>
+                </div>
+                <div class="caption-item" *ngIf="collectionSize>0">
+                    <ngb-pagination [collectionSize]="collectionSize" [(page)]="page" [maxSize]="3" [rotate]="true" [ellipses]="false"
+                    [boundaryLinks]="false" class="" size="lg" (pageChange)="onpageChnage()"></ngb-pagination>
+                </div>
+              
+            </div>
+            <div class="mt-3 data-view-container">
+               
+                <ng-container>
+                    <table class="table">
+                        <thead class="table-header">
+                            <tr>
+                                <th>Auth ID</th>
+                                <th>Name</th>
+                                <th>Emil</th>
+                                
+                                <th>Created At</th>
+                                <th>Status</th>
+                                <th>Auth Type</th>
+                                <th>Phone</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody class="table-body table-striped ">
+                            <ng-container *ngFor="let data of authDataList | fillter:['auth_ID','auth_name','auth_email','auth_phone_no']:filterText">
+                                <tr>
+                                    <td>{{data.auth_ID}}</td>
+                                    <td>{{data.auth_name}}</td>
+                                    <td>{{data.auth_email}}</td>
+                                    
+                                    <td>{{data.created_date | date :"fullDate"}}</td>
+                                    <td> <button mat-raised-button [attr.color]="data.account_status=='active'?'primary':'accent'">{{data.account_status || "Not Availble"}}</button></td>
+                                    <td>{{data.acount_type || "Not Availble"}}</td>
+                                    <td>{{data.auth_phone_no}}</td>
+                                    <td style="text-align: center;">
+                                        <button pButton pRipple icon="pi pi-eye" pTooltip="Expand"
+                                            class="p-button-rounded p-button-Primary p-button-sm m-1"
+                                            ></button>
+                                        <button pButton pRipple icon="pi pi-times" pTooltip="Delete"
+                                            class="p-button-rounded p-button-danger p-button-sm m-1" ></button>
+                                
+                                    </td>
+                                </tr>
+                            </ng-container>
+                            <ng-container *ngIf="authDataList.length == 0">
+                                <p class="text-center p-4 text-danger">
+                                  No Data Availble
+                                </p>
+                            </ng-container>
+                            
+                        </tbody>
+                       
+                    </table>
+                </ng-container>
+
+            </div>
+        </div>
+    </div>
+
+</div>

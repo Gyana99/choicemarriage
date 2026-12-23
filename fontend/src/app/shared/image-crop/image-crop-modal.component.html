@@ -1,0 +1,36 @@
+<div class="pc-backdrop" [class.is-closing]="closing" (click)="cancel()" aria-hidden="true"></div>
+
+<section class="pc-sheet" [class.is-closing]="closing" role="dialog" aria-modal="true" aria-labelledby="pc-title"
+  aria-describedby="pc-hint">
+  <span class="pc-grip" aria-hidden="true"></span>
+
+  <header class="pc-head">
+    <h2 id="pc-title" class="pc-title">Crop &amp; Scroll &mdash; {{ slot }}</h2>
+    <span *ngIf="queueLabel" class="pc-queue">{{ queueLabel }}</span>
+    <button type="button" class="pc-x" (click)="cancel()" aria-label="Close without saving">&#10005;</button>
+  </header>
+
+  <p id="pc-hint" class="pc-hint">Drag to scroll/position, pinch or slide to zoom, then tap Save to store.</p>
+
+  <div #stage class="pc-stage" [class.is-dragging]="dragging" [class.is-loading]="!ready && !error"
+    (pointerdown)="onPointerDown($event)" (keydown)="onStageKey($event)" tabindex="0"
+    role="img" [attr.aria-label]="'Crop area for ' + slot + '. Arrow keys move the photo, plus and minus zoom, R rotates.'">
+    <canvas #canvas width="600" height="730"></canvas>
+    <div class="pc-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <span *ngIf="!ready && !error" class="pc-spinner" aria-hidden="true"></span>
+  </div>
+
+  <div class="pc-controls">
+    <label class="pc-zoom-label" for="pc-zoom">Zoom</label>
+    <input id="pc-zoom" class="pc-zoom" type="range" [min]="minZoom" [max]="maxZoom" step="0.02" [value]="zoom"
+      (input)="onSlider($event)" [disabled]="!ready || saving" />
+    <button type="button" class="pc-rotate" (click)="rotate()" [disabled]="!ready || saving"
+      [attr.aria-label]="'Rotate 90 degrees (now ' + rotation + ')'" title="Rotate 90°">&#8635;</button>
+  </div>
+
+  <p *ngIf="error" class="pc-error" role="alert">{{ error }}</p>
+
+  <button #saveBtn type="button" class="pc-save" (click)="save()" [disabled]="!ready || saving">
+    <span>{{ saving ? 'Saving…' : 'Crop & Save' }}</span>
+  </button>
+</section>

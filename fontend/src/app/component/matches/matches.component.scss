@@ -1,0 +1,31 @@
+.pb-results__tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pb-results__count { font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); }
+.pb-results__sort { height: 42px; min-height: 42px; width: auto; min-width: 190px; font-size: 0.875rem; }
+@media (max-width: 420px) {
+  .pb-results__tools { width: 100%; }
+  .pb-results__sort { flex: 1; min-width: 0; }
+  .pb-hide-narrow { display: none; }
+}
+
+// ---- Recommended Matches toolbar ----
+.pb-rec-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: -4px;
+  &__spacer { flex: 1 1 0; }
+  .pb-results__sort { min-width: 200px; }
+  @media (max-width: 480px) {
+    .pb-btn--secondary { flex: 1 1 auto; }
+    &__spacer { display: none; }
+    .pb-results__sort { flex: 1 1 100%; min-width: 0; }
+  }
+}
+@media (max-width: 359.98px) {
+  .pb-rec-long { display: none; }
+  .pb-rec-tools .pb-btn--secondary { text-transform: capitalize; }
+}
+
+// "Online now" marker on online-list cards (projected into pb-member-card)
+:host ::ng-deep .pb-online-dot { color: #15803d; font-size: 0.55rem !important; }

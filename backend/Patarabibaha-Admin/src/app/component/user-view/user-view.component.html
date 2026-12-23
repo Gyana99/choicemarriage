@@ -1,0 +1,2215 @@
+<div class="pb-dash mp">
+
+  <!-- ============================================================ loading -->
+  <ng-container *ngIf="loading">
+    <div class="pb-skel mp-skel-hero" aria-hidden="true"></div>
+    <div class="mp-layout" aria-hidden="true">
+      <div class="mp-sections">
+        <div class="pb-skel mp-skel-card" *ngFor="let s of [1, 2, 3, 4]"></div>
+      </div>
+      <div class="mp-aside">
+        <div class="pb-skel mp-skel-card"></div>
+        <div class="pb-skel mp-skel-card"></div>
+      </div>
+    </div>
+    <span class="visually-hidden" role="status">Loading member profile…</span>
+  </ng-container>
+
+  <!-- ============================================================ errors -->
+  <div class="pb-error" *ngIf="!loading && loadError" role="alert">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <span>{{ loadError }}</span>
+    <button type="button" class="pb-btn" (click)="loadOverview()">
+      <i class="fa-solid fa-rotate-right me-1"></i>Retry
+    </button>
+  </div>
+
+  <section class="mp-card mp-notfound" *ngIf="!loading && notFound">
+    <div class="pb-empty">
+      <i class="fa-solid fa-user-slash"></i>
+      <h3>Member not found</h3>
+      <p>No member has the ID <b>{{ profile_id || '—' }}</b>. Check the ID, or open the member from the member list.</p>
+      <a class="pb-btn mp-btn-link" routerLink="/alluserdata"><i class="fa-solid fa-users me-1"></i>All members</a>
+    </div>
+  </section>
+
+  <ng-container *ngIf="view as v">
+    <div class="pb-body" [class.is-refreshing]="refreshing">
+
+      <!-- ============================================================ summary -->
+      <section class="mp-hero" aria-label="Member summary">
+        <div class="mp-hero__cover"></div>
+        <div class="mp-hero__main">
+          <button type="button" class="mp-avatar" [class.is-clickable]="v.photos.length > 0"
+            [disabled]="!v.photos.length" (click)="openMainPhoto()"
+            [attr.aria-label]="v.photos.length ? 'Open photos of ' + v.name : v.name">
+            <img [src]="mainPhoto?.url || v.defaultAvatar" [alt]="v.name" (error)="onMainPhotoError($event)" />
+            <span class="mp-avatar__count" *ngIf="v.photos.length > 1">+{{ v.photos.length - 1 }}</span>
+          </button>
+
+          <div class="mp-hero__info">
+            <div class="mp-hero__eyebrow">
+              <button type="button" class="mp-id" (click)="copyMemberId()" title="Copy member ID">
+                <i class="fa-regular fa-id-badge"></i>{{ v.id }}<i class="fa-regular fa-copy mp-id__copy"></i>
+              </button>
+              <span class="mp-source" title="Registered on">
+                <i class="fa-solid fa-globe"></i>{{ v.sourceSite || urlofside }}
+              </span>
+            </div>
+            <h1>{{ v.name }}</h1>
+            <p class="mp-hero__headline" *ngIf="v.headline.length">{{ v.headline.join(' · ') }}</p>
+            <div class="mp-badges">
+              <span class="mp-badge" *ngFor="let b of v.badges" [ngClass]="'tone-' + b.tone">
+                <i [class]="b.icon"></i>{{ b.label }}
+              </span>
+            </div>
+          </div>
+
+          <div class="mp-hero__actions">
+            <button type="button" class="mp-action mp-action--primary" (click)="setTab('edit')">
+              <i class="fa-solid fa-pen-to-square"></i>Edit Profile
+            </button>
+            <button type="button" class="mp-action" (click)="generatePDF()" [disabled]="busy['pdf']">
+              <i class="fa-solid" [ngClass]="busy['pdf'] ? 'fa-spinner fa-spin' : 'fa-file-pdf'"></i>
+              {{ busy['pdf'] ? 'Generating…' : 'Download Biodata' }}
+            </button>
+            <button type="button" class="mp-action" (click)="shareData()">
+              <i class="fa-solid fa-share-nodes"></i>Share Details
+            </button>
+            <button type="button" class="mp-action" (click)="check()">
+              <i class="fa-solid fa-at"></i>Update Phone / Email
+            </button>
+            <button type="button" class="mp-action" *ngIf="ds.canOpen('/plan-Deatils')" (click)="openPlanDetails()">
+              <i class="fa-solid fa-crown"></i>Manage Plan
+            </button>
+            <button type="button" class="mp-action" *ngIf="ds.canOpen('/login-activity')" (click)="openActivityHistory()">
+              <i class="fa-solid fa-clock-rotate-left"></i>Activity History
+            </button>
+          </div>
+        </div>
+
+        <div class="mp-hero__facts">
+          <div class="mp-fact" *ngFor="let f of v.facts">
+            <span class="mp-fact__icon"><i [class]="f.icon"></i></span>
+            <div class="mp-fact__text">
+              <small>{{ f.label }}</small>
+              <b [class.is-missing]="!f.value">{{ f.value || notProvided }}</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="mp-hero__meta">
+          <span><i class="fa-regular fa-calendar-plus"></i>Registered <b>{{ v.registeredAt || notProvided }}</b></span>
+          <span><i class="fa-solid fa-right-to-bracket"></i>Last login <b>{{ v.lastLogin || 'Never' }}</b></span>
+          <span><i class="fa-solid fa-chart-simple"></i>Logins <b>{{ v.loginCount }}</b></span>
+          <span class="mp-progress" [title]="v.completion.completed + ' of ' + v.completion.total + ' sections complete'">
+            Profile <b>{{ v.completion.percent }}%</b>
+            <span class="mp-progress__bar"><span [style.width.%]="v.completion.percent"
+                [class.is-done]="v.isComplete"></span></span>
+          </span>
+        </div>
+      </section>
+
+      <!-- approval / completion notice (same rules as before) -->
+      <div class="mp-notice" *ngIf="v.canApprove || !v.isComplete"
+        [ngClass]="v.canApprove && v.isComplete ? 'tone-green' : 'tone-amber'">
+        <i class="fa-solid" [ngClass]="v.canApprove && v.isComplete ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+        <div class="mp-notice__text">
+          <b *ngIf="v.isComplete">Profile complete: waiting for approval.</b>
+          <b *ngIf="!v.isComplete">Profile not complete.</b>
+          <span *ngIf="!v.isComplete && v.completion.missing.length"> Missing: {{ v.completion.missing.join(', ') }}.</span>
+          <span *ngIf="v.canApprove"> Review the details below, then approve to activate the default membership plan.</span>
+        </div>
+        <button type="button" class="pb-btn" *ngIf="v.canApprove" (click)="activeAccount()" [disabled]="busy['activate']">
+          <i class="fa-solid me-1" [ngClass]="busy['activate'] ? 'fa-spinner fa-spin' : 'fa-user-check'"></i>
+          {{ busy['activate'] ? 'Approving…' : 'Approve & Activate' }}
+        </button>
+      </div>
+
+      <!-- ============================================================ tabs -->
+      <div class="mp-tabs" role="tablist" aria-label="Member profile views">
+        <button type="button" role="tab" [attr.aria-selected]="activeTab === 'overview'"
+          [class.active]="activeTab === 'overview'" (click)="setTab('overview')">
+          <i class="fa-regular fa-id-card"></i>Overview
+        </button>
+        <button type="button" role="tab" [attr.aria-selected]="activeTab === 'edit'" [class.active]="activeTab === 'edit'"
+          (click)="setTab('edit')">
+          <i class="fa-solid fa-pen-to-square"></i>Edit Profile
+        </button>
+        <button type="button" role="tab" [attr.aria-selected]="activeTab === 'activity'" [class.active]="activeTab === 'activity'"
+          (click)="setTab('activity')">
+          <i class="fa-solid fa-chart-line"></i>Activity
+        </button>
+      </div>
+
+      <!-- ============================================================ overview -->
+      <div class="mp-layout" [hidden]="activeTab !== 'overview'" role="tabpanel">
+        <div class="mp-main">
+          <div class="mp-sections">
+            <section class="mp-card" *ngFor="let sec of v.sections" [ngClass]="'tone-' + sec.tone">
+              <header class="mp-card__head">
+                <span class="mp-card__icon"><i [class]="sec.icon"></i></span>
+                <h2>{{ sec.title }}</h2>
+                <span class="mp-state" *ngIf="sec.complete !== null" [class.is-done]="sec.complete"
+                  [title]="sec.complete ? 'Section complete' : 'Section not complete'">
+                  <i class="fa-solid" [ngClass]="sec.complete ? 'fa-check' : 'fa-hourglass-half'"></i>
+                  {{ sec.complete ? 'Complete' : 'Incomplete' }}
+                </span>
+              </header>
+              <dl class="mp-fields">
+                <div class="mp-field" *ngFor="let f of sec.fields; trackBy: trackByLabel" [class.is-wide]="f.wide">
+                  <dt>{{ f.label }}</dt>
+                  <dd *ngIf="f.chips; else plainValue" class="mp-chips">
+                    <span *ngFor="let c of f.chips">{{ c }}</span>
+                  </dd>
+                  <ng-template #plainValue>
+                    <dd [class.is-missing]="!f.value">{{ f.value || notProvided }}</dd>
+                  </ng-template>
+                </div>
+              </dl>
+            </section>
+          </div>
+
+          <section class="mp-card tone-rose">
+            <header class="mp-card__head">
+              <span class="mp-card__icon"><i class="fa-solid fa-quote-left"></i></span>
+              <h2>About Me</h2>
+            </header>
+            <p class="mp-about" *ngIf="v.about; else noAbout">{{ v.about }}</p>
+            <ng-template #noAbout>
+              <div class="pb-empty pb-empty--small"><i class="fa-regular fa-comment"></i>The member has not written about themselves yet.</div>
+            </ng-template>
+          </section>
+
+          <section class="mp-card tone-pink">
+            <header class="mp-card__head">
+              <span class="mp-card__icon"><i class="fa-solid fa-heart"></i></span>
+              <h2>Partner Preferences</h2>
+              <button type="button" class="pb-link ms-auto" (click)="setTab('edit')">Edit <i class="fa-solid fa-arrow-right"></i></button>
+            </header>
+            <dl class="mp-fields mp-fields--grid" *ngIf="v.partner; else noPartner">
+              <div class="mp-field" *ngFor="let f of v.partner; trackBy: trackByLabel" [class.is-wide]="f.wide">
+                <dt>{{ f.label }}</dt>
+                <dd *ngIf="f.chips; else plainPref" class="mp-chips">
+                  <span *ngFor="let c of f.chips">{{ c }}</span>
+                </dd>
+                <ng-template #plainPref>
+                  <dd [class.is-any]="f.value === 'Any'">{{ f.value }}</dd>
+                </ng-template>
+              </div>
+            </dl>
+            <ng-template #noPartner>
+              <div class="pb-empty pb-empty--small"><i class="fa-regular fa-heart"></i>No partner preferences saved yet.</div>
+            </ng-template>
+          </section>
+        </div>
+
+        <aside class="mp-aside">
+          <!-- photos -->
+          <section class="mp-card tone-brand">
+            <header class="mp-card__head">
+              <span class="mp-card__icon"><i class="fa-regular fa-images"></i></span>
+              <h2>Photos <small>{{ v.photos.length }}</small></h2>
+            </header>
+            <div class="mp-gallery" *ngIf="v.photos.length; else noPhotos">
+              <button type="button" class="mp-thumb" *ngFor="let ph of v.photos; let i = index" (click)="openLightbox(i)"
+                [attr.aria-label]="'Open photo ' + (i + 1) + ' (' + ph.statusLabel + ')'">
+                <img [src]="ph.url" [alt]="'Photo ' + (i + 1)" loading="lazy" (error)="onImageError($event)" />
+                <span class="mp-thumb__status" [ngClass]="'tone-' + ph.tone">{{ ph.statusLabel }}</span>
+                <span class="mp-thumb__main" *ngIf="ph.isProfilePhoto" title="Profile photo"><i class="fa-solid fa-star"></i></span>
+              </button>
+            </div>
+            <ng-template #noPhotos>
+              <div class="mp-nophoto">
+                <img [src]="v.defaultAvatar" alt="" />
+                <span>No photos uploaded yet.</span>
+              </div>
+            </ng-template>
+            <div class="mp-card__actions">
+              <button type="button" class="mp-action" (click)="viewMemberimages()" [disabled]="!v.photos.length">
+                <i class="fa-solid fa-check-double"></i>Review &amp; Approve
+              </button>
+              <button type="button" class="mp-action" (click)="loadUploadComponent()">
+                <i class="fa-solid fa-camera"></i>Add Photo
+              </button>
+            </div>
+          </section>
+
+          <!-- membership -->
+          <section class="mp-card tone-gold">
+            <header class="mp-card__head">
+              <span class="mp-card__icon"><i class="fa-solid fa-crown"></i></span>
+              <h2>Membership</h2>
+              <span class="mp-badge mp-badge--sm" [ngClass]="'tone-' + v.membership.tone">{{ v.membership.statusLabel }}</span>
+            </header>
+            <dl class="mp-fields mp-fields--compact">
+              <div class="mp-field" *ngFor="let f of v.membership.facts; trackBy: trackByLabel">
+                <dt>{{ f.label }}</dt>
+                <dd [class.is-missing]="!f.value">{{ f.value || notProvided }}</dd>
+              </div>
+            </dl>
+
+            <h3 class="mp-subhead" *ngIf="v.membership.usage.length">Activity limits</h3>
+            <ul class="mp-usage" *ngIf="v.membership.usage.length">
+              <li *ngFor="let u of v.membership.usage" [ngClass]="'tone-' + u.tone">
+                <div class="mp-usage__top">
+                  <span><i [class]="u.icon"></i>{{ u.label }}</span>
+                  <b *ngIf="u.unlimited">Unlimited</b>
+                  <b *ngIf="!u.unlimited && !u.included" class="is-muted">Not included</b>
+                  <b *ngIf="!u.unlimited && u.included">{{ u.remaining }} left <small>of {{ u.allocated }}</small></b>
+                </div>
+                <div class="mp-usage__bar" *ngIf="!u.unlimited && u.included"
+                  [title]="u.used + ' used, ' + u.remaining + ' remaining'">
+                  <span [style.width.%]="u.percentUsed"></span>
+                </div>
+                <small class="mp-usage__note" *ngIf="!u.unlimited && u.included">{{ u.used }} used</small>
+              </li>
+            </ul>
+
+            <details class="mp-history" *ngIf="v.membership.history.length">
+              <summary>Plan history ({{ v.membership.history.length }})</summary>
+              <ul>
+                <li *ngFor="let h of v.membership.history">
+                  <span><b>{{ h.name }}</b><em *ngIf="h.current" class="mp-badge mp-badge--sm tone-green">Current</em></span>
+                  <small>{{ h.activatedAt || '—' }} → {{ h.expiresAt || '—' }}</small>
+                </li>
+              </ul>
+            </details>
+            <div class="mp-card__actions" *ngIf="ds.canOpen('/plan-Deatils')">
+              <button type="button" class="mp-action" (click)="openPlanDetails()">
+                <i class="fa-solid fa-sliders"></i>Manage Plan &amp; Limits
+              </button>
+            </div>
+          </section>
+
+          <!-- documents -->
+          <section class="mp-card tone-teal">
+            <header class="mp-card__head">
+              <span class="mp-card__icon"><i class="fa-regular fa-folder-open"></i></span>
+              <h2>Documents <small>{{ v.documents.length }}</small></h2>
+            </header>
+            <ul class="mp-docs" *ngIf="v.documents.length; else noDocs">
+              <li *ngFor="let d of v.documents">
+                <a class="mp-docs__thumb" [href]="d.url" target="_blank" rel="noopener" [title]="'Open ' + d.title">
+                  <i *ngIf="d.isPdf" class="fa-solid fa-file-pdf"></i>
+                  <img *ngIf="!d.isPdf" [src]="d.url" [alt]="d.title" loading="lazy" (error)="onImageError($event)" />
+                </a>
+                <div class="mp-docs__text">
+                  <b><i [class]="d.icon"></i>{{ d.title }}</b>
+                  <span class="mp-badge mp-badge--sm" [ngClass]="d.approved ? 'tone-green' : 'tone-amber'">
+                    {{ d.approved ? 'Verified' : 'Pending Review' }}
+                  </span>
+                </div>
+                <div class="mp-docs__actions">
+                  <a [href]="d.url" target="_blank" rel="noopener" title="View"><i class="fa-regular fa-eye"></i></a>
+                  <a [href]="d.url" [attr.download]="d.file" target="_blank" rel="noopener" title="Download"><i class="fa-solid fa-download"></i></a>
+                  <button type="button" *ngIf="!d.approved" class="is-ok" (click)="reviewDocument(d, 'approve')" title="Verify this document"
+                    [attr.aria-label]="'Verify ' + d.title"><i class="fa-solid fa-check"></i></button>
+                  <button type="button" *ngIf="d.approved" class="is-undo" (click)="reviewDocument(d, 'reject')" title="Mark as not verified"
+                    [attr.aria-label]="'Mark ' + d.title + ' as not verified'"><i class="fa-solid fa-rotate-left"></i></button>
+                </div>
+              </li>
+            </ul>
+            <ng-template #noDocs>
+              <div class="pb-empty pb-empty--small"><i class="fa-regular fa-file"></i>No horoscope, ID proof or payment slip uploaded.</div>
+            </ng-template>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+      <!-- ============================================================ activity -->
+      <div class="mp-activity" *ngIf="activeTab === 'activity'" role="tabpanel">
+        <div class="pb-skel mp-skel-card" *ngIf="activity.loading" aria-label="Loading activity"></div>
+
+        <div class="pb-error" *ngIf="!activity.loading && activity.error" role="alert">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span>{{ activity.error }}</span>
+          <button type="button" class="pb-btn mp-btn-ghost" (click)="loadActivityCounts()">Retry</button>
+        </div>
+
+        <ng-container *ngIf="!activity.loading && activity.types">
+          <nav class="mp-act-nav" aria-label="Activity types">
+            <div class="mp-act-group" *ngFor="let g of activity.groups">
+              <h4>{{ g.name }}</h4>
+              <button type="button" *ngFor="let t of g.items" [class.active]="activity.type === t.key"
+                [attr.aria-current]="activity.type === t.key ? 'true' : null" (click)="openActivity(t.key)">
+                <span>{{ t.label }}</span><b>{{ t.count | number }}</b>
+              </button>
+            </div>
+          </nav>
+
+          <section class="mp-card mp-act-list" *ngIf="activityType as t">
+            <header class="mp-card__head">
+              <h2>{{ t.label }}</h2>
+              <span class="mp-count">{{ activity.total | number }} record(s)</span>
+            </header>
+
+            <div class="mp-act-state" *ngIf="activity.listLoading"><i class="fa-solid fa-spinner fa-spin"></i> Loading…</div>
+            <div class="pb-error" *ngIf="!activity.listLoading && activity.listError" role="alert">
+              <i class="fa-solid fa-triangle-exclamation"></i><span>{{ activity.listError }}</span>
+              <button type="button" class="pb-btn mp-btn-ghost" (click)="openActivity(activity.type, activity.offset)">Retry</button>
+            </div>
+            <div class="pb-empty pb-empty--small" *ngIf="!activity.listLoading && !activity.listError && !activity.rows.length">
+              <i class="fa-regular fa-folder-open"></i>No {{ t.label.toLowerCase() }} yet.
+            </div>
+
+            <ul class="mp-act-rows" *ngIf="!activity.listLoading && activity.rows.length">
+              <li *ngFor="let r of activity.rows">
+                <ng-container [ngSwitch]="r.kind">
+                  <ng-container *ngSwitchCase="'member'">
+                    <img [src]="r.photo" [alt]="r.name" loading="lazy" (error)="onImageError($event)" />
+                    <div class="mp-act-rows__text">
+                      <a *ngIf="r.known; else gone" [routerLink]="['/user', r.otherId]">{{ r.name }}</a>
+                      <ng-template #gone><span class="text-muted">{{ r.name }}</span></ng-template>
+                      <small>{{ r.otherId }}<ng-container *ngIf="r.note"> · {{ r.note }}</ng-container>
+                        <ng-container *ngIf="r.messages !== undefined && r.messages !== null"> · {{ r.messages }} message(s)</ng-container></small>
+                    </div>
+                    <time *ngIf="r.at">{{ r.at }}</time>
+                  </ng-container>
+                  <ng-container *ngSwitchCase="'login'">
+                    <span class="mp-act-icon" [class.is-on]="r.online"><i class="fa-solid fa-right-to-bracket"></i></span>
+                    <div class="mp-act-rows__text"><b>Signed in {{ r.at || '—' }}</b><small>{{ r.online ? r.until : 'Signed out: ' + r.until }}</small></div>
+                  </ng-container>
+                  <ng-container *ngSwitchCase="'admin'">
+                    <span class="mp-act-icon"><i class="fa-solid fa-user-shield"></i></span>
+                    <div class="mp-act-rows__text"><b>{{ r.title }}</b><small>by {{ r.admin }}<ng-container *ngIf="r.role"> ({{ r.role }})</ng-container><ng-container *ngIf="r.table"> · {{ r.table }}</ng-container></small></div>
+                    <time *ngIf="r.at">{{ r.at }}</time>
+                  </ng-container>
+                </ng-container>
+              </li>
+            </ul>
+
+            <footer class="mp-act-pager" *ngIf="activity.total > activityPageSize">
+              <button type="button" class="pb-btn mp-btn-ghost" (click)="activityStep(-1)" [disabled]="activity.offset === 0 || activity.listLoading">
+                <i class="fa-solid fa-chevron-left"></i> Previous
+              </button>
+              <span>Page {{ activityPage }} of {{ activityPages }}</span>
+              <button type="button" class="pb-btn mp-btn-ghost" (click)="activityStep(1)"
+                [disabled]="activity.offset + activityPageSize >= activity.total || activity.listLoading">
+                Next <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </footer>
+          </section>
+        </ng-container>
+      </div>
+  </ng-container>
+
+  <!-- ============================================================ edit (existing forms) -->
+  <div class="mp-edit" *ngIf="view" [hidden]="activeTab !== 'edit'" role="tabpanel" [attr.aria-busy]="editLoading">
+    <div class="mp-unsaved mp-editstate" *ngIf="editLoading" role="status">
+      <i class="fa-solid fa-spinner fa-spin"></i>
+      <span>Loading the saved profile and its option lists…</span>
+    </div>
+    <div class="mp-unsaved mp-editstate is-error" *ngIf="!editLoading && editLoadError" role="alert">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span>{{ editLoadError }}</span>
+      <button type="button" class="pb-btn mp-btn-ghost" (click)="retryEditData()">Try again</button>
+    </div>
+    <div class="mp-unsaved" *ngIf="hasUnsavedChanges()" role="status">
+      <i class="fa-solid fa-pen-to-square"></i>
+      <span>Unsaved changes in <b>{{ unsavedSections.join(', ') }}</b>. Use <b>Save</b> in each section, or discard them.</span>
+      <button type="button" class="pb-btn mp-btn-ghost" (click)="discardChanges()">Discard changes</button>
+    </div>
+    <nav class="mp-enav" aria-label="Jump to a section">
+      <button type="button" *ngFor="let n of editNav" (click)="jumpTo(n.id)" [class.is-todo]="n.key && sectionDone(n.key) === false"
+        [class.is-dirty]="n.form?.dirty">
+        <i [class]="n.icon"></i>{{ n.label }}
+      </button>
+    </nav>
+    <!-- the forms show only once they hold the saved profile (a reload after saving keeps them visible) -->
+    <div class="row gutters-sm" [hidden]="editLoading && !userAllData">
+      <div class="col-xl-7">
+
+        <div class="card mb-3 mp-ecard" id="edit-account">
+          <div class="card-body">
+            <header class="mp-ehead">
+              <span class="mp-ehead__icon"><i class="fa-solid fa-id-badge"></i></span>
+              <div class="mp-ehead__text">
+                <h2>Profile Details</h2>
+                <small>Member ID and login details</small>
+              </div>
+            </header>
+            <div>
+              <form [formGroup]="profileDetailsForm">
+                <fieldset [disabled]="true">
+                  <div class="row">
+                    <div class="form-group col-md-6">
+                      <mat-form-field isReadonly appearance="outline" class="flex-fill w-100">
+                        <mat-label>Profile ID</mat-label>
+                        <input formControlName="profile_id" matInput placeholder="Profile ID" />
+                      </mat-form-field>
+                    </div>
+                    <div class="form-group col-md-6">
+                      <mat-form-field appearance="outline" class="flex-fill w-100">
+                        <mat-label>Profile Name</mat-label>
+                        <input formControlName="profile_name" matInput placeholder="Profile Name" />
+                      </mat-form-field>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="form-group col-md-6">
+                      <mat-form-field isReadonly appearance="outline" class="flex-fill w-100">
+                        <mat-label>Profile Email</mat-label>
+                        <input formControlName="profile_email" matInput placeholder="Profile Email" />
+                      </mat-form-field>
+                    </div>
+                    <div class="form-group col-md-6">
+                      <mat-form-field appearance="outline" class="flex-fill w-100">
+                        <mat-label>Profile Phone</mat-label>
+                        <input formControlName="profile_phone" matInput placeholder="Profile Phone" />
+                      </mat-form-field>
+                    </div>
+                  </div>
+                </fieldset>
+              </form>
+              <div class="row mt-2">
+                <div class="col-sm-12">
+                  <p class="mp-ehint"><i class="fa-solid fa-circle-info"></i><span>Email and phone are the member's login IDs. Change them with <b>Update Phone / Email</b>, which checks that no other member uses them.</span></p>
+                  <button mat-raised-button color="accent" type="button" (click)="check()" class="me-2">
+                    <i class="fa-solid fa-at"></i> Update Phone / Email
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-3 mp-ecard" id="edit-basic">
+          <div class="card-body">
+            <header class="mp-ehead">
+              <span class="mp-ehead__icon"><i class="fa-solid fa-user"></i></span>
+              <div class="mp-ehead__text">
+                <h2>Basic Details</h2>
+                <small>Name, gender, birth date and marital status</small>
+              </div>
+              <span class="mp-ehead__state" *ngIf="sectionDone('basic') !== null" [class.is-done]="sectionDone('basic')">
+                <i class="fa-solid" [ngClass]="sectionDone('basic') ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+                {{ sectionDone('basic') ? 'Complete' : 'Incomplete' }}
+              </span>
+            </header>
+            <div>
+              <form [formGroup]="basicDetailsForm" data-section="basic" (ngSubmit)="updatebasicDetailsForm()">
+                <div class="row">
+                  <div class="form-group col-md-6">
+                    <mat-form-field appearance="outline" class="flex-fill w-100">
+                      <mat-label>First Name</mat-label>
+                      <input formControlName="user_fname" matInput placeholder="First Name" maxlength="50" />
+                      <mat-error *ngIf="basicDetailsForm.get('user_fname')?.hasError('required')">First name is required.</mat-error>
+                      <mat-error *ngIf="basicDetailsForm.get('user_fname')?.hasError('pattern')">Letters, spaces, dot, apostrophe and hyphen only.</mat-error>
+                    </mat-form-field>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <mat-form-field appearance="outline" class="flex-fill w-100">
+                      <mat-label>Last Name</mat-label>
+                      <input formControlName="user_lname" matInput placeholder="Last Name" maxlength="50" />
+                      <mat-error *ngIf="basicDetailsForm.get('user_lname')?.hasError('required')">Last name is required.</mat-error>
+                      <mat-error *ngIf="basicDetailsForm.get('user_lname')?.hasError('pattern')">Letters, spaces, dot, apostrophe and hyphen only.</mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-3 text-muted fw-bold">Gender</label>
+                    <p-dropdown [options]="genderOptions" [showClear]="true" placeholder="Gender"
+                      [style]="{ width: '100%' }" formControlName="user_gender">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            basicDetailsForm.value.user_gender || ""
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-gender pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ gender }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <small class="mp-field-error" *ngIf="basicDetailsForm.get('user_gender')?.invalid && basicDetailsForm.get('user_gender')?.touched">Gender is required.</small>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-3 text-muted fw-bold">Profile Created By</label>
+                    <p-dropdown [options]="profileOptions" formControlName="user_profileType" [showClear]="true"
+                      placeholder="Profile Created By" [style]="{ width: '100%' }">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            basicDetailsForm.value.user_profileType || ""
+
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-user_profileType pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ user_profileType }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-3 text-muted fw-bold">Marital Status</label>
+                    <p-dropdown [options]="maritalOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="true" placeholder="Marital Status" [style]="{ width: '100%' }"
+                      formControlName="user_marital_status" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            this.basicDetailsForm.value
+                            .user_marital_status | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-marital pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ marital | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <small class="mp-field-error" *ngIf="basicDetailsForm.get('user_marital_status')?.invalid && basicDetailsForm.get('user_marital_status')?.touched">Marital status is required.</small>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-3 text-muted fw-bold">Mother Tongue</label>
+                    <p-dropdown [options]="motherTounghOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="true" placeholder="Mother Tongue" [style]="{ width: '100%' }"
+                      formControlName="user_mother_toungh" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="">
+                          <div>
+                            {{
+                            basicDetailsForm.value.user_mother_toungh
+                            | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+
+                      <ng-template let-motherToungh pTemplate="item">
+                        <div class="">
+                          <div>{{ motherToungh.name }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="form-group col-md-6">
+                    <div class="d-flex align-items-center">
+                      <mat-form-field appearance="outline" class="flex-fill w-100 m-0">
+                        <mat-label>D.O.B</mat-label>
+                        <input matInput [matDatepicker]="picker" formControlName="user_dob" />
+                      <mat-error *ngIf="basicDetailsForm.get('user_dob')?.hasError('required')">Date of birth is required.</mat-error>
+                      </mat-form-field>
+
+                      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                      <mat-datepicker #picker></mat-datepicker>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="form-group col-md-6">
+                    <label class="mb-3 text-muted fw-bold">WhatsApp Country Code</label>
+                    <p-dropdown [options]="countrycode" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="true" placeholder="whats app country code" [style]="{ width: '100%' }"
+                      formControlName="whats_app_c_code" optionValue="value">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            this.basicDetailsForm.value
+                            .whats_app_c_code | formatannual:countrycode
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-marital pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ marital.name }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="form-group col-md-6">
+                    <mat-form-field appearance="outline" class="flex-fill w-100">
+                      <mat-label>WhatsApp Number</mat-label>
+                      <input formControlName="user_whatsapp_no" matInput type="tel" inputmode="numeric" maxlength="15" placeholder="WhatsApp number" />
+                      <mat-error *ngIf="basicDetailsForm.get('user_whatsapp_no')?.hasError('pattern')">Digits only, 6 to 15 digits.</mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+              </form>
+              <div class="row mt-2">
+                <div class="col-sm-12">
+                  <button mat-raised-button color="accent" type="button" class="me-2" (click)="updatebasicDetailsForm()" [disabled]="busy['basic']">
+                    <i class="fa-solid" [ngClass]="busy['basic'] ? 'fa-spinner fa-spin' : 'fa-floppy-disk'"></i>
+                    {{ busy['basic'] ? 'Saving…' : 'Save' }}
+                  </button>
+                  <span class="mp-dirty" *ngIf="basicDetailsForm.dirty && !busy['basic']">Unsaved changes</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="card mb-3 mp-ecard" id="edit-religion">
+          <div class="card-body">
+            <header class="mp-ehead">
+              <span class="mp-ehead__icon"><i class="fa-solid fa-om"></i></span>
+              <div class="mp-ehead__text">
+                <h2>Religion Information</h2>
+                <small>Religion, caste and sub-caste</small>
+              </div>
+              <span class="mp-ehead__state" *ngIf="sectionDone('religion') !== null" [class.is-done]="sectionDone('religion')">
+                <i class="fa-solid" [ngClass]="sectionDone('religion') ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+                {{ sectionDone('religion') ? 'Complete' : 'Incomplete' }}
+              </span>
+            </header>
+            <div>
+              <form [formGroup]="user_religionDetailsForm" data-section="religion" (ngSubmit)="religionDetailsForm()">
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-3 text-muted fw-bold">Religion</label>
+                    <p-dropdown [options]="religionOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="true" placeholder="Religion" [style]="{ width: '100%' }"
+                      formControlName="user_religion" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            this.user_religionDetailsForm.value
+                            .user_religion | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-religion pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ religion | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <small class="mp-field-error" *ngIf="user_religionDetailsForm.get('user_religion')?.invalid && user_religionDetailsForm.get('user_religion')?.touched">Religion is required.</small>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-3 text-muted fw-bold">Caste</label>
+                    <p-dropdown [options]="religionCasteOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="true" placeholder="Caste" [style]="{ width: '100%' }" formControlName="user_caste"
+                      optionValue="name" (onChange)="onCasteChange()">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{ user_religionDetailsForm.value.user_caste | formatdropdown}}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-subcaste pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ subcaste | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-12">
+                    <label class="mb-3 text-muted fw-bold">Sub Caste</label>
+                    <p-dropdown [options]="religionSubcasteOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="true" placeholder="Sub Caste" [style]="{ width: '100%' }"
+                      formControlName="user_subcaste" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            this.user_religionDetailsForm.value
+                            .user_subcaste | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-subcaste pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ subcaste | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                  </div>
+                </div>
+              </form>
+              <div class="row mt-2">
+                <div class="col-sm-12">
+                  <button mat-raised-button color="accent" type="button" class="me-2" (click)="religionDetailsForm()" [disabled]="busy['religion']">
+                    <i class="fa-solid" [ngClass]="busy['religion'] ? 'fa-spinner fa-spin' : 'fa-floppy-disk'"></i>
+                    {{ busy['religion'] ? 'Saving…' : 'Save' }}
+                  </button>
+                  <span class="mp-dirty" *ngIf="user_religionDetailsForm.dirty && !busy['religion']">Unsaved changes</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-3 mp-ecard" id="edit-horoscope">
+          <div class="card-body">
+            <header class="mp-ehead">
+              <span class="mp-ehead__icon"><i class="fa-solid fa-scroll"></i></span>
+              <div class="mp-ehead__text">
+                <h2>Horoscope Details</h2>
+                <small>Birth time, place, gotra, zodiac and nakshatra</small>
+              </div>
+              <span class="mp-ehead__state" *ngIf="sectionDone('horoscope') !== null" [class.is-done]="sectionDone('horoscope')">
+                <i class="fa-solid" [ngClass]="sectionDone('horoscope') ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+                {{ sectionDone('horoscope') ? 'Complete' : 'Incomplete' }}
+              </span>
+            </header>
+            <div>
+
+              <form [formGroup]="horoscopeForm" data-section="horoscope" (ngSubmit)="horoscopeForm_submit()">
+                <div class="row mb-4">
+                  <label class="mb-3  fw-bold text-danger">Horoscope</label>
+                  <mat-radio-group aria-label="Select an option" formControlName="user_horoscope">
+                    <mat-radio-button *ngFor="let c of horoscopeChoices" [value]="c">{{ c }}</mat-radio-button>
+                  </mat-radio-group>
+                </div>
+
+                <ng-container *ngIf="this.horoscopeForm.value.user_horoscope=='Yes'">
+                  <div class="row mb-4">
+                    <label class="mb-3  fw-bold text-danger">Mangalik </label>
+                    <mat-radio-group aria-label="Select an option" formControlName="user_mangalik">
+                      <mat-radio-button *ngFor="let c of mangalikChoices" [value]="c">{{ c }}</mat-radio-button>
+                    </mat-radio-group>
+                  </div>
+                  <div class="row mb-3">
+                    <div class="form-group col-md-6">
+                      <label class="mb-1">Rashi</label>
+                      <p-dropdown [options]="zodiacsOptions" [filter]="true" filterBy="name" [showClear]="true"
+                        placeholder="Rashi" [style]="{ width: '100%' }" formControlName="user_zodiacs"
+                        optionLabel="display" optionValue="name">
+                        <ng-template pTemplate="selectedItem">
+                          <div class="country-item country-item-value">
+                            <div>
+                              {{
+                              this.horoscopeForm.value
+                              .user_zodiacs
+                              }}
+                            </div>
+                          </div>
+                        </ng-template>
+                        <ng-template let-item pTemplate="item">
+                          <div class="country-item">
+                            <div>{{ item?.display }}</div>
+                          </div>
+                        </ng-template>
+                      </p-dropdown>
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label class="mb-1">Nakhyatra
+                      </label>
+                      <p-dropdown [options]="nakhyatraOption" optionLabel="name" [filter]="true" filterBy="name"
+                        [showClear]="true" placeholder="Nakhyatra" [style]="{ width: '100%' }"
+                        formControlName="user_nakhyatra" optionValue="name">
+                        <ng-template pTemplate="selectedItem">
+                          <div class="country-item country-item-value">
+                            <div>
+                              {{ horoscopeForm.value.user_nakhyatra | formatdropdown}}
+                            </div>
+                          </div>
+                        </ng-template>
+                        <ng-template let-item pTemplate="item">
+                          <div class="country-item">
+                            <div>{{ item | formatdropdown }}</div>
+                          </div>
+                        </ng-template>
+                      </p-dropdown>
+                    </div>
+                  </div>
+                  <div class="row mb-3">
+                    <div class="form-group col-md-12">
+                      <label class="mb-1">Gotra
+                      </label>
+                      <p-dropdown [options]="gotraOption" optionLabel="name" [filter]="true" filterBy="name"
+                        [showClear]="true" placeholder="Gotra" [style]="{ width: '100%' }" formControlName="user_gotra"
+                        optionValue="name">
+                        <ng-template pTemplate="selectedItem">
+                          <div class="country-item country-item-value">
+                            <div>
+                              {{
+                              this.horoscopeForm.value
+                              .user_gotra | formatdropdown
+                              }}
+                            </div>
+                          </div>
+                        </ng-template>
+                        <ng-template let-item pTemplate="item">
+                          <div class="country-item">
+                            <div>{{ item | formatdropdown }}</div>
+                          </div>
+                        </ng-template>
+                      </p-dropdown>
+                    </div>
+                  </div>
+                  <div class="row mb-3">
+                    <label class="mb-1">Birth Of Time
+                    </label>
+                    <mat-form-field appearance="outline" class="flex-fill w-100">
+
+                      <input type="time" formControlName="user_dateoftime" matInput placeholder="Date Of Place" />
+                    </mat-form-field>
+                    <!-- <input type="time" class="form-control" formControlName="user_dateoftime" id="Time of Birth"
+                      aria-describedby="Time of Birth" placeholder="Time of Birth"> -->
+                  </div>
+                  <div class="row mb-3">
+                    <label class="mb-1">Birth Of Place
+                    </label>
+                    <mat-form-field appearance="outline" class="flex-fill w-100">
+
+                      <input formControlName="user_dateofplace" matInput placeholder="Date Of Place" />
+                    </mat-form-field>
+                  </div>
+                </ng-container>
+              </form>
+              <div class="row mt-2">
+                <div class="col-sm-12">
+                  <button mat-raised-button color="accent" type="button" class="me-2" (click)="horoscopeForm_submit()" [disabled]="busy['horoscope']">
+                    <i class="fa-solid" [ngClass]="busy['horoscope'] ? 'fa-spinner fa-spin' : 'fa-floppy-disk'"></i>
+                    {{ busy['horoscope'] ? 'Saving…' : 'Save' }}
+                  </button>
+                  <span class="mp-dirty" *ngIf="horoscopeForm.dirty && !busy['horoscope']">Unsaved changes</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-3 mp-ecard" id="edit-education">
+          <div class="card-body">
+            <header class="mp-ehead">
+              <span class="mp-ehead__icon"><i class="fa-solid fa-graduation-cap"></i></span>
+              <div class="mp-ehead__text">
+                <h2>Education & Occupation Details</h2>
+                <small>Qualification, work and annual income</small>
+              </div>
+              <span class="mp-ehead__state" *ngIf="sectionDone('education') !== null" [class.is-done]="sectionDone('education')">
+                <i class="fa-solid" [ngClass]="sectionDone('education') ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+                {{ sectionDone('education') ? 'Complete' : 'Incomplete' }}
+              </span>
+            </header>
+            <div>
+              <form [formGroup]="education_occupationDetailsForm" data-section="education" (ngSubmit)="updateEducation_ocupation()">
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Highest Education</label>
+                    <p-dropdown [options]="aducationalOptions1" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Highest Education" [style]="{ width: '100%' }"
+                      formControlName="user_highest_education" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            education_occupationDetailsForm.value
+                            .user_highest_education | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-education pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ education | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="education_occupationDetailsForm.controls['user_highest_education']?.invalid && education_occupationDetailsForm.controls['user_highest_education']?.touched">
+                      Highest Education required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Additional Degree</label>
+                    <p-dropdown [options]="aducationalOptions2" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Additional Degree" [style]="{ width: '100%' }"
+                      formControlName="user_additional_education" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            education_occupationDetailsForm.value
+                            .user_additional_education | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-education pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ education | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="education_occupationDetailsForm.controls['user_additional_education']?.invalid && education_occupationDetailsForm.controls['user_additional_education']?.touched">
+                      Additional Degree required.
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Occupation</label>
+                    <p-dropdown [options]="ocupationOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Occupation" [style]="{ width: '100%' }"
+                      formControlName="user_occupation" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            education_occupationDetailsForm.value
+                            .user_occupation | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-ocupation pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ ocupation | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="education_occupationDetailsForm.controls['user_occupation']?.invalid && education_occupationDetailsForm.controls['user_occupation']?.touched">
+                      Occupation required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Employed In</label>
+                    <p-dropdown [options]="employeeInOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Employed In" [style]="{ width: '100%' }"
+                      formControlName="user_employed_In" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            education_occupationDetailsForm.value
+                            .user_employed_In | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-employeeIn pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ employeeIn | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="education_occupationDetailsForm.controls['user_employed_In']?.invalid && education_occupationDetailsForm.controls['user_employed_In']?.touched">
+                      Employed In required.
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Designation</label>
+                    <p-dropdown [options]="degOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Designation" [style]="{ width: '100%' }"
+                      formControlName="user_deg" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            education_occupationDetailsForm.value
+                            .user_deg | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-Designation pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ Designation | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="education_occupationDetailsForm.controls['user_deg']?.invalid && education_occupationDetailsForm.controls['user_deg']?.touched">
+                      Designation required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Details of Occupation
+                      <!-- job / business -->
+                    </label>
+                    <mat-form-field appearance="outline" class="flex-fill w-100">
+                      <input formControlName="user_occupation_details" matInput
+                        placeholder="Details of job / business " />
+                    </mat-form-field>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="education_occupationDetailsForm.controls['user_occupation_details']?.invalid && education_occupationDetailsForm.controls['user_occupation_details']?.touched">
+                      Details of Occupation required.
+                    </div>
+                  </div>
+
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Job / business location
+                    </label>
+                    <mat-form-field appearance="outline" class="flex-fill w-100">
+                      <input formControlName="user_occupation_location" matInput
+                        placeholder="Like Country,state,city" />
+                    </mat-form-field>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="education_occupationDetailsForm.controls['user_occupation_location']?.invalid && education_occupationDetailsForm.controls['user_occupation_location']?.touched">
+                      Details of Occupation required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Annual Income</label>
+                    <p-dropdown [options]="anualIncomeOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Annual Income" [style]="{ width: '100%' }"
+                      formControlName="user_anual_income" optionValue="value">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{ education_occupationDetailsForm.value.user_anual_income | formatannual:anualIncomeOptions
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-anualincome pTemplate="item">
+                        <div class="country-item">
+                          <div>
+                            {{ anualincome.name }}
+                          </div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="education_occupationDetailsForm.controls['user_anual_income']?.invalid && education_occupationDetailsForm.controls['user_anual_income']?.touched">
+                      Annual Income required.
+                    </div>
+                  </div>
+                </div>
+              </form>
+              <div class="row mt-2">
+                <div class="col-sm-12">
+                  <button mat-raised-button color="accent" type="button" class="me-2" (click)="updateEducation_ocupation()" [disabled]="busy['education']">
+                    <i class="fa-solid" [ngClass]="busy['education'] ? 'fa-spinner fa-spin' : 'fa-floppy-disk'"></i>
+                    {{ busy['education'] ? 'Saving…' : 'Save' }}
+                  </button>
+                  <span class="mp-dirty" *ngIf="education_occupationDetailsForm.dirty && !busy['education']">Unsaved changes</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="card mb-3 mp-ecard" id="edit-family">
+          <div class="card-body">
+            <header class="mp-ehead">
+              <span class="mp-ehead__icon"><i class="fa-solid fa-people-roof"></i></span>
+              <div class="mp-ehead__text">
+                <h2>Family Details</h2>
+                <small>Parents, siblings and family background</small>
+              </div>
+              <span class="mp-ehead__state" *ngIf="sectionDone('family') !== null" [class.is-done]="sectionDone('family')">
+                <i class="fa-solid" [ngClass]="sectionDone('family') ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+                {{ sectionDone('family') ? 'Complete' : 'Incomplete' }}
+              </span>
+            </header>
+            <div>
+              <form [formGroup]="userFamilyDetailsForm" data-section="family" (ngSubmit)="updatefamilyDetailsForm()">
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Family Type</label>
+                    <p-dropdown [options]="familytypeOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Family Type" optionValue="name" [style]="{ width: '100%' }"
+                      formControlName="user_family_type">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            userFamilyDetailsForm.value.user_family_type
+
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-familytype pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ familytype.name }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="userFamilyDetailsForm.controls['user_family_type']?.invalid && userFamilyDetailsForm.controls['user_family_type']?.touched">
+                      Family Type required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Family value</label>
+                    <p-dropdown [options]="familyvalueOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Family value" optionValue="name" [style]="{ width: '100%' }"
+                      formControlName="user_family_value">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            userFamilyDetailsForm.value.user_family_value
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-familyvalue pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ familyvalue.name }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="userFamilyDetailsForm.controls['user_family_value']?.invalid && userFamilyDetailsForm.controls['user_family_value']?.touched">
+                      Family value required.
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Family Status</label>
+                    <p-dropdown [options]="familystatusOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Family Status" formControlName="user_family_status"
+                      [style]="{ width: '100%' }" optionValue="value">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            userFamilyDetailsForm.value.user_family_status | formatannual:familystatusOptions
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-familystatus pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ familystatus.name }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="userFamilyDetailsForm.controls['user_family_status']?.invalid && userFamilyDetailsForm.controls['user_family_status']?.touched">
+                      Family Status required.
+                    </div>
+                  </div>
+
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Father Name</label>
+                    <mat-form-field appearance="outline" class="flex-fill w-100">
+                      <input formControlName="user_father_name" matInput placeholder="Father Name" />
+                    </mat-form-field>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="userFamilyDetailsForm.controls['user_father_name']?.invalid && userFamilyDetailsForm.controls['user_father_name']?.touched">
+                      Father Name required.
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Fathers Occupation</label>
+                    <p-dropdown [options]="fathersoc" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Fathers Occupation" formControlName="user_father_occupation"
+                      [style]="{ width: '100%' }" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            userFamilyDetailsForm.value.user_father_occupation | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-fatheroc pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ fatheroc.name }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="userFamilyDetailsForm.controls['user_father_occupation']?.invalid && userFamilyDetailsForm.controls['user_father_occupation']?.touched">
+                      Fathers Occupation required.
+                    </div>
+                    <!-- <input formControlName="user_father_occupation" matInput placeholder="Fathers Occupation" /> -->
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Mother Name</label>
+                    <mat-form-field appearance="outline" class="flex-fill w-100">
+                      <input formControlName="user_mother_name" matInput placeholder="Mother Name" />
+                    </mat-form-field>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="userFamilyDetailsForm.controls['user_mother_name']?.invalid && userFamilyDetailsForm.controls['user_mother_name']?.touched">
+                      Mother Name required.
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Mothers Occupation</label>
+                    <p-dropdown [options]="mothersac" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Mothers Occupation" formControlName="user_mothers_occupation"
+                      [style]="{ width: '100%' }" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            userFamilyDetailsForm.value.user_mothers_occupation | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-fatheroc pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ fatheroc.name }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="userFamilyDetailsForm.controls['user_mothers_occupation']?.invalid && userFamilyDetailsForm.controls['user_mothers_occupation']?.touched">
+                      Mothers Occupation required.
+                    </div>
+                    <!-- <mat-form-field appearance="outline" class="flex-fill w-100">
+
+                      <input formControlName="user_mothers_occupation" matInput placeholder="Mothers Occupation" />
+                    </mat-form-field> -->
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">No of Unmarried Brothers</label>
+                    <p-dropdown [options]="noofbrothersisterOptins" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="No of Unmarried Brothers"
+                      formControlName="user_no_of_unmarried_brother" [style]="{ width: '100%' }" optionValue="value">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            userFamilyDetailsForm.value
+                            .user_no_of_unmarried_brother +
+                            " Unmarried Brothers"
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-no pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ no.name + " Unmarried Brothers" }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="userFamilyDetailsForm.controls['user_no_of_unmarried_brother']?.invalid && userFamilyDetailsForm.controls['user_no_of_unmarried_brother']?.touched">
+                      No of Unmarried Brothers required.
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">No of Married Brothers</label>
+                    <p-dropdown [options]="noofbrothersisterOptins" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="No of Married
+                                            Brothers" [style]="{ width: '100%' }"
+                      formControlName="user_no_of_married_brother" optionValue="value">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            userFamilyDetailsForm.value
+                            .user_no_of_married_brother +
+                            " Married Brothers"
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-no pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ no.name + " Married Brothers" }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="userFamilyDetailsForm.controls['user_no_of_married_brother']?.invalid && userFamilyDetailsForm.controls['user_no_of_married_brother']?.touched">
+                      No of Married Brothers required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">No of Unmarried Sisters</label>
+                    <p-dropdown [options]="noofbrothersisterOptins" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="No of Unmarried Sisters" [style]="{ width: '100%' }"
+                      formControlName="user_no_of_unmarried_sister" optionValue="value">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            userFamilyDetailsForm.value
+                            .user_no_of_unmarried_sister | formatannual:noofbrothersisterOptins }} {{" Unmarried Sisters"}}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-no pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ no.name + " Unmarried Sisters" }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="userFamilyDetailsForm.controls['user_no_of_unmarried_sister']?.invalid && userFamilyDetailsForm.controls['user_no_of_unmarried_sister']?.touched">
+                      No of Unmarried Sisters required.
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">No of Married Sisters</label>
+                    <p-dropdown [options]="noofbrothersisterOptins" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="No of Married
+                                            Sisters" [style]="{ width: '100%' }"
+                      formControlName="user_no_of_married_sister" optionValue="value">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            userFamilyDetailsForm.value
+                            .user_no_of_married_sister | formatannual:noofbrothersisterOptins }}{{" Married Sisters" }}
+
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-no pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ no.name + " Married Sisters" }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="userFamilyDetailsForm.controls['user_no_of_married_sister']?.invalid && userFamilyDetailsForm.controls['user_no_of_married_sister']?.touched">
+                      No of Married Sisters required.
+                    </div>
+                  </div>
+                </div>
+              </form>
+              <div class="row mt-2">
+                <div class="col-sm-12">
+                  <button mat-raised-button color="accent" type="button" class="me-2" (click)="updatefamilyDetailsForm()" [disabled]="busy['family']">
+                    <i class="fa-solid" [ngClass]="busy['family'] ? 'fa-spinner fa-spin' : 'fa-floppy-disk'"></i>
+                    {{ busy['family'] ? 'Saving…' : 'Save' }}
+                  </button>
+                  <span class="mp-dirty" *ngIf="userFamilyDetailsForm.dirty && !busy['family']">Unsaved changes</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="card mb-3 mp-ecard" id="edit-location">
+          <div class="card-body">
+            <header class="mp-ehead">
+              <span class="mp-ehead__icon"><i class="fa-solid fa-location-dot"></i></span>
+              <div class="mp-ehead__text">
+                <h2>Location</h2>
+                <small>Current and permanent address</small>
+              </div>
+              <span class="mp-ehead__state" *ngIf="sectionDone('location') !== null" [class.is-done]="sectionDone('location')">
+                <i class="fa-solid" [ngClass]="sectionDone('location') ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+                {{ sectionDone('location') ? 'Complete' : 'Incomplete' }}
+              </span>
+            </header>
+            <div>
+              <!-- <form [formGroup]="locationDetailsForm">
+                <div class="row mb-3">
+                  <label class="mb-3 text-muted fw-bold">Current Address</label>
+
+                  <mat-form-field appearance="outline" class="flex-fill w-100">
+                    <mat-label>Current Address</mat-label>
+                    <textarea formControlName="user_Address" matInput cols="30" rows="10"></textarea>
+                  </mat-form-field>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-3 text-muted fw-bold">Country Living In</label>
+                    <p-dropdown (onChange)="getstatefilter(locationDetailsForm.value.user_country)"
+                      (onClear)="getstatefilter(locationDetailsForm.value.user_country)" [options]="countryOption"
+                      optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+                      placeholder="Country Living In" [style]="{ width: '100%' }" formControlName="user_country"
+                      optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            locationDetailsForm.value.user_country
+                            | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-country pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ country | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-3 text-muted fw-bold">
+                      State Living In</label>
+                    <p-dropdown (onChange)="getcityfilter(locationDetailsForm.value.user_state)"
+                      (onClear)="getcityfilter(locationDetailsForm.value.user_state)" [options]="stateOption"
+                      optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+                      placeholder="State Living In" [style]="{ width: '100%' }" formControlName="user_state"
+                      optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            locationDetailsForm.value.user_state
+                            | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-state pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ state | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-3 text-muted fw-bold">City Living In</label>
+                    <p-dropdown [options]="cityOption" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="true" placeholder="City Living in" [style]="{ width: '100%' }"
+                      formControlName="user_city" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            locationDetailsForm.value.user_city
+                            | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-city pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ city | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                  </div>
+                </div>
+                <div class="row mb-4">
+                  <label class="mb-3  fw-bold text-danger">Is Your Current Address Same With
+                    Parmanent Address</label>
+                  <mat-radio-group aria-label="Select an option"
+                    formControlName="user_current_and_permanent_address_same" (change)="onchangeAddress()">
+                    <mat-radio-button value="Yes">Yes</mat-radio-button>
+                    <mat-radio-button value="No">No</mat-radio-button>
+                  </mat-radio-group>
+                </div>
+
+                <div class="mb-3">
+                  <div class="d-flex">
+                    <h2 class="fw-bold fs-4 text-muted">
+                      Permanent Address
+                    </h2>
+                    <ng-container *ngIf="locationDetailsForm.valid">
+                      <span class="ms-2"><img src="/assets/img/icons/checkmark.png" alt="checkmark.png" srcset=""
+                          width="25px" height="25px" /></span>
+                    </ng-container>
+                    <ng-container *ngIf="!locationDetailsForm.valid">
+                      <span class="ms-2"><img src="/assets/img/icons/notdone.png" alt="notdone.png" srcset=""
+                          width="25px" height="25px" /></span>
+                    </ng-container>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <mat-progress-bar mode="determinate" color="accent"
+                    [value]="locationDetailsForm.valid ? 100 : 0"></mat-progress-bar>
+                </div>
+                <div>
+                  <div class="row mb-3">
+                    <label class="mb-3 text-muted fw-bold">Permanent Address</label>
+                    <mat-form-field appearance="outline" class="flex-fill w-100">
+                      <mat-label>Permanent Address</mat-label>
+                      <textarea formControlName="user_Permanent_Address" matInput cols="30" rows="10"></textarea>
+                    </mat-form-field>
+                  </div>
+                  <div class="row mb-3">
+                    <div class="form-group col-md-6">
+                      <label class="mb-3 text-muted fw-bold">Country</label>
+                      <p-dropdown [options]="countryOption" optionLabel="name" [filter]="true" filterBy="name"
+                        [showClear]="true" placeholder="Country" [style]="{ width: '100%' }"
+                        formControlName="user_Permanent_country" optionValue="name">
+                        <ng-template pTemplate="selectedItem">
+                          <div class="country-item country-item-value">
+                            <div>
+                              {{
+                              locationDetailsForm.value
+                              .user_Permanent_country | formatdropdown
+                              }}
+                            </div>
+                          </div>
+                        </ng-template>
+                        <ng-template let-country pTemplate="item">
+                          <div class="country-item">
+                            <div>{{ country | formatdropdown }}</div>
+                          </div>
+                        </ng-template>
+                      </p-dropdown>
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label class="mb-3 text-muted fw-bold">
+                        State</label>
+                      <p-dropdown [options]="stateOption" optionLabel="name" [filter]="true" filterBy="name"
+                        [showClear]="true" placeholder="State" [style]="{ width: '100%' }"
+                        formControlName="user_Permanent_state" optionValue="name">
+                        <ng-template pTemplate="selectedItem">
+                          <div class="country-item country-item-value">
+                            <div>
+                              {{
+                              locationDetailsForm.value
+                              .user_Permanent_state | formatdropdown
+                              }}
+                            </div>
+                          </div>
+                        </ng-template>
+                        <ng-template let-state pTemplate="item">
+                          <div class="country-item">
+                            <div>{{ state | formatdropdown }}</div>
+                          </div>
+                        </ng-template>
+                      </p-dropdown>
+                    </div>
+                  </div>
+                  <div class="row mb-3">
+                    <div class="form-group col-md-6">
+                      <label class="mb-3 text-muted fw-bold">City</label>
+                      <p-dropdown [options]="cityOption" optionLabel="name" [filter]="true" filterBy="name"
+                        [showClear]="true" placeholder="City" [style]="{ width: '100%' }"
+                        formControlName="user_Permanent_city" optionValue="name">
+                        <ng-template pTemplate="selectedItem">
+                          <div class="country-item country-item-value">
+                            <div>
+                              {{
+                              locationDetailsForm.value
+                              .user_Permanent_city | formatdropdown
+                              }}
+                            </div>
+                          </div>
+                        </ng-template>
+                        <ng-template let-city pTemplate="item">
+                          <div class="country-item">
+                            <div>{{ city | formatdropdown }}</div>
+                          </div>
+                        </ng-template>
+                      </p-dropdown>
+                    </div>
+                  </div>
+                </div>
+              </form> -->
+              <form [formGroup]="locationDetailsForm" data-section="location" (ngSubmit)="updateLocationForm()">
+                <div class="row mb-3">
+                  <label class="mb-1">Current Address</label>
+
+                  <mat-form-field appearance="outline" class="flex-fill w-100">
+
+                    <textarea formControlName="user_Address" matInput cols="30" rows="10"></textarea>
+                  </mat-form-field>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Country Living In</label>
+                    <p-dropdown [options]="countryOption" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="true" placeholder="Country Living In" [style]="{ width: '100%' }"
+                      formControlName="user_country" optionValue="name"
+                      (onChange)="onCountryChange()">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            locationDetailsForm.value.user_country
+                            | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-country pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ country | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">
+                      State Living In</label>
+                    <p-dropdown (onChange)="onStateChange()" [options]="stateOption"
+                      optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+                      placeholder="State Living In" [style]="{ width: '100%' }" formControlName="user_state"
+                      optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            locationDetailsForm.value.user_state
+                            | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-state pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ state | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">City Living In</label>
+                    <p-dropdown [options]="cityOption" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="true" placeholder="City Living in" [style]="{ width: '100%' }"
+                      formControlName="user_city" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            locationDetailsForm.value.user_city
+                            | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-city pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ city | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                  </div>
+                </div>
+                <div class="row mb-4">
+                  <label class="mb-3  fw-bold text-danger">Is Your Current Address Same With
+                    Parmanent Address</label>
+                  <mat-radio-group aria-label="Select an option"
+                    formControlName="user_current_and_permanent_address_same" (change)="onchangeAddress()">
+                    <mat-radio-button value="Yes">Yes</mat-radio-button>
+                    <mat-radio-button value="No">No</mat-radio-button>
+                  </mat-radio-group>
+                </div>
+
+                <div class="mb-3">
+                  <div class="d-flex">
+                    <h3 class="mp-esub"><i class="fa-solid fa-house"></i>Permanent Address</h3>
+                    <ng-container *ngIf="locationDetailsForm.valid">
+                      <span class="ms-2"><img src="/assets/img/icons/checkmark.png" alt="checkmark.png" srcset=""
+                          width="25px" height="25px" /></span>
+                    </ng-container>
+                    <ng-container *ngIf="!locationDetailsForm.valid">
+                      <span class="ms-2"><img src="/assets/img/icons/notdone.png" alt="notdone.png" srcset=""
+                          width="25px" height="25px" /></span>
+                    </ng-container>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <mat-progress-bar mode="determinate" color="accent"
+                    [value]="locationDetailsForm.valid ? 100 : 0"></mat-progress-bar>
+                </div>
+                <div>
+                  <div class="row mb-3">
+                    <label class="mb-1">Permanent Address</label>
+                    <mat-form-field appearance="outline" class="flex-fill w-100">
+
+                      <textarea formControlName="user_Permanent_Address" matInput cols="30" rows="10"></textarea>
+                    </mat-form-field>
+                  </div>
+                  <div class="row mb-3">
+                    <div class="form-group col-md-6">
+                      <label class="mb-1">Country</label>
+                      <p-dropdown [options]="countryOption" optionLabel="name" [filter]="true" filterBy="name"
+                        [showClear]="true" placeholder="Country" [style]="{ width: '100%' }"
+                        formControlName="user_Permanent_country" optionValue="name"
+                        (onChange)="onCountryChange(true)">
+                        <ng-template pTemplate="selectedItem">
+                          <div class="country-item country-item-value">
+                            <div>
+                              {{
+                              locationDetailsForm.value
+                              .user_Permanent_country | formatdropdown
+                              }}
+                            </div>
+                          </div>
+                        </ng-template>
+                        <ng-template let-country pTemplate="item">
+                          <div class="country-item">
+                            <div>{{ country | formatdropdown }}</div>
+                          </div>
+                        </ng-template>
+                      </p-dropdown>
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label class="mb-1">
+                        State</label>
+                      <p-dropdown [options]="stateOption1" optionLabel="name" [filter]="true" filterBy="name"
+                        [showClear]="true" placeholder="State" [style]="{ width: '100%' }"
+                        formControlName="user_Permanent_state" optionValue="name"
+                        (onChange)="onStateChange(true)">
+                        <ng-template pTemplate="selectedItem">
+                          <div class="country-item country-item-value">
+                            <div>
+                              {{
+                              locationDetailsForm.value
+                              .user_Permanent_state | formatdropdown
+                              }}
+                            </div>
+                          </div>
+                        </ng-template>
+                        <ng-template let-state pTemplate="item">
+                          <div class="country-item">
+                            <div>{{ state | formatdropdown }}</div>
+                          </div>
+                        </ng-template>
+                      </p-dropdown>
+                    </div>
+                  </div>
+                  <div class="row mb-3">
+                    <div class="form-group col-md-6">
+                      <label class="mb-1">City</label>
+                      <p-dropdown [options]="cityOption1" optionLabel="name" [filter]="true" filterBy="name"
+                        [showClear]="true" placeholder="City" [style]="{ width: '100%' }"
+                        formControlName="user_Permanent_city" optionValue="name">
+                        <ng-template pTemplate="selectedItem">
+                          <div class="country-item country-item-value">
+                            <div>
+                              {{
+                              locationDetailsForm.value
+                              .user_Permanent_city | formatdropdown
+                              }}
+                            </div>
+                          </div>
+                        </ng-template>
+                        <ng-template let-city pTemplate="item">
+                          <div class="country-item">
+                            <div>{{ city | formatdropdown }}</div>
+                          </div>
+                        </ng-template>
+                      </p-dropdown>
+                    </div>
+                  </div>
+                </div>
+              </form>
+              <div class="row mt-2">
+                <div class="col-sm-12">
+                  <button mat-raised-button color="accent" type="button" class="me-2" (click)="updateLocationForm()" [disabled]="busy['location']">
+                    <i class="fa-solid" [ngClass]="busy['location'] ? 'fa-spinner fa-spin' : 'fa-floppy-disk'"></i>
+                    {{ busy['location'] ? 'Saving…' : 'Save' }}
+                  </button>
+                  <span class="mp-dirty" *ngIf="locationDetailsForm.dirty && !busy['location']">Unsaved changes</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="card mb-3 mp-ecard" id="edit-lifestyle">
+          <div class="card-body">
+            <header class="mp-ehead">
+              <span class="mp-ehead__icon"><i class="fa-solid fa-utensils"></i></span>
+              <div class="mp-ehead__text">
+                <h2>Habits & Hobbies</h2>
+                <small>Diet, smoking, drinking and interests</small>
+              </div>
+              <span class="mp-ehead__state" *ngIf="sectionDone('lifestyle') !== null" [class.is-done]="sectionDone('lifestyle')">
+                <i class="fa-solid" [ngClass]="sectionDone('lifestyle') ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+                {{ sectionDone('lifestyle') ? 'Complete' : 'Incomplete' }}
+              </span>
+            </header>
+            <div>
+              <form [formGroup]="habitHobbiesForm" data-section="lifestyle" (ngSubmit)="diethobbiesForm()">
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Diet</label>
+
+                    <p-dropdown [options]="dietOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Diet" [style]="{ width: '100%' }" formControlName="user_diet"
+                      optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            habitHobbiesForm.value.user_diet
+                            | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-diet pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ diet | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="habitHobbiesForm.controls['user_diet']?.invalid && habitHobbiesForm.controls['user_diet']?.touched">
+                      Diet required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">
+                      Smoking </label>
+                    <p-dropdown [options]="smokingOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Smoking Habits" [style]="{ width: '100%' }"
+                      formControlName="user_smoking" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            habitHobbiesForm.value.user_smoking
+                            | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-item pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ item | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="habitHobbiesForm.controls['user_smoking']?.invalid && habitHobbiesForm.controls['user_smoking']?.touched">
+                      Smoking required.
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Drinking</label>
+                    <p-dropdown [options]="drinkOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Drinking Habits" [style]="{ width: '100%' }"
+                      formControlName="user_drinking" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            habitHobbiesForm.value.user_drinking
+                            | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-item pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ item | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="habitHobbiesForm.controls['user_drinking']?.invalid && habitHobbiesForm.controls['user_drinking']?.touched">
+                      Drinking required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Your Like</label>
+                    <p-dropdown [options]="likeOption" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Your Like" [style]="{ width: '100%' }"
+                      formControlName="user_like" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            habitHobbiesForm.value.user_like
+                            | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-item pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ item | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="habitHobbiesForm.controls['user_like']?.invalid && habitHobbiesForm.controls['user_like']?.touched">
+                      Your Like required.
+                    </div>
+                  </div>
+                </div>
+              </form>
+              <div class="row mt-2">
+                <div class="col-sm-12">
+                  <button mat-raised-button color="accent" type="button" class="me-2" (click)="diethobbiesForm()" [disabled]="busy['lifestyle']">
+                    <i class="fa-solid" [ngClass]="busy['lifestyle'] ? 'fa-spinner fa-spin' : 'fa-floppy-disk'"></i>
+                    {{ busy['lifestyle'] ? 'Saving…' : 'Save' }}
+                  </button>
+                  <span class="mp-dirty" *ngIf="habitHobbiesForm.dirty && !busy['lifestyle']">Unsaved changes</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-3 mp-ecard" id="edit-physical">
+          <div class="card-body">
+            <header class="mp-ehead">
+              <span class="mp-ehead__icon"><i class="fa-solid fa-ruler-vertical"></i></span>
+              <div class="mp-ehead__text">
+                <h2>Physical Attributes</h2>
+                <small>Height, weight, body type and complexion</small>
+              </div>
+              <span class="mp-ehead__state" *ngIf="sectionDone('physical') !== null" [class.is-done]="sectionDone('physical')">
+                <i class="fa-solid" [ngClass]="sectionDone('physical') ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+                {{ sectionDone('physical') ? 'Complete' : 'Incomplete' }}
+              </span>
+            </header>
+            <div>
+              <form [formGroup]="physicalDeatilsForm" data-section="physical" (ngSubmit)="userPhysicaldetalsForm()">
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Height</label>
+
+                    <p-dropdown [options]="heightOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Height" [style]="{ width: '100%' }" formControlName="user_height"
+                      optionValue="value">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            physicalDeatilsForm.value.user_height
+                            | formatannual:heightOptions
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-height pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ height.name }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="physicalDeatilsForm.controls['user_height']?.invalid && physicalDeatilsForm.controls['user_height']?.touched">
+                      Height required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">
+                      Weight (Kg)</label>
+                    <p-dropdown [options]="weightOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Weight" [style]="{ width: '100%' }" formControlName="user_weight"
+                      optionValue="value">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            physicalDeatilsForm.value.user_weight
+                            | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-item pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ item | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="physicalDeatilsForm.controls['user_weight']?.invalid && physicalDeatilsForm.controls['user_weight']?.touched">
+                      Weight required.
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Body Type</label>
+                    <p-dropdown [options]="bodyTpeOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Body Type" [style]="{ width: '100%' }"
+                      formControlName="user_body_type" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            physicalDeatilsForm.value.user_body_type
+                            | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-item pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ item | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="physicalDeatilsForm.controls['user_body_type']?.invalid && physicalDeatilsForm.controls['user_body_type']?.touched">
+                      Body Type required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Colour</label>
+                    <p-dropdown [options]="ComplextionOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Complextion" [style]="{ width: '100%' }"
+                      formControlName="user_complextion" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            physicalDeatilsForm.value.user_complextion
+                            | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-item pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ item | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="physicalDeatilsForm.controls['user_complextion']?.invalid && physicalDeatilsForm.controls['user_complextion']?.touched">
+                      Colour required.
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="form-group col-md-6">
+                    <label class="mb-1">Physical Status</label>
+                    <p-dropdown [options]="physicalStatusOptions" optionLabel="name" [filter]="true" filterBy="name"
+                      [showClear]="false" placeholder="Profile Created By" [style]="{ width: '100%' }"
+                      formControlName="user_physical_status" optionValue="name">
+                      <ng-template pTemplate="selectedItem">
+                        <div class="country-item country-item-value">
+                          <div>
+                            {{
+                            physicalDeatilsForm.value.user_physical_status
+                            | formatdropdown
+                            }}
+                          </div>
+                        </div>
+                      </ng-template>
+                      <ng-template let-item pTemplate="item">
+                        <div class="country-item">
+                          <div>{{ item | formatdropdown }}</div>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                    <div class="text-left text-[red] text-[12px] md:h-[0.8rem] h-[1rem] "
+                      *ngIf="physicalDeatilsForm.controls['user_physical_status']?.invalid && physicalDeatilsForm.controls['user_physical_status']?.touched">
+                      Physical Status required.
+                    </div>
+                  </div>
+                </div>
+              </form>
+              <div class="row mt-2">
+                <div class="col-sm-12">
+                  <button mat-raised-button color="accent" type="button" class="me-2" (click)="userPhysicaldetalsForm()" [disabled]="busy['physical']">
+                    <i class="fa-solid" [ngClass]="busy['physical'] ? 'fa-spinner fa-spin' : 'fa-floppy-disk'"></i>
+                    {{ busy['physical'] ? 'Saving…' : 'Save' }}
+                  </button>
+                  <span class="mp-dirty" *ngIf="physicalDeatilsForm.dirty && !busy['physical']">Unsaved changes</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="card mb-3 mp-ecard" id="edit-about">
+          <div class="card-body">
+            <header class="mp-ehead">
+              <span class="mp-ehead__icon"><i class="fa-regular fa-comment-dots"></i></span>
+              <div class="mp-ehead__text">
+                <h2>About Me</h2>
+                <small>In the member's own words</small>
+              </div>
+              <span class="mp-ehead__state" *ngIf="sectionDone('about') !== null" [class.is-done]="sectionDone('about')">
+                <i class="fa-solid" [ngClass]="sectionDone('about') ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+                {{ sectionDone('about') ? 'Complete' : 'Incomplete' }}
+              </span>
+            </header>
+            <div>
+              <form [formGroup]="userAboutDetailsForm" data-section="about" (ngSubmit)="userAboutFormSubmit()">
+                <div class="row mb-3">
+                  <mat-form-field appearance="outline" class="flex-fill w-100">
+                    <mat-label>About Me</mat-label>
+                    <textarea formControlName="user_about" matInput name="" id="" cols="30" rows="10"></textarea>
+                  </mat-form-field>
+                  <a (click)="generateAboutUs()" class="btn btn-outline-primary mb-2"><i
+                      class="fa-solid fa-wand-magic-sparkles"></i> Auto Generate</a>
+                </div>
+              </form>
+              <div class="row mt-2">
+                <div class="col-sm-12">
+                  <button mat-raised-button color="accent" type="button" class="me-2" (click)="userAboutFormSubmit()" [disabled]="busy['about']">
+                    <i class="fa-solid" [ngClass]="busy['about'] ? 'fa-spinner fa-spin' : 'fa-floppy-disk'"></i>
+                    {{ busy['about'] ? 'Saving…' : 'Save' }}
+                  </button>
+                  <span class="mp-dirty" *ngIf="userAboutDetailsForm.dirty && !busy['about']">Unsaved changes</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="col-xl-5" id="edit-partner">
+        <app-partner-preference [user_id]="profile_id" [showOnlyRegistrationPage]="false"></app-partner-preference>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ full-screen photo viewer -->
+<div class="mp-lightbox" *ngIf="view && lightboxIndex !== null" role="dialog" aria-modal="true"
+  aria-label="Photo viewer" (click)="closeLightbox()">
+  <ng-container *ngIf="view.photos[lightboxIndex] as ph">
+    <button type="button" class="mp-lightbox__close" (click)="closeLightbox()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    <button type="button" class="mp-lightbox__nav is-prev" *ngIf="view.photos.length > 1"
+      (click)="$event.stopPropagation(); stepLightbox(-1)" aria-label="Previous photo"><i class="fa-solid fa-chevron-left"></i></button>
+    <figure (click)="$event.stopPropagation()">
+      <img [src]="ph.url" [alt]="'Photo ' + (lightboxIndex + 1) + ' of ' + view.name" (error)="onImageError($event)" />
+      <figcaption>
+        <span>{{ lightboxIndex + 1 }} / {{ view.photos.length }}</span>
+        <span class="mp-badge mp-badge--sm" [ngClass]="'tone-' + ph.tone">{{ ph.statusLabel }}</span>
+        <span *ngIf="ph.isProfilePhoto"><i class="fa-solid fa-star"></i> Profile photo</span>
+        <span *ngIf="ph.uploadedAt">Uploaded {{ ph.uploadedAt }}</span>
+      </figcaption>
+    </figure>
+    <button type="button" class="mp-lightbox__nav is-next" *ngIf="view.photos.length > 1"
+      (click)="$event.stopPropagation(); stepLightbox(1)" aria-label="Next photo"><i class="fa-solid fa-chevron-right"></i></button>
+  </ng-container>
+</div>
+
+<p-galleria [value]="selecteduploadedFiles" [(visible)]="displayBasic" [responsiveOptions]="responsiveOptions"
+  [containerStyle]="{ 'max-width': '100%' }" [numVisible]="selecteduploadedFiles.length" [circular]="true"
+  [fullScreen]="true" [showItemNavigators]="true" [baseZIndex]="100000">
+  <ng-template pTemplate="item" let-item>
+    <p-image [src]="item.previewImageSrc | safeUrlPipe" alt="Image" width="600" height="350" [preview]="true"></p-image>
+    <!-- <img [src]="item.previewImageSrc" style=" display: block;" width="600" height="350"/> -->
+  </ng-template>
+  <ng-template pTemplate="thumbnail" let-item>
+    <div class="grid grid-nogutter justify-content-center">
+      <img [src]="item.thumbnailImageSrc | safeUrlPipe" style="display: block" width="50" height="50" />
+    </div>
+  </ng-template>
+</p-galleria>
