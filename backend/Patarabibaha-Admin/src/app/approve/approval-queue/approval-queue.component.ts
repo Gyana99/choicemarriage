@@ -119,6 +119,7 @@ export class ApprovalQueueComponent implements OnInit, OnChanges, OnDestroy {
     this.listSub?.unsubscribe();
     this.detailSub?.unsubscribe();
     this.syncSub?.unsubscribe();
+    this.originSub?.unsubscribe();
     this.modalRef?.close();
   }
 
@@ -161,6 +162,7 @@ export class ApprovalQueueComponent implements OnInit, OnChanges, OnDestroy {
             if (!this.rows.some((r) => r.id === id)) this.selected.delete(id);
           });
           this.loadSync();
+          this.loadOrigins();
         },
         error: (err) => {
           this.loading = false;
@@ -173,6 +175,24 @@ export class ApprovalQueueComponent implements OnInit, OnChanges, OnDestroy {
               : 'The list could not be loaded. Please try again.';
         },
       });
+  }
+
+  // ------------------------------------------------------------------ child websites
+
+  /** Website and original id of the members on this page that a child website registered, by profile id. */
+  origins: Record<string, { siteName: string; originalUserId: string }> = {};
+  private originSub?: Subscription;
+
+  private loadOrigins(): void {
+    this.originSub?.unsubscribe();
+    const ids = Array.from(new Set(this.rows.map((r) => r.user_id).filter(Boolean)));
+    this.origins = {};
+    if (!ids.length) return;
+    this.originSub = this.api.integration('lookup', { ids }).subscribe({
+      next: (res: any) => (this.origins = res?.items || {}),
+      // the approval list stays usable without it
+      error: () => (this.origins = {}),
+    });
   }
 
   // ------------------------------------------------------------------ central sync state

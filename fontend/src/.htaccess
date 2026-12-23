@@ -1,5 +1,7 @@
 RewriteEngine On
 RewriteBase /
+# the Node.js backend (cPanel application at /node-api) answers these itself
+RewriteRule ^node-api(/|$) - [L]
 RewriteRule ^index\.html$ - [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

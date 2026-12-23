@@ -22,7 +22,7 @@ const out = path.join(dist, 'patrabibaha-api');
 
 // database/migrations ships with the code: a release whose SQL is left behind answers 500 on every
 // endpoint that needs the new schema (src/config/schemaCheck.js logs which one at startup).
-const INCLUDE = ['src', 'database/migrations', 'scripts/backup-database.js', 'scripts/generate-openapi.js', 'docs/openapi.json', 'docs/DEPLOYMENT_GUIDE.md',
+const INCLUDE = ['src', 'database/migrations', 'scripts/backup-database.js', 'scripts/generate-openapi.js', 'docs/openapi.json', 'docs/DEPLOYMENT_GUIDE.md', 'docs/integration',
   'package.json', 'package-lock.json', '.env.example', 'README.md'];
 const SKIP = /(^|[\\/])(\.env|node_modules|logs|uploads|backups)([\\/]|$)/;
 
@@ -34,7 +34,7 @@ function walk(dir) {
 }
 
 // 1. OpenAPI
-execFileSync(process.execPath, [path.join(__dirname, 'generate-openapi.js')], { stdio: 'inherit' });
+for (const f of ['generate-openapi.js', 'generate-integration-docs.js']) execFileSync(process.execPath, [path.join(__dirname, f)], { stdio: 'inherit' });
 
 // 2. syntax check
 let checked = 0;

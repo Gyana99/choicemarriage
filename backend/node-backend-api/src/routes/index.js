@@ -43,6 +43,8 @@ const approvals = require('../controllers/approvalsController');
 const planAdmin = require('../controllers/planAdminController');
 const planAssign = require('../controllers/planAssignController');
 const centralSync = require('../controllers/centralSyncController');
+const integrationAdmin = require('../controllers/integrationAdminController');
+const { buildIntegrationRouter } = require('./integration');
 
 /**
  * Website branding (Admin → Settings → Website Branding). Admin routes: JWT + admin + SUPER_ADMIN,
@@ -161,6 +163,14 @@ const PROTECTED = [
   ['post', '/admin/centralSync/events', centralSync.events],
   ['post', '/admin/centralSync/status', centralSync.status],
   ['post', '/admin/centralSync/retry', centralSync.retry],
+  // Child Websites: integration credentials, synchronized members and sync history (integration API)
+  ['post', '/admin/integration/sites', integrationAdmin.sites],
+  ['post', '/admin/integration/sites/save', integrationAdmin.saveSite],
+  ['post', '/admin/integration/sites/key', integrationAdmin.newKey],
+  ['post', '/admin/integration/sites/status', integrationAdmin.siteStatus],
+  ['post', '/admin/integration/members', integrationAdmin.members],
+  ['post', '/admin/integration/lookup', integrationAdmin.lookup],
+  ['post', '/admin/integration/history', integrationAdmin.history],
   // Approve → Success Story page: list with summary, details, approve / reject / publish / unpublish, add / edit, delete
   ['post', '/admin/successStories', storyAdmin.list],
   ['post', '/admin/successStories/detail', storyAdmin.detail],
@@ -270,6 +280,8 @@ const ADMIN_ONLY = new Set([
   '/admin/membership/search', '/admin/membership/member', '/admin/membership/plans', '/admin/membership/preview', '/admin/membership/activate',
   '/admin/approvals', '/admin/approvals/summary', '/admin/approvals/detail', '/admin/approvals/reject', '/admin/approvals/members',
   '/admin/centralSync/summary', '/admin/centralSync/events', '/admin/centralSync/status', '/admin/centralSync/retry',
+  '/admin/integration/sites', '/admin/integration/sites/save', '/admin/integration/sites/key', '/admin/integration/sites/status',
+  '/admin/integration/members', '/admin/integration/lookup', '/admin/integration/history',
   '/admin/successStories', '/admin/successStories/detail', '/admin/successStories/review', '/admin/successStories/save', '/admin/successStories/delete',
   // Took any member's contact counters by id; the member page now uses /viewMemberContact.
   '/contactViewCalculation', '/contactViewOtherCalculation',
@@ -298,6 +310,9 @@ function buildRouter() {
       register(method, path, ADMIN_ONLY.has(path) ? [jwtAuth, requireAdmin, ...audit(path), ...handlers] : [jwtAuth, ...audit(path), ...handlers]);
     }
   }
+
+  // child websites -> ChoiceMarriage, own site-key authorisation (INTEGRATION_API_ENABLED)
+  router.use('/v1/integration', buildIntegrationRouter());
 
   router.get('/api/public/branding', brandingCtl.publicBranding);
   methodsByPath.set('/api/public/branding', new Set(['GET']));

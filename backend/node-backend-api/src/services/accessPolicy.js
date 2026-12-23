@@ -74,6 +74,8 @@ const MEMBER_UPDATE_COLUMNS = { chat_messages: new Set(['is_read']) };
 function canWriteTable(req, table, { op, data } = {}) {
   const t = String(table).toLowerCase();
   if (t === 'admin') return isSuperAdmin(req);
+  // integration credentials, mapping and history: only through /admin/integration/* and the API itself
+  if (t.startsWith('sync_')) return false;
   if (!canAccessTable(req, table)) return false;
   if (isAdmin(req)) return true;
   if (MEMBER_READ_ONLY_TABLES.has(t)) return false;

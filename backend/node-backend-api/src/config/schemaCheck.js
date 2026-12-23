@@ -41,6 +41,27 @@ const REQUIRED = [
     feature: 'copying new registrations to the other site (MEMBER_SYNC_ENABLED)',
     only: () => require('./environment').memberSync.enabled,
   },
+  {
+    table: 'sync_member_map',
+    column: 'credential_ref',
+    migration: 'database/migrations/20261226_integration_api.sql',
+    feature: 'the integration API for child websites (INTEGRATION_API_ENABLED)',
+    only: () => require('./environment').integration.enabled,
+  },
+  {
+    table: 'sync_inbox',
+    column: 'payload_hash',
+    migration: 'database/migrations/20261226_integration_api.sql',
+    feature: 'the integration API for child websites (INTEGRATION_API_ENABLED)',
+    only: () => require('./environment').integration.enabled,
+  },
+  {
+    table: 'use_id_upload',
+    column: 'review_status',
+    migration: 'database/migrations/20261221_approval_review.sql',
+    feature: 'the integration API for child websites (INTEGRATION_API_ENABLED)',
+    only: () => require('./environment').integration.enabled,
+  },
 ];
 
 /** @returns {Promise<Array<{table:string,column:string|null,migration:string,feature:string}>>} missing items */

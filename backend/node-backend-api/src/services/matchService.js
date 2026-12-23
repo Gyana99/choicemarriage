@@ -379,7 +379,12 @@ async function runBuilderVariant(name, rawUserId) {
   // No partner preferences saved yet: nothing to match on (this used to be a 500).
   const saved = await db.query('SELECT 1 FROM user_partnerpreference WHERE user_ID = ? LIMIT 1', [userId]);
   if (!saved.length) return { ...NO_MATCH };
-  const prefs = await loadPreferences(userId);
+  let prefs = await loadPreferences(userId);
+  // No caste preference: "other castes" means other than the member's own (Lumen applied no caste filter at all).
+  if (spec.casteMode === 'notIn' && !guardPasses('strict', prop(prefs, 'user_cast'))) {
+    const own = await db.query("SELECT user_caste FROM user_religion WHERE user_ID = ? AND user_caste <> '' LIMIT 1", [userId]);
+    if (own.length) prefs = { ...prefs, user_cast: [own[0].user_caste] };
+  }
   const ctx = { since30: since30Days() };
   if (spec.needsPlan) ctx.planType = await defaultPlanType();
   const gender = await oppositeGender(userId);

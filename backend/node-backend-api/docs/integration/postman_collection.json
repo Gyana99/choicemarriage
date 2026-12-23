@@ -1,0 +1,693 @@
+{
+  "info": {
+    "name": "ChoiceMarriage integration API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Set the variables baseUrl, siteId and userId, and store apiKey as a secret in an environment. Run the requests in order. Choose the files by hand."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{apiKey}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://www.choicemarriage.com/node-api/v1/integration"
+    },
+    {
+      "key": "siteId",
+      "value": "gopalabibaha"
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": "GB1A2B3456"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Registration",
+      "request": {
+        "method": "POST",
+        "description": "Creates the member with status Pending and without a membership plan. The member is in no search until the initial approval. Send JSON when there are no photos, otherwise multipart/form-data with the JSON text in `payload` and the files in `photos`.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          }
+        ],
+        "url": "{{baseUrl}}/users/register",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "payload",
+              "value": "{\"userId\":\"{{userId}}\",\"consent\":{\"profileSharing\":true,\"documentSharing\":true,\"acceptedAt\":\"2026-12-20T10:15:00Z\"},\"auth_user\":{\"auth_email\":\"asha@example.com\",\"auth_phone_no\":\"9876543210\",\"auth_password\":\"5f4dcc3b5aa765d61d8327deb882cf99\"},\"user_info\":{\"user_profileType\":\"myself\",\"user_fname\":\"Asha\",\"user_lname\":\"Patra\",\"user_gender\":\"Female\",\"user_dob\":\"1998-02-03\",\"user_mother_toungh\":\"Odia\",\"user_marital_status\":\"Single\",\"user_privacy\":\"public\",\"country_code\":\"91\",\"user_whatsapp_no\":\"9876543210\",\"whats_app_c_code\":\"91\"},\"user_religion\":{\"user_religion\":\"Hindu\",\"user_caste\":\"Patara\",\"user_subcaste\":\"Asini Patara\"},\"user_locations\":{\"user_country\":\"India\",\"user_state\":\"Odisha\",\"user_city\":\"Cuttack\",\"user_Permanent_country\":\"India\",\"user_Permanent_state\":\"Odisha\",\"user_Permanent_city\":\"Cuttack\",\"user_Permanent_Address\":\"Badambadi, Cuttack\",\"user_Address\":\"Badambadi, Cuttack\",\"user_current_and_permanent_address_same\":\"Yes\"},\"user_family\":{\"user_family_type\":\"Joint Family\",\"user_family_value\":\"Traditional\",\"user_family_status\":\"Middle Class\",\"user_father_name\":\"R. Patra\",\"user_father_occupation\":\"Business\",\"user_mother_name\":\"S. Patra\",\"user_mothers_occupation\":\"House Wife\",\"user_no_of_unmarried_brother\":1,\"user_no_of_unmarried_sister\":0,\"user_no_of_married_brother\":0,\"user_no_of_married_sister\":1},\"user_physical_details\":{\"user_height\":162,\"user_weight\":55,\"user_body_type\":\"Slim\",\"user_complextion\":\"Fair\",\"user_physical_status\":\"Normal\"},\"user_about\":{\"user_about\":\"I am a software engineer and I like music.\"},\"user_diet_hobbies\":{\"user_diet\":\"Full Vegetarian\",\"user_drinking\":\"No\",\"user_smoking\":\"No\",\"user_like\":\"Music\"},\"user_education_occupations\":{\"user_highest_education\":\"B.Tech\",\"user_additional_education\":\"MBA\",\"user_employed_In\":\"Private\",\"user_occupation\":\"Software Engineer\",\"user_deg\":\"Engineer\",\"user_occupation_location\":\"Bhubaneswar\",\"user_anual_income\":600000},\"user_horoscope\":{\"user_mangalik\":\"No\",\"user_dateoftime\":\"10:30\",\"user_dateofplace\":\"Cuttack\",\"user_gotra\":\"Kashyap\",\"user_zodiacs\":\"Mesh\",\"user_nakhyatra\":\"Ashwini\"},\"user_partnerpreference\":{\"json_data\":{\"from_user_age\":\"27\",\"to_user_age\":\"34\",\"user_religion\":[\"Hindu\"],\"user_marital_status\":[\"Single\"]}},\"photos\":[{\"photoId\":\"501\"}]}",
+              "type": "text"
+            },
+            {
+              "key": "photos",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. Profile update",
+      "request": {
+        "method": "PUT",
+        "description": "Changes the columns you send and leaves all others as they are. Send only the sections that changed. A text column can be emptied with `\"\"` or `null`, except names, date of birth and marital status.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/profile",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_info\": {\n    \"user_lname\": \"Patra Das\"\n  },\n  \"user_locations\": {\n    \"user_city\": \"Bhubaneswar\"\n  },\n  \"user_about\": {\n    \"user_about\": \"Updated text.\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. Profile photo upload or replacement",
+      "request": {
+        "method": "POST",
+        "description": "Adds one photo as pending. The same photoId with a new file replaces the photo, which then waits for approval again. The same file again changes nothing.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/photos",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "photoId",
+              "value": "502",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. Initial approval or rejection",
+      "request": {
+        "method": "PATCH",
+        "description": "Sends the first decision about the account. Approval activates the member with the default free plan of ChoiceMarriage, like an approval in its admin panel but without free contact views, because the member already has those on your website. A rejected member can be approved later; an approved one cannot be rejected through the API.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/initial-approval",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"approved\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5. Profile photo approval or rejection",
+      "request": {
+        "method": "PATCH",
+        "description": "Sends the decision about one photo. `isProfilePhoto` makes an approved photo the main picture. Rejecting the main picture removes it from the profile.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/photos/502/approval",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"approved\",\n  \"isProfilePhoto\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6. ID proof upload",
+      "request": {
+        "method": "POST",
+        "description": "Stores the file privately in `storage/idproof/` and sets it to pending. A member has one file of this kind, so a new one replaces the earlier one and has to be approved again.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/id-proof",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "documentId",
+              "value": "301",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7. ID proof approval or rejection",
+      "request": {
+        "method": "PATCH",
+        "description": "Sends the decision of your admin about one file. It changes nothing else: no other document, no photo and not the account status.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/id-proof/approval",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"documentId\": \"301\",\n  \"status\": \"approved\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "8. Salary slip upload",
+      "request": {
+        "method": "POST",
+        "description": "Stores the file privately in `storage/paymentslip/` and sets it to pending. A member has one file of this kind, so a new one replaces the earlier one and has to be approved again.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/salary-slip",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "documentId",
+              "value": "401",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "9. Salary slip approval or rejection",
+      "request": {
+        "method": "PATCH",
+        "description": "Sends the decision of your admin about one file. It changes nothing else: no other document, no photo and not the account status.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/salary-slip/approval",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"documentId\": \"401\",\n  \"status\": \"approved\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10. Horoscope upload",
+      "request": {
+        "method": "POST",
+        "description": "Stores the file privately in `storage/horoscope/` and sets it to pending. A member has one file of this kind, so a new one replaces the earlier one and has to be approved again.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/horoscope",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "documentId",
+              "value": "601",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11. Horoscope approval or rejection",
+      "request": {
+        "method": "PATCH",
+        "description": "Sends the decision of your admin about one file. It changes nothing else: no other document, no photo and not the account status.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/horoscope/approval",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"documentId\": \"601\",\n  \"status\": \"approved\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12. Account information update",
+      "request": {
+        "method": "PATCH",
+        "description": "Changes login and contact details. Send it after your website has accepted the change. Send only what changed.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/account",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"auth_email\": \"asha.new@example.com\",\n  \"auth_phone_no\": \"9876500000\",\n  \"user_whatsapp_no\": \"9876500000\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "13. Password update",
+      "request": {
+        "method": "PATCH",
+        "description": "Replaces the stored password hash after the member changed the password on your website. A password the member set on ChoiceMarriage is never replaced.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/credentials",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"auth_password\": \"7c6a180b36896a0a8c02787eeafb0e4c\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "14. Photo deletion",
+      "request": {
+        "method": "DELETE",
+        "description": "Removes one photo your website sent, with its file. When it was the main picture, the profile shows the default picture. Answers `unchanged` when the photo is not there. No request body.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/photos/502"
+      },
+      "response": []
+    },
+    {
+      "name": "15. Activation or deactivation",
+      "request": {
+        "method": "PATCH",
+        "description": "Hides the member on ChoiceMarriage (no search, no sign-in) or shows the member again. Use `inactive` also when the member withdraws the consent. A suspension made by a ChoiceMarriage admin is not lifted: the answer is then `\"accountStatus\": \"suspended\"`.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"inactive\",\n  \"reason\": \"Unpublished by the website\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "16. Profile deletion",
+      "request": {
+        "method": "DELETE",
+        "description": "Send it after your website accepted the delete request. The member disappears from ChoiceMarriage at once and cannot sign in. Later events for this user get `USER_REMOVED`. The rows are kept for the ChoiceMarriage admin, who can remove them for good. No request body.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}"
+      },
+      "response": []
+    },
+    {
+      "name": "Bulk events",
+      "request": {
+        "method": "POST",
+        "description": "Up to 50 events without files in one request, applied in the given order. Each has its own event ID, version and result, as if it had been sent alone. The HTTP status is 200 when the request itself was valid; check `http` and `success` of every result. For larger numbers send page after page.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/events/batch",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"events\": [\n    {\n      \"eventId\": \"{{$guid}}\",\n      \"version\": 1201,\n      \"activity\": \"PROFILE_UPDATE\",\n      \"userId\": \"{{userId}}\",\n      \"body\": {\n        \"user_about\": {\n          \"user_about\": \"Hello\"\n        }\n      }\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Profile lookup",
+      "request": {
+        "method": "GET",
+        "description": "The sync state of one of your members, with the photos and documents you sent. `userStatus`: pending, approved, rejected, deleted, or removed (deleted by ChoiceMarriage).",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}"
+      },
+      "response": []
+    },
+    {
+      "name": "List members",
+      "request": {
+        "method": "GET",
+        "description": "All your members, oldest first, at most 100 per page. Send `nextCursor` as `cursor` for the next page; it is `null` on the last one.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/users?limit=50&cursor=0"
+      },
+      "response": []
+    },
+    {
+      "name": "Status of an event",
+      "request": {
+        "method": "GET",
+        "description": "What happened to one event. `retry` is true when the same event should be sent again.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/events/6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01"
+      },
+      "response": []
+    },
+    {
+      "name": "List events",
+      "request": {
+        "method": "GET",
+        "description": "Your events, newest first. `result`: `failed` or `applied`; `userId` limits it to one member. To retry an event, send it again with the same event ID.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/events?result=failed&limit=50&page=1"
+      },
+      "response": []
+    }
+  ]
+}

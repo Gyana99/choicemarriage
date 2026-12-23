@@ -33,10 +33,10 @@
         <span class="ap-stat__icon"><i class="fa-solid fa-circle-check"></i></span>
         <span class="ap-stat__body"><b>{{ summary.approved | number }}</b><small>{{ cfg.labels.approved }}</small></span>
       </button>
-      <button type="button" class="ap-stat tone-red" [class.is-active]="status === 'rejected'" (click)="setStatus('rejected')" [disabled]="cfg.group === 'user'"
-        [title]="cfg.group === 'user' ? 'Member profiles have no rejected state' : ''">
+      <button type="button" class="ap-stat tone-red" [class.is-active]="status === 'rejected'" (click)="setStatus('rejected')" [disabled]="cfg.group === 'user' && !summary.rejected"
+        [title]="cfg.group === 'user' ? 'Rejected on the child website the member registered on' : ''">
         <span class="ap-stat__icon"><i class="fa-solid fa-circle-xmark"></i></span>
-        <span class="ap-stat__body"><b>{{ cfg.group === 'user' ? '—' : (summary.rejected | number) }}</b><small>{{ cfg.labels.rejected }}</small></span>
+        <span class="ap-stat__body"><b>{{ summary.rejected | number }}</b><small>{{ cfg.labels.rejected }}</small></span>
       </button>
     </ng-container>
     <ng-template #statSkeleton>
@@ -90,7 +90,7 @@
     <div class="ap-toolbar">
       <nav class="ap-tabs" aria-label="Filter by status">
         <ng-container *ngFor="let f of filters">
-          <button type="button" *ngIf="!(f === 'rejected' && cfg.group === 'user')" [class.active]="status === f" (click)="setStatus(f)" [attr.aria-pressed]="status === f">
+          <button type="button" *ngIf="!(f === 'rejected' && cfg.group === 'user' && !summary?.rejected)" [class.active]="status === f" (click)="setStatus(f)" [attr.aria-pressed]="status === f">
             {{ filterLabel(f) }}<span class="ap-tabs__count" *ngIf="summary">{{ countOf(f) }}</span>
           </button>
         </ng-container>
@@ -196,6 +196,9 @@
                 <div>
                   <span class="ap-member__name" [class.is-missing]="!r.name">{{ r.name || 'Name not available' }}</span>
                   <small class="ap-muted">{{ r.gender || '—' }}<ng-container *ngIf="ageOf(r)"> · {{ ageOf(r) }}</ng-container></small>
+                  <small class="ap-muted aq-origin" *ngIf="origins[r.user_id] as o" title="Registered on this website, with this original ID">
+                    <i class="fa-solid fa-sitemap"></i> {{ o.siteName }} · {{ o.originalUserId }}
+                  </small>
                 </div>
               </div>
             </td>
@@ -275,7 +278,7 @@
                     <i class="fa-solid fa-xmark"></i><span>Reject</span>
                   </button>
                 </ng-container>
-                <button type="button" class="ap-btn ap-btn--sm ap-btn--success" *ngIf="cfg.group === 'photo' && r.status === 'rejected'" (click)="approve(r)" [disabled]="busyId !== null" title="Approve this photo after all">
+                <button type="button" class="ap-btn ap-btn--sm ap-btn--success" *ngIf="(cfg.group === 'photo' || cfg.group === 'user') && r.status === 'rejected'" (click)="approve(r)" [disabled]="busyId !== null" title="Approve after all">
                   <i class="fa-solid fa-check"></i><span>Approve</span>
                 </button>
                 <button type="button" class="ap-btn ap-btn--sm ap-btn--ghost" *ngIf="cfg.group === 'doc' && r.status === 'rejected'" (click)="approve(r)" [disabled]="busyId !== null" title="Verify this document after all">

@@ -1,9 +1,7 @@
 <div class="pb-match-tabs">
   <div class="pb-segmented" role="tablist" aria-label="Match category">
-    <button type="button" role="tab" class="pb-segmented__tab" [attr.aria-selected]="!!second" (click)="secondTrueFu()">Your Caste</button>
-    <!-- Other Caste only opens the partner site in a new tab; Your Caste stays selected here -->
-    <button type="button" role="tab" class="pb-segmented__tab" aria-selected="false"
-      aria-label="Other Caste (opens choicemarriage.com in a new tab)" (click)="openOtherCaste()">Other Caste</button>
+    <button type="button" role="tab" class="pb-segmented__tab" [attr.aria-selected]="casteTab === 'own'" (click)="selectCasteTab('own')">Your Caste</button>
+    <button type="button" role="tab" class="pb-segmented__tab" [attr.aria-selected]="casteTab === 'other'" (click)="selectCasteTab('other')">Other Caste</button>
   </div>
 </div>
 <!--
@@ -69,8 +67,13 @@
 
 <!-- Match sections: heading + "See all" are rendered by app-recommended-matches-profile -->
 <!-- Tabs stay mounted once opened ([hidden]), so switching back shows the rails without re-fetching -->
-<div [hidden]="!second">
+<div [hidden]="casteTab !== 'own'">
   <app-recommended-matches-profile *ngFor="let s of yourCasteSections; trackBy: trackSection" class="pb-match-section"
+    [sectionNameRequired]="true" [sectionName]="s.title" [apiName]="s.api" [link]="s.api"></app-recommended-matches-profile>
+</div>
+<!-- Created on the first click, so its lists are requested only when a member opens the tab -->
+<div *ngIf="otherCasteOpened" [hidden]="casteTab !== 'other'">
+  <app-recommended-matches-profile *ngFor="let s of otherCasteSections; trackBy: trackSection" class="pb-match-section"
     [sectionNameRequired]="true" [sectionName]="s.title" [apiName]="s.api" [link]="s.api"></app-recommended-matches-profile>
 </div>
 

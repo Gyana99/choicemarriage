@@ -12,7 +12,7 @@
  *
  * Kinds and what "pending / approved / rejected" means for each (unchanged meaning of the old
  * columns, see the migration):
- *   user                      user_info.user_status 'Pending' / 'Approved' (no rejected state exists)
+ *   user                      user_info.user_status 'Pending' / 'Approved'; 'Rejected' is set only by a child website (integration API)
  *   photo                     user_profile_images.status 'pending' / 'approved' / 'reject'
  *   idProof, horoscope, sal   use_*_upload.status 0 / 1; rejected = status 0 + review_status 'rejected'
  *   gender, email, mobile,    *_update.change_states 0 = open; closed + review_status 'rejected' = rejected;
@@ -65,7 +65,7 @@ async function features(kind) {
 function statusSql(kind, f) {
   switch (kind.group) {
     case 'user':
-      return "CASE WHEN u.user_status = 'Approved' THEN 'approved' ELSE 'pending' END";
+      return "CASE u.user_status WHEN 'Approved' THEN 'approved' WHEN 'Rejected' THEN 'rejected' ELSE 'pending' END";
     case 'photo':
       return "CASE x.status WHEN 'approved' THEN 'approved' WHEN 'reject' THEN 'rejected' ELSE 'pending' END";
     case 'doc':

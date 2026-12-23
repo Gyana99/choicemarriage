@@ -97,11 +97,18 @@ export class FindmatchesComponent implements OnInit {
     { title: 'Premium Profiles', api: 'byCastpremimusMatches' },
     { title: 'Recently Joined Profiles', api: 'byCastRecentlyJoinedMatches' },
   ];
-  /** The Other Caste tab is an external link (new tab), not an in-page tab. */
-  readonly otherCasteUrl = 'https://www.choicemarriage.com/';
+  readonly otherCasteSections = [
+    { title: 'Recommended Matches', api: 'byOtherCastmatchesforindivisual' },
+    { title: 'Spotlight Profiles', api: 'byOtherCastgetSpotlightdata' },
+    { title: 'Online Profiles', api: 'byOtherCastgetOnlinedata' },
+    { title: 'Premium Profiles', api: 'byOtherCastpremimusMatches' },
+    { title: 'Recently Joined Profiles', api: 'byOtherCastRecentlyJoinedMatches' },
+  ];
   trackSection = (_i: number, s: { api: string }) => s.api;
   trackAdv = (i: number, a: any) => a?.id ?? a?.image ?? i;
-  second: boolean = true;
+  casteTab: 'own' | 'other' = 'own';
+  /** Other Caste was opened at least once; its sections stay mounted from then on. */
+  otherCasteOpened = false;
   adv3: Advertisement[] = [];
   latitude: number;
   longitude: number;
@@ -318,12 +325,9 @@ export class FindmatchesComponent implements OnInit {
 
     this.commonService.likeDislikeProfile(data);
   }
-  secondTrueFu() {
-    this.second = true;
-  }
-  /** Other Caste: open ChoiceMarriage in a new tab only. No tab state change, API call or routing here. */
-  openOtherCaste() {
-    window.open(this.otherCasteUrl, '_blank', 'noopener,noreferrer');
+  selectCasteTab(tab: 'own' | 'other') {
+    this.casteTab = tab;
+    if (tab === 'other') this.otherCasteOpened = true;
   }
   /**
    * "After Login" banners (admin position 3): active, started, unexpired, global or matching

@@ -155,8 +155,28 @@ const config = {
     receiverEnabled: bool('CENTRAL_RECEIVER_ENABLED', false),
   },
 
+  /**
+   * One-way integration API for child websites (/v1/integration, docs/integration/). Child website ->
+   * ChoiceMarriage only; true only on ChoiceMarriage itself.
+   */
+  integration: {
+    enabled: bool('INTEGRATION_API_ENABLED', false),
+    /** Refuse plain HTTP. */
+    requireHttps: bool('INTEGRATION_REQUIRE_HTTPS', nodeEnv === 'production'),
+    /** Requests per child website and minute. */
+    ratePerMinute: Math.max(1, int('INTEGRATION_RATE_PER_MINUTE', 300)),
+    /** Requests with wrong credentials per address and minute. */
+    failedAuthPerMinute: Math.max(1, int('INTEGRATION_FAILED_AUTH_PER_MINUTE', 20)),
+    /** Photos in one registration request. */
+    maxRegistrationPhotos: Math.max(1, int('INTEGRATION_MAX_REGISTRATION_PHOTOS', 6)),
+    /** Events in one POST /events/batch. */
+    maxBatchEvents: Math.max(1, int('INTEGRATION_MAX_BATCH_EVENTS', 50)),
+  },
+
 
   cors: {
+    /** Development convenience: accept any http://localhost:<port> origin. Never in production. */
+    allowLocalhost: nodeEnv !== 'production' && bool('CORS_ALLOW_LOCALHOST', true),
     /** Lumen CorsMiddleware allow-list; other origins received "*" (no credentials). */
     origins: list('CORS_ORIGINS', [
       'http://localhost:4200',
@@ -165,7 +185,8 @@ const config = {
       'http://localhost:64590',
       'http://localhost:60845',
       'http://localhost:52308',
-      'http://localhost:65278'
+      'http://localhost:65278',
+      'http://localhost:52502'
     ]),
   },
 
@@ -240,7 +261,11 @@ const config = {
 
   security: {
     /** Tables the generic CRUD / query endpoints must never expose or modify for non-admin tokens. */
-    adminOnlyTables: list('ADMIN_ONLY_TABLES', ['admin', 'password_resets', 'apierror', 'email_notification_logs', 'success_story_by_user']),
+    adminOnlyTables: [
+      ...list('ADMIN_ONLY_TABLES', ['admin', 'password_resets', 'apierror', 'email_notification_logs', 'success_story_by_user']),
+      // website credentials, member mapping and sync history: whatever ADMIN_ONLY_TABLES says
+      'sync_site', 'sync_member_map', 'sync_record_map', 'sync_inbox', 'sync_member_state', 'central_sync_outbox',
+    ],
     /** Columns stripped from generic read results for non-admin tokens. */
     sensitiveColumns: list('SENSITIVE_COLUMNS', ['auth_password', 'password_created_by_admin', 'Password', 'user_otp']),
   },

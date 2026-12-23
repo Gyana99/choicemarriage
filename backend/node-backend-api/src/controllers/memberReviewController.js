@@ -25,7 +25,7 @@ const { Refused, audit, run, markReviewed } = require('../helpers/adminReview');
 const centralOutbox = require('../services/centralSync/outbox');
 const { CHANGE_EVENTS, DOCUMENT_EVENTS } = require('../services/centralSync/events');
 
-const MEMBER_ID = /^[A-Za-z0-9_-]{1,64}$/;
+const MEMBER_ID = /^[A-Za-z0-9_@-]{1,64}$/; // generated ids can hold "@" (chr(64))
 const NO_PHOTO = 'no_profile_picture_found.jpg';
 
 const ok = (res, message, extra = {}) => send(res, { status: true, success: true, message, ...extra });

@@ -17,7 +17,7 @@ const { send } = require('../utils/response');
 const { opt } = require('../helpers/input');
 const php = require('../utils/php');
 
-const MEMBER_ID = /^[A-Za-z0-9_-]{1,64}$/;
+const MEMBER_ID = /^[A-Za-z0-9_@-]{1,64}$/; // generated ids can hold "@" (chr(64))
 
 const first = async (sql, params) => {
   const rows = await db.query(sql, params);

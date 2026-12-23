@@ -16,7 +16,8 @@
     "test:integration": "jest --runInBand tests/integration",
     "parity": "node scripts/parity-compare.js",
     "db:backup": "node scripts/backup-database.js",
-    "docs:openapi": "node scripts/generate-openapi.js"
+    "docs:openapi": "node scripts/generate-openapi.js",
+    "docs:integration": "node scripts/generate-integration-docs.js"
   },
   "jest": {
     "testEnvironment": "node",

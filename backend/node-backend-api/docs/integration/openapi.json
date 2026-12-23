@@ -1,0 +1,4091 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ChoiceMarriage integration API",
+    "version": "1.0.0",
+    "description": "One-way, server to server: child website to ChoiceMarriage. See API_REFERENCE.md."
+  },
+  "servers": [
+    {
+      "url": "https://www.choicemarriage.com/node-api/v1/integration",
+      "description": "Production"
+    }
+  ],
+  "security": [
+    {
+      "site": [],
+      "apiKey": []
+    }
+  ],
+  "paths": {
+    "/users/register": {
+      "post": {
+        "operationId": "USER_REGISTER",
+        "summary": "Registration",
+        "description": "Creates the member with status Pending and without a membership plan. The member is in no search until the initial approval. Send JSON when there are no photos, otherwise multipart/form-data with the JSON text in `payload` and the files in `photos`.\n\nTables: auth_user, user_info, user_religion, user_locations, user_family, user_physical_details, user_about, user_diet_hobbies, user_education_occupations, user_horoscope, user_partnerpreference, user_profile_images. `user_info.user_status` = Pending, `user_membership_plan_active` = 0, `status` = 1, `deleted` = 1. Photos: `status` = pending.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "userId",
+                  "consent",
+                  "auth_user",
+                  "user_info",
+                  "user_religion"
+                ],
+                "properties": {
+                  "userId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_@-]{1,45}$"
+                  },
+                  "consent": {
+                    "type": "object",
+                    "required": [
+                      "profileSharing",
+                      "acceptedAt"
+                    ],
+                    "properties": {
+                      "profileSharing": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      },
+                      "documentSharing": {
+                        "type": "boolean"
+                      },
+                      "acceptedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    }
+                  },
+                  "auth_user": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "auth_email",
+                      "auth_phone_no"
+                    ],
+                    "properties": {
+                      "auth_email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 45
+                      },
+                      "auth_phone_no": {
+                        "type": "string",
+                        "description": "6 to 10 digits, no country code, unique"
+                      },
+                      "auth_password": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{32}$",
+                        "description": "The stored MD5 value, never the password"
+                      }
+                    }
+                  },
+                  "user_info": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_profileType": {
+                        "type": "string",
+                        "maxLength": 30,
+                        "nullable": true
+                      },
+                      "user_fname": {
+                        "type": "string",
+                        "maxLength": 45
+                      },
+                      "user_lname": {
+                        "type": "string",
+                        "maxLength": 50
+                      },
+                      "user_dob": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "user_mother_toungh": {
+                        "type": "string",
+                        "maxLength": 20
+                      },
+                      "user_marital_status": {
+                        "type": "string",
+                        "maxLength": 20
+                      },
+                      "user_child": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 20,
+                        "nullable": true
+                      },
+                      "user_privacy": {
+                        "type": "string",
+                        "enum": [
+                          "public",
+                          "private"
+                        ]
+                      },
+                      "country_code": {
+                        "type": "string",
+                        "description": "country code, for example 91",
+                        "nullable": true
+                      },
+                      "user_whatsapp_no": {
+                        "type": "string",
+                        "description": "6 to 15 digits",
+                        "nullable": true
+                      },
+                      "whats_app_c_code": {
+                        "type": "string",
+                        "description": "country code, for example 91",
+                        "nullable": true
+                      },
+                      "user_gender": {
+                        "type": "string",
+                        "enum": [
+                          "Male",
+                          "Female"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "user_fname",
+                      "user_lname",
+                      "user_gender",
+                      "user_dob",
+                      "user_marital_status"
+                    ]
+                  },
+                  "user_religion": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_religion": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      },
+                      "user_caste": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      },
+                      "user_subcaste": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "user_religion",
+                      "user_caste"
+                    ]
+                  },
+                  "user_locations": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_country": {
+                        "type": "string",
+                        "maxLength": 30,
+                        "nullable": true
+                      },
+                      "user_state": {
+                        "type": "string",
+                        "maxLength": 30,
+                        "nullable": true
+                      },
+                      "user_city": {
+                        "type": "string",
+                        "maxLength": 30,
+                        "nullable": true
+                      },
+                      "user_Permanent_city": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      },
+                      "user_Permanent_state": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      },
+                      "user_Permanent_country": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      },
+                      "user_Permanent_Address": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "nullable": true
+                      },
+                      "user_Address": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "nullable": true
+                      },
+                      "user_current_and_permanent_address_same": {
+                        "type": "string",
+                        "enum": [
+                          "Yes",
+                          "No"
+                        ]
+                      }
+                    }
+                  },
+                  "user_family": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_family_type": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_family_value": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_family_status": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_father_occupation": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_mothers_occupation": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_father_name": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_mother_name": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_no_of_unmarried_brother": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 50,
+                        "nullable": true
+                      },
+                      "user_no_of_unmarried_sister": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 50,
+                        "nullable": true
+                      },
+                      "user_no_of_married_sister": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 50,
+                        "nullable": true
+                      },
+                      "user_no_of_married_brother": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 50,
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "user_physical_details": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_height": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 300
+                      },
+                      "user_weight": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 500,
+                        "nullable": true
+                      },
+                      "user_body_type": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_complextion": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_physical_status": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "user_about": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_about": {
+                        "type": "string",
+                        "maxLength": 5000,
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "user_diet_hobbies": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_drinking": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      },
+                      "user_smoking": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      },
+                      "user_diet": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      },
+                      "user_like": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "user_education_occupations": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_highest_education": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_additional_education": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_anual_income": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000000,
+                        "nullable": true
+                      },
+                      "user_employed_In": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_occupation": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_occupation_details": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_occupation_location": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_deg": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "user_horoscope": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_horoscope": {
+                        "type": "string",
+                        "maxLength": 255
+                      },
+                      "user_mangalik": {
+                        "type": "string",
+                        "maxLength": 255
+                      },
+                      "user_dateoftime": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "nullable": true
+                      },
+                      "user_dateofplace": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "nullable": true
+                      },
+                      "user_gotra": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "nullable": true
+                      },
+                      "user_zodiacs": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "nullable": true
+                      },
+                      "user_nakhyatra": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "user_partnerpreference": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "json_data": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "photos": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "photoId"
+                      ],
+                      "properties": {
+                        "photoId": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "userId": "GB1A2B3456",
+                "consent": {
+                  "profileSharing": true,
+                  "documentSharing": true,
+                  "acceptedAt": "2026-12-20T10:15:00Z"
+                },
+                "auth_user": {
+                  "auth_email": "asha@example.com",
+                  "auth_phone_no": "9876543210",
+                  "auth_password": "5f4dcc3b5aa765d61d8327deb882cf99"
+                },
+                "user_info": {
+                  "user_profileType": "myself",
+                  "user_fname": "Asha",
+                  "user_lname": "Patra",
+                  "user_gender": "Female",
+                  "user_dob": "1998-02-03",
+                  "user_mother_toungh": "Odia",
+                  "user_marital_status": "Single",
+                  "user_privacy": "public",
+                  "country_code": "91",
+                  "user_whatsapp_no": "9876543210",
+                  "whats_app_c_code": "91"
+                },
+                "user_religion": {
+                  "user_religion": "Hindu",
+                  "user_caste": "Patara",
+                  "user_subcaste": "Asini Patara"
+                },
+                "user_locations": {
+                  "user_country": "India",
+                  "user_state": "Odisha",
+                  "user_city": "Cuttack",
+                  "user_Permanent_country": "India",
+                  "user_Permanent_state": "Odisha",
+                  "user_Permanent_city": "Cuttack",
+                  "user_Permanent_Address": "Badambadi, Cuttack",
+                  "user_Address": "Badambadi, Cuttack",
+                  "user_current_and_permanent_address_same": "Yes"
+                },
+                "user_family": {
+                  "user_family_type": "Joint Family",
+                  "user_family_value": "Traditional",
+                  "user_family_status": "Middle Class",
+                  "user_father_name": "R. Patra",
+                  "user_father_occupation": "Business",
+                  "user_mother_name": "S. Patra",
+                  "user_mothers_occupation": "House Wife",
+                  "user_no_of_unmarried_brother": 1,
+                  "user_no_of_unmarried_sister": 0,
+                  "user_no_of_married_brother": 0,
+                  "user_no_of_married_sister": 1
+                },
+                "user_physical_details": {
+                  "user_height": 162,
+                  "user_weight": 55,
+                  "user_body_type": "Slim",
+                  "user_complextion": "Fair",
+                  "user_physical_status": "Normal"
+                },
+                "user_about": {
+                  "user_about": "I am a software engineer and I like music."
+                },
+                "user_diet_hobbies": {
+                  "user_diet": "Full Vegetarian",
+                  "user_drinking": "No",
+                  "user_smoking": "No",
+                  "user_like": "Music"
+                },
+                "user_education_occupations": {
+                  "user_highest_education": "B.Tech",
+                  "user_additional_education": "MBA",
+                  "user_employed_In": "Private",
+                  "user_occupation": "Software Engineer",
+                  "user_deg": "Engineer",
+                  "user_occupation_location": "Bhubaneswar",
+                  "user_anual_income": 600000
+                },
+                "user_horoscope": {
+                  "user_mangalik": "No",
+                  "user_dateoftime": "10:30",
+                  "user_dateofplace": "Cuttack",
+                  "user_gotra": "Kashyap",
+                  "user_zodiacs": "Mesh",
+                  "user_nakhyatra": "Ashwini"
+                },
+                "user_partnerpreference": {
+                  "json_data": {
+                    "from_user_age": "27",
+                    "to_user_age": "34",
+                    "user_religion": [
+                      "Hindu"
+                    ],
+                    "user_marital_status": [
+                      "Single"
+                    ]
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "payload"
+                ],
+                "properties": {
+                  "payload": {
+                    "type": "string",
+                    "description": "The registration as JSON text"
+                  },
+                  "photos": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nothing new: `unchanged` or `duplicate`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "choiceMarriageUserId": "GB1A2B3456",
+                  "userStatus": "pending",
+                  "passwordStatus": "synced",
+                  "photos": [
+                    {
+                      "photoId": "501",
+                      "status": "pending"
+                    }
+                  ],
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "USER_REGISTER"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CONSENT_REQUIRED, REGISTRATION_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "USER_ALREADY_REGISTERED, ACCOUNT_CONFLICT, DUPLICATE_FILE, STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "FILE_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "FILE_TYPE_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/profile": {
+      "put": {
+        "operationId": "PROFILE_UPDATE",
+        "summary": "Profile update",
+        "description": "Changes the columns you send and leaves all others as they are. Send only the sections that changed. A text column can be emptied with `\"\"` or `null`, except names, date of birth and marital status.\n\nTables: user_info, user_religion, user_locations, user_family, user_physical_details, user_about, user_diet_hobbies, user_education_occupations, user_horoscope, user_partnerpreference. The approval status does not change.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "user_info": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_profileType": {
+                        "type": "string",
+                        "maxLength": 30,
+                        "nullable": true
+                      },
+                      "user_fname": {
+                        "type": "string",
+                        "maxLength": 45
+                      },
+                      "user_lname": {
+                        "type": "string",
+                        "maxLength": 50
+                      },
+                      "user_dob": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "user_mother_toungh": {
+                        "type": "string",
+                        "maxLength": 20
+                      },
+                      "user_marital_status": {
+                        "type": "string",
+                        "maxLength": 20
+                      },
+                      "user_child": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 20,
+                        "nullable": true
+                      },
+                      "user_privacy": {
+                        "type": "string",
+                        "enum": [
+                          "public",
+                          "private"
+                        ]
+                      }
+                    }
+                  },
+                  "user_religion": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_religion": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      },
+                      "user_caste": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      },
+                      "user_subcaste": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "user_locations": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_country": {
+                        "type": "string",
+                        "maxLength": 30,
+                        "nullable": true
+                      },
+                      "user_state": {
+                        "type": "string",
+                        "maxLength": 30,
+                        "nullable": true
+                      },
+                      "user_city": {
+                        "type": "string",
+                        "maxLength": 30,
+                        "nullable": true
+                      },
+                      "user_Permanent_city": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      },
+                      "user_Permanent_state": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      },
+                      "user_Permanent_country": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      },
+                      "user_Permanent_Address": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "nullable": true
+                      },
+                      "user_Address": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "nullable": true
+                      },
+                      "user_current_and_permanent_address_same": {
+                        "type": "string",
+                        "enum": [
+                          "Yes",
+                          "No"
+                        ]
+                      }
+                    }
+                  },
+                  "user_family": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_family_type": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_family_value": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_family_status": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_father_occupation": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_mothers_occupation": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_father_name": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_mother_name": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_no_of_unmarried_brother": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 50,
+                        "nullable": true
+                      },
+                      "user_no_of_unmarried_sister": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 50,
+                        "nullable": true
+                      },
+                      "user_no_of_married_sister": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 50,
+                        "nullable": true
+                      },
+                      "user_no_of_married_brother": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 50,
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "user_physical_details": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_height": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 300
+                      },
+                      "user_weight": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 500,
+                        "nullable": true
+                      },
+                      "user_body_type": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_complextion": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_physical_status": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "user_about": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_about": {
+                        "type": "string",
+                        "maxLength": 5000,
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "user_diet_hobbies": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_drinking": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      },
+                      "user_smoking": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      },
+                      "user_diet": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "nullable": true
+                      },
+                      "user_like": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "user_education_occupations": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_highest_education": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_additional_education": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_anual_income": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000000,
+                        "nullable": true
+                      },
+                      "user_employed_In": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_occupation": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_occupation_details": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_occupation_location": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      },
+                      "user_deg": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "user_horoscope": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "user_horoscope": {
+                        "type": "string",
+                        "maxLength": 255
+                      },
+                      "user_mangalik": {
+                        "type": "string",
+                        "maxLength": 255
+                      },
+                      "user_dateoftime": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "nullable": true
+                      },
+                      "user_dateofplace": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "nullable": true
+                      },
+                      "user_gotra": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "nullable": true
+                      },
+                      "user_zodiacs": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "nullable": true
+                      },
+                      "user_nakhyatra": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "user_partnerpreference": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "json_data": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "user_info": {
+                  "user_lname": "Patra Das"
+                },
+                "user_locations": {
+                  "user_city": "Bhubaneswar"
+                },
+                "user_about": {
+                  "user_about": "Updated text."
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "sections": [
+                    "user_info",
+                    "user_locations",
+                    "user_about"
+                  ],
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "PROFILE_UPDATE"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/photos": {
+      "post": {
+        "operationId": "PHOTO_UPLOAD",
+        "summary": "Profile photo upload or replacement",
+        "description": "Adds one photo as pending. The same photoId with a new file replaces the photo, which then waits for approval again. The same file again changes nothing.\n\nTables: user_profile_images, user_info.user_profile_image. `status` = pending, `user_profile_images_for_approval` = 0.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "photoId",
+                  "file"
+                ],
+                "properties": {
+                  "photoId": {
+                    "type": "string",
+                    "example": "502"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nothing new: `unchanged` or `duplicate`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "photoId": "502",
+                  "status": "pending",
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "PHOTO_UPLOAD"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "DUPLICATE_FILE, PHOTO_ID_IN_USE, STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "FILE_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "FILE_TYPE_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "FILE_REQUIRED, VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/initial-approval": {
+      "patch": {
+        "operationId": "INITIAL_APPROVAL",
+        "summary": "Initial approval or rejection",
+        "description": "Sends the first decision about the account. Approval activates the member with the default free plan of ChoiceMarriage, like an approval in its admin panel but without free contact views, because the member already has those on your website. A rejected member can be approved later; an approved one cannot be rejected through the API.\n\nTables: user_info. `approved`: `user_status` = Approved and the default plan row. `rejected`: `user_status` = Rejected.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "approved",
+                      "rejected"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              },
+              "example": {
+                "status": "approved"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "userStatus": "approved",
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "INITIAL_APPROVAL"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ALREADY_APPROVED, USER_SUSPENDED, APPROVAL_NOT_POSSIBLE, STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/photos/{photoId}/approval": {
+      "patch": {
+        "operationId": "PHOTO_APPROVAL",
+        "summary": "Profile photo approval or rejection",
+        "description": "Sends the decision about one photo. `isProfilePhoto` makes an approved photo the main picture. Rejecting the main picture removes it from the profile.\n\nTables: user_profile_images, user_info.user_profile_image. `approved`: `status` = approved, `user_profile_images_for_approval` = 1. `rejected`: `status` = reject, 0.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          },
+          {
+            "name": "photoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "502"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "approved",
+                      "rejected"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "isProfilePhoto": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "status": "approved",
+                "isProfilePhoto": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "photoId": "502",
+                  "status": "approved",
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "PHOTO_APPROVAL"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "PHOTO_NOT_FOUND, USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REVIEWED_ON_CHOICEMARRIAGE, STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/id-proof": {
+      "post": {
+        "operationId": "ID_PROOF_UPLOAD",
+        "summary": "ID proof upload",
+        "description": "Stores the file privately in `storage/idproof/` and sets it to pending. A member has one file of this kind, so a new one replaces the earlier one and has to be approved again.\n\nTables: use_id_upload. New file: `status` = 0, `review_status` = NULL (pending).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "documentId",
+                  "file"
+                ],
+                "properties": {
+                  "documentId": {
+                    "type": "string",
+                    "example": "301"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "documentConsent": {
+                    "type": "string",
+                    "enum": [
+                      "true"
+                    ]
+                  },
+                  "consentAcceptedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nothing new: `unchanged` or `duplicate`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "documentId": "301",
+                  "status": "pending",
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "ID_PROOF_UPLOAD"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CONSENT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "LOCAL_DOCUMENT_EXISTS, DOCUMENT_ID_IN_USE, STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "FILE_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "FILE_TYPE_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "FILE_REQUIRED, VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/id-proof/approval": {
+      "patch": {
+        "operationId": "ID_PROOF_APPROVAL",
+        "summary": "ID proof approval or rejection",
+        "description": "Sends the decision of your admin about one file. It changes nothing else: no other document, no photo and not the account status.\n\nTables: use_id_upload. `approved`: `status` = 1, `review_status` = approved. `rejected`: `status` = 0, `review_status` = rejected. `reviewed_by` = `site:<your website code>`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "documentId",
+                  "status"
+                ],
+                "properties": {
+                  "documentId": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "approved",
+                      "rejected"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              },
+              "example": {
+                "documentId": "301",
+                "status": "approved"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "documentId": "301",
+                  "status": "approved",
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "ID_PROOF_APPROVAL"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "DOCUMENT_NOT_FOUND, USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REVIEWED_ON_CHOICEMARRIAGE, STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/salary-slip": {
+      "post": {
+        "operationId": "SALARY_SLIP_UPLOAD",
+        "summary": "Salary slip upload",
+        "description": "Stores the file privately in `storage/paymentslip/` and sets it to pending. A member has one file of this kind, so a new one replaces the earlier one and has to be approved again.\n\nTables: use_payment_slip_upload. New file: `status` = 0, `review_status` = NULL (pending).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "documentId",
+                  "file"
+                ],
+                "properties": {
+                  "documentId": {
+                    "type": "string",
+                    "example": "401"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "documentConsent": {
+                    "type": "string",
+                    "enum": [
+                      "true"
+                    ]
+                  },
+                  "consentAcceptedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nothing new: `unchanged` or `duplicate`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "documentId": "401",
+                  "status": "pending",
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "SALARY_SLIP_UPLOAD"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CONSENT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "LOCAL_DOCUMENT_EXISTS, DOCUMENT_ID_IN_USE, STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "FILE_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "FILE_TYPE_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "FILE_REQUIRED, VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/salary-slip/approval": {
+      "patch": {
+        "operationId": "SALARY_SLIP_APPROVAL",
+        "summary": "Salary slip approval or rejection",
+        "description": "Sends the decision of your admin about one file. It changes nothing else: no other document, no photo and not the account status.\n\nTables: use_payment_slip_upload. `approved`: `status` = 1, `review_status` = approved. `rejected`: `status` = 0, `review_status` = rejected. `reviewed_by` = `site:<your website code>`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "documentId",
+                  "status"
+                ],
+                "properties": {
+                  "documentId": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "approved",
+                      "rejected"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              },
+              "example": {
+                "documentId": "401",
+                "status": "approved"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "documentId": "401",
+                  "status": "approved",
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "SALARY_SLIP_APPROVAL"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "DOCUMENT_NOT_FOUND, USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REVIEWED_ON_CHOICEMARRIAGE, STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/horoscope": {
+      "post": {
+        "operationId": "HOROSCOPE_UPLOAD",
+        "summary": "Horoscope upload",
+        "description": "Stores the file privately in `storage/horoscope/` and sets it to pending. A member has one file of this kind, so a new one replaces the earlier one and has to be approved again.\n\nTables: use_horoscope_upload. New file: `status` = 0, `review_status` = NULL (pending).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "documentId",
+                  "file"
+                ],
+                "properties": {
+                  "documentId": {
+                    "type": "string",
+                    "example": "601"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "documentConsent": {
+                    "type": "string",
+                    "enum": [
+                      "true"
+                    ]
+                  },
+                  "consentAcceptedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nothing new: `unchanged` or `duplicate`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "documentId": "601",
+                  "status": "pending",
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "HOROSCOPE_UPLOAD"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CONSENT_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "LOCAL_DOCUMENT_EXISTS, DOCUMENT_ID_IN_USE, STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "FILE_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "FILE_TYPE_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "FILE_REQUIRED, VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/horoscope/approval": {
+      "patch": {
+        "operationId": "HOROSCOPE_APPROVAL",
+        "summary": "Horoscope approval or rejection",
+        "description": "Sends the decision of your admin about one file. It changes nothing else: no other document, no photo and not the account status.\n\nTables: use_horoscope_upload. `approved`: `status` = 1, `review_status` = approved. `rejected`: `status` = 0, `review_status` = rejected. `reviewed_by` = `site:<your website code>`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "documentId",
+                  "status"
+                ],
+                "properties": {
+                  "documentId": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "approved",
+                      "rejected"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              },
+              "example": {
+                "documentId": "601",
+                "status": "approved"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "documentId": "601",
+                  "status": "approved",
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "HOROSCOPE_APPROVAL"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "DOCUMENT_NOT_FOUND, USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REVIEWED_ON_CHOICEMARRIAGE, STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/account": {
+      "patch": {
+        "operationId": "ACCOUNT_UPDATE",
+        "summary": "Account information update",
+        "description": "Changes login and contact details. Send it after your website has accepted the change. Send only what changed.\n\nTables: auth_user, user_info. No status changes.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "auth_email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 45
+                  },
+                  "auth_phone_no": {
+                    "type": "string",
+                    "description": "6 to 10 digits, no country code, unique"
+                  },
+                  "country_code": {
+                    "type": "string",
+                    "description": "country code, for example 91",
+                    "nullable": true
+                  },
+                  "user_whatsapp_no": {
+                    "type": "string",
+                    "description": "6 to 15 digits",
+                    "nullable": true
+                  },
+                  "whats_app_c_code": {
+                    "type": "string",
+                    "description": "country code, for example 91",
+                    "nullable": true
+                  },
+                  "user_gender": {
+                    "type": "string",
+                    "enum": [
+                      "Male",
+                      "Female"
+                    ]
+                  }
+                },
+                "minProperties": 1
+              },
+              "example": {
+                "auth_email": "asha.new@example.com",
+                "auth_phone_no": "9876500000",
+                "user_whatsapp_no": "9876500000"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "fields": [
+                    "auth_email",
+                    "auth_phone_no",
+                    "user_whatsapp_no"
+                  ],
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "ACCOUNT_UPDATE"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ACCOUNT_CONFLICT, STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/credentials": {
+      "patch": {
+        "operationId": "CREDENTIAL_UPDATE",
+        "summary": "Password update",
+        "description": "Replaces the stored password hash after the member changed the password on your website. A password the member set on ChoiceMarriage is never replaced.\n\nTables: auth_user. No status changes.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "auth_password"
+                ],
+                "properties": {
+                  "auth_password": {
+                    "type": "string",
+                    "pattern": "^[0-9a-fA-F]{32}$",
+                    "description": "The stored MD5 value, never the password"
+                  }
+                }
+              },
+              "example": {
+                "auth_password": "7c6a180b36896a0a8c02787eeafb0e4c"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "passwordStatus": "synced",
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "CREDENTIAL_UPDATE"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PASSWORD_CHANGED_ON_CHOICEMARRIAGE, STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "PLAINTEXT_PASSWORD_REFUSED, VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/photos/{photoId}": {
+      "delete": {
+        "operationId": "PHOTO_DELETE",
+        "summary": "Photo deletion",
+        "description": "Removes one photo your website sent, with its file. When it was the main picture, the profile shows the default picture. Answers `unchanged` when the photo is not there. No request body.\n\nTables: user_profile_images, user_info.user_profile_image. The row is deleted.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          },
+          {
+            "name": "photoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "502"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "photoId": "502",
+                  "status": "deleted",
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "PHOTO_DELETE"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "PHOTO_NOT_FOUND, USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/status": {
+      "patch": {
+        "operationId": "ACCOUNT_STATUS",
+        "summary": "Activation or deactivation",
+        "description": "Hides the member on ChoiceMarriage (no search, no sign-in) or shows the member again. Use `inactive` also when the member withdraws the consent. A suspension made by a ChoiceMarriage admin is not lifted: the answer is then `\"accountStatus\": \"suspended\"`.\n\nTables: user_info. `inactive`: `status` = 0. `active`: `status` = 1. Approval and membership stay as they are.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "inactive"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 250
+                  }
+                }
+              },
+              "example": {
+                "status": "inactive",
+                "reason": "Unpublished by the website"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "accountStatus": "inactive",
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "ACCOUNT_STATUS"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}": {
+      "delete": {
+        "operationId": "USER_DELETE",
+        "summary": "Profile deletion",
+        "description": "Send it after your website accepted the delete request. The member disappears from ChoiceMarriage at once and cannot sign in. Later events for this user get `USER_REMOVED`. The rows are kept for the ChoiceMarriage admin, who can remove them for good. No request body.\n\nTables: user_info, auth_user. `user_status` = Deleted, `status` = 0, `deleted` = 0, `account_status` = deleted.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "userStatus": "deleted",
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "USER_DELETE"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Profile lookup",
+        "description": "The sync state of one of your members, with the photos and documents you sent. `userStatus`: pending, approved, rejected, deleted, or removed (deleted by ChoiceMarriage).",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "success": true,
+                  "user": {
+                    "userId": "GB1A2B3456",
+                    "choiceMarriageUserId": "GB1A2B3456",
+                    "userStatus": "approved",
+                    "accountStatus": "active",
+                    "public": true,
+                    "passwordStatus": "synced",
+                    "documentConsent": true,
+                    "lastSyncAt": "2026-12-23T10:15:00Z",
+                    "photos": [
+                      {
+                        "photoId": "501",
+                        "status": "approved",
+                        "isProfilePhoto": true
+                      }
+                    ],
+                    "documents": {
+                      "idProof": {
+                        "documentId": "301",
+                        "status": "approved"
+                      },
+                      "salarySlip": null,
+                      "horoscope": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/batch": {
+      "post": {
+        "summary": "Bulk events",
+        "description": "Up to 50 events without files in one request, applied in the given order. Each has its own event ID, version and result, as if it had been sent alone. The HTTP status is 200 when the request itself was valid; check `http` and `success` of every result. For larger numbers send page after page.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "events": [
+                  {
+                    "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                    "version": 1201,
+                    "activity": "PROFILE_UPDATE",
+                    "userId": "GB1A2B3456",
+                    "body": {
+                      "user_about": {
+                        "user_about": "Hello"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "success": true,
+                  "total": 1,
+                  "failed": 0,
+                  "results": [
+                    {
+                      "http": 200,
+                      "success": true,
+                      "result": "applied",
+                      "userId": "GB1A2B3456",
+                      "sections": [
+                        "user_about"
+                      ],
+                      "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                      "activity": "PROFILE_UPDATE"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "summary": "List members",
+        "description": "All your members, oldest first, at most 100 per page. Send `nextCursor` as `cursor` for the next page; it is `null` on the last one.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "50"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "0"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "success": true,
+                  "users": [
+                    {
+                      "userId": "GB1A2B3456",
+                      "choiceMarriageUserId": "GB1A2B3456",
+                      "userStatus": "approved",
+                      "accountStatus": "active",
+                      "public": true,
+                      "passwordStatus": "synced",
+                      "documentConsent": true,
+                      "lastSyncAt": "2026-12-23T10:15:00Z"
+                    }
+                  ],
+                  "nextCursor": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/{eventId}": {
+      "get": {
+        "summary": "Status of an event",
+        "description": "What happened to one event. `retry` is true when the same event should be sent again.",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "success": true,
+                  "event": {
+                    "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                    "activity": "PROFILE_UPDATE",
+                    "version": 1201,
+                    "userId": "GB1A2B3456",
+                    "recordId": null,
+                    "result": "applied",
+                    "errorCode": null,
+                    "retry": false,
+                    "attempts": 1,
+                    "updatedAt": "2026-12-23T10:15:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events": {
+      "get": {
+        "summary": "List events",
+        "description": "Your events, newest first. `result`: `failed` or `applied`; `userId` limits it to one member. To retry an event, send it again with the same event ID.",
+        "parameters": [
+          {
+            "name": "result",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "failed"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "50"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "success": true,
+                  "events": [
+                    {
+                      "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                      "activity": "PROFILE_UPDATE",
+                      "version": 1201,
+                      "userId": "GB1A2B3456",
+                      "recordId": null,
+                      "result": "applied",
+                      "errorCode": null,
+                      "retry": false,
+                      "attempts": 1,
+                      "updatedAt": "2026-12-23T10:15:00Z"
+                    }
+                  ],
+                  "page": 1,
+                  "hasMore": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "site": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Sync-Site"
+      },
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "parameters": {
+      "EventId": {
+        "name": "X-Event-Id",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "description": "New for every event, the same when it is sent again"
+      },
+      "RecordVersion": {
+        "name": "X-Record-Version",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1
+        },
+        "description": "Grows with every change of the record"
+      }
+    },
+    "schemas": {
+      "Ack": {
+        "type": "object",
+        "required": [
+          "success",
+          "result",
+          "eventId",
+          "activity",
+          "userId"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "unchanged",
+              "duplicate"
+            ]
+          },
+          "originalResult": {
+            "type": "string"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "activity": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "success",
+          "error"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "refused",
+              "conflict",
+              "stale",
+              "failed"
+            ]
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_REQUEST",
+                  "INVALID_JSON",
+                  "INVALID_EVENT_ID",
+                  "INVALID_RECORD_VERSION",
+                  "INVALID_CREDENTIALS",
+                  "HTTPS_REQUIRED",
+                  "BROWSER_NOT_ALLOWED",
+                  "SITE_DISABLED",
+                  "ACTIVITY_NOT_ALLOWED",
+                  "REGISTRATION_NOT_ALLOWED",
+                  "CONSENT_REQUIRED",
+                  "USER_NOT_REGISTERED",
+                  "PHOTO_NOT_FOUND",
+                  "DOCUMENT_NOT_FOUND",
+                  "EVENT_NOT_FOUND",
+                  "UNKNOWN_ENDPOINT",
+                  "METHOD_NOT_ALLOWED",
+                  "USER_ALREADY_REGISTERED",
+                  "ACCOUNT_CONFLICT",
+                  "EVENT_ID_REUSED",
+                  "STALE_VERSION",
+                  "ALREADY_APPROVED",
+                  "USER_SUSPENDED",
+                  "APPROVAL_NOT_POSSIBLE",
+                  "REVIEWED_ON_CHOICEMARRIAGE",
+                  "DUPLICATE_FILE",
+                  "PHOTO_ID_IN_USE",
+                  "DOCUMENT_ID_IN_USE",
+                  "LOCAL_DOCUMENT_EXISTS",
+                  "PASSWORD_CHANGED_ON_CHOICEMARRIAGE",
+                  "USER_REMOVED",
+                  "FILE_TOO_LARGE",
+                  "FILE_TYPE_NOT_ALLOWED",
+                  "JSON_REQUIRED",
+                  "MULTIPART_REQUIRED",
+                  "VALIDATION_FAILED",
+                  "PLAINTEXT_PASSWORD_REFUSED",
+                  "FILE_REQUIRED",
+                  "RATE_LIMITED",
+                  "TEMPORARY_FAILURE"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "activity": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

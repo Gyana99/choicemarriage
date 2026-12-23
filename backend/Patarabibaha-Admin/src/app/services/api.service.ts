@@ -128,6 +128,11 @@ export class ApiService {
     return this.http.post(this.appservices.getApipath() + 'admin/memberProfile', { id }, { headers: this.headers });
   }
 
+  /** Child websites (integration API): sites, sites/save, sites/key, sites/status, members, lookup, history. */
+  public integration(action: string, body: any = {}) {
+    return this.http.post(this.appservices.getApipath() + 'admin/integration/' + action, body, { headers: this.headers });
+  }
+
   /** Photo review: approve | reject | setProfile | delete (one transaction, refused when already done). */
   public reviewPhoto(photoId: number, action: 'approve' | 'reject' | 'setProfile' | 'delete') {
     return this.http.post(this.appservices.getApipath() + 'admin/reviewPhoto', { photoId, action }, { headers: this.headers });

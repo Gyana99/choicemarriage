@@ -111,7 +111,7 @@ async function userLogin(req, res) {
   if (!(await passwordMatches(password, login.auth_password))) {
     return send(res, { status: false, success: false, message: 'Password not match !' });
   }
-  const publish = await db.query('SELECT status FROM user_info WHERE user_id = ?', [login.auth_ID]);
+  const publish = await db.query('SELECT status, user_status FROM user_info WHERE user_id = ?', [login.auth_ID]);
   if (!publish.length) throw new Error('Undefined array key 0');
   if (!php.looseEquals(publish[0].status, 1)) {
     return send(res, {
@@ -119,6 +119,10 @@ async function userLogin(req, res) {
       success: false,
       message: 'For some unavoidable circumstances your account is not accessible. On clicking WhatUp Icon you can contact Admin',
     });
+  }
+  // set only by the integration API, when the website the member registered on rejected the profile
+  if (publish[0].user_status === 'Rejected') {
+    return send(res, { status: false, success: false, message: 'Your profile was not approved. Please contact the Admin.' });
   }
   await db.query('UPDATE user_info SET online_status = 1 WHERE user_id = ? AND user_email = ?', [login.auth_ID, user]);
   const exp = nowSeconds() + config.jwt.expiresInHours * 3600;
