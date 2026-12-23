@@ -179,7 +179,7 @@ curl -s -o /dev/null -w '%{http_code}\n' $API/storage/idproof/test.pdf
 
 If the second command answers `HTTPS_REQUIRED` although you used https, the web server does not tell the backend about HTTPS. Check that Force HTTPS Redirect is on, then set `INTEGRATION_REQUIRE_HTTPS=false`.
 
-Then create a website in **Settings → Child Websites** and test with its key. This changes nothing, because the user does not exist (HTTP 404, `USER_NOT_REGISTERED`):
+Then create a website with `node scripts/central-sync-site.js add test-site "Test"` in the API folder and test with its key. This changes nothing, because the user does not exist (HTTP 404, `USER_NOT_REGISTERED`):
 
 ```bash
 curl -s -X PUT $API/v1/integration/users/NOBODY1/profile \
@@ -194,7 +194,7 @@ For a complete test, run the Postman collection with a test website and a test m
 
 **Only the integration API:** set `INTEGRATION_API_ENABLED=false` and restart. The rest of the website is not affected, and received members stay.
 
-**One child website:** disable it in **Settings → Child Websites**.
+**One child website:** run `node scripts/central-sync-site.js disable <website code>`.
 
 **The whole release:** put the earlier `patrabibaha-api` folder and `public_html` back and restart. The earlier code works with the updated database.
 
@@ -209,5 +209,5 @@ mysql -u DB_USER -p DB_NAME < ~/backups/choicemarriage_YYYYMMDD_HHMM.sql
 ## Before opening to the public
 
 - `NODE_ENV=production`, new `JWT_SECRET`, `ADMIN_GATE_*` set, real mail settings with `MAIL_TEST_MODE=false`.
-- Look at **Settings → Child Websites → Sync history** during the first days. The history is never deleted automatically.
+- Run `node scripts/central-sync-site.js failed <website code>` during the first days. The history (`sync_inbox`) is never deleted automatically.
 - Passwords are stored as MD5 without a salt, as in the Lumen system. That is weak protection if the database leaks, and the reason password hashes are not synchronized by default. Plan a change to bcrypt for all websites together.

@@ -27,6 +27,8 @@ const php = require('../../utils/php');
 const storage = require('../fileStorageService');
 const watermark = require('../watermarkService');
 const activation = require('../memberActivationService');
+const stories = require('../successStoryService');
+const { columnsExist } = require('../../helpers/optionalColumns');
 const { SECTIONS, ACCOUNT, checkSections, checkColumns, plaintextField, ageOn, clean, plain, blank } = require('./fields');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,6 +56,10 @@ const ACTIVITIES = {
   PHOTO_DELETE: 'Photo deletion',
   ACCOUNT_STATUS: 'Activation or deactivation',
   USER_DELETE: 'Profile deletion',
+  DELETE_REQUEST: 'Delete request',
+  CHANGE_REQUEST: 'Account change request',
+  SUCCESS_STORY: 'Success story',
+  SUCCESS_STORY_DELETE: 'Success story deletion',
 };
 
 const DOCUMENTS = {
@@ -325,17 +331,19 @@ async function savePhoto(tx, ctx, id, { photoId, file }, info) {
 
 // ------------------------------------------------------------------ activities
 
+function reasonOf(v, errors, name = 'reason') {
+  if (blank(v)) return null;
+  const reason = typeof v === 'string' ? clean(v).replace(/\s+/g, ' ') : '';
+  if (!reason || reason.length > 500) errors[name] = 'must be text of at most 500 characters';
+  return reason;
+}
+
 /** What an approval request may contain. */
 function decision(body, extra = []) {
   const errors = {};
   for (const k of Object.keys(body)) if (!['status', 'reason', ...extra].includes(k)) errors[k] = 'is not accepted by this endpoint';
   if (!['approved', 'rejected'].includes(body.status)) errors.status = 'must be "approved" or "rejected"';
-  let reason = null;
-  if (!blank(body.reason)) {
-    reason = typeof body.reason === 'string' ? clean(body.reason).replace(/\s+/g, ' ') : '';
-    if (!reason || reason.length > 500) errors.reason = 'must be text of at most 500 characters';
-  }
-  return { errors, approved: body.status === 'approved', reason };
+  return { errors, approved: body.status === 'approved', reason: reasonOf(body.reason, errors) };
 }
 const idField = (v, name, errors) => {
   const s = typeof v === 'number' ? String(v) : v;
@@ -559,7 +567,7 @@ async function prepareDocument(kind, ctx, body, files) {
       const owner = await first(tx, `SELECT user_ID FROM ${doc.table} WHERE id = ?`, [map.central_record_id]);
       if (owner && String(owner.user_ID) !== m.id) throw new Refusal(409, 'DOCUMENT_ID_IN_USE', 'This documentId belongs to another user of your website.');
     }
-    if (row) {
+    if (row && row.ID_image) {
       const ours = await first(tx, 'SELECT source_record_id, file_sha256 FROM sync_record_map WHERE site_id = ? AND kind = ? AND central_record_id = ? AND file_name = ?', [site.site_id, kind, String(row.id), row.ID_image]);
       if (!ours) throw new Refusal(409, 'LOCAL_DOCUMENT_EXISTS', `The member uploaded a ${doc.name.toLowerCase()} on ChoiceMarriage itself; it is not replaced.`);
       if (ours.source_record_id === documentId && ours.file_sha256 === file.sha256) {
@@ -614,21 +622,59 @@ function prepareDocumentApproval(kind, ctx, body) {
 const VERIFICATION = { idProof: 'id_proof_status', salarySlip: 'salary_slip_status', horoscope: 'horoscope_status' };
 const VERIFICATION_STATES = ['none', 'pending', 'approved', 'rejected'];
 
+const VERIFICATION_DOCUMENT = { idProof: 'idproof', salarySlip: 'salaryslip', horoscope: 'horoscope' };
+
+/**
+ * The reported state in the document table the admin pages read: a row without a file. A document the
+ * member uploaded on ChoiceMarriage, or one reviewed here, stays as it is. A file this website sent
+ * earlier goes when it is no longer verified there (rejected, or replaced by a new one).
+ */
+async function writeDocumentState(tx, ctx, id, kind, state, reason) {
+  const doc = DOCUMENTS[kind];
+  const row = await first(tx, `SELECT id, ID_image, CAST(status AS UNSIGNED) AS status, review_status, review_note, reviewed_by FROM ${doc.table} WHERE user_ID = ? ORDER BY id LIMIT 1 FOR UPDATE`, [id]);
+  if (row && row.ID_image) {
+    const ours = await first(tx, 'SELECT 1 AS x FROM sync_record_map WHERE site_id = ? AND kind = ? AND central_record_id = ? AND file_name = ?', [ctx.site.site_id, kind, String(row.id), row.ID_image]);
+    if (!ours || state === 'approved' || reviewedHere(row)) return false;
+    ctx.obsolete.push([doc.folder, row.ID_image]);
+    await tx.query('DELETE FROM sync_record_map WHERE site_id = ? AND kind = ? AND central_record_id = ?', [ctx.site.site_id, kind, String(row.id)]);
+  }
+  if (state === 'none') {
+    if (row) await tx.query(`DELETE FROM ${doc.table} WHERE id = ? AND user_ID = ?`, [row.id, id]);
+    return Boolean(row);
+  }
+  const now = row && (Number(row.status) === 1 ? 'approved' : row.review_status === 'rejected' ? 'rejected' : 'pending');
+  const review = state === 'pending' ? [null, null, null] : REVIEW(ctx.site, { approved: state === 'approved', reason });
+  if (now === state && !row.ID_image && (row.review_note || null) === review[1]) return false;
+  const values = [state === 'approved' ? 1 : 0, ...review, state === 'pending' ? null : php.phpDate('Y-m-d H:i:s')];
+  if (row) await tx.query(`UPDATE ${doc.table} SET ID_image = NULL, status = ?, review_status = ?, review_note = ?, reviewed_by = ?, reviewed_at = ? WHERE id = ? AND user_ID = ?`, [...values, row.id, id]);
+  else await tx.query(`INSERT INTO ${doc.table} (user_ID, status, review_status, review_note, reviewed_by, reviewed_at) VALUES (?, ?, ?, ?, ?, ?)`, [id, ...values]);
+  return true;
+}
+
 /**
  * PATCH /users/:userId/verification
  * What the website found out about the member's documents, without the documents. All three states come
- * together, so one record version orders them. Kept in sync_member_map, apart from documents uploaded here.
+ * together, so one record version orders them. Kept in sync_member_map and shown on the usual admin pages.
  */
 function prepareVerification(ctx, body) {
   const errors = {};
-  for (const k of Object.keys(body)) if (!VERIFICATION[k]) errors[k] = 'is not accepted by this endpoint';
+  for (const k of Object.keys(body)) if (!VERIFICATION[k] && k !== 'reasons') errors[k] = 'is not accepted by this endpoint';
   for (const k of Object.keys(VERIFICATION)) if (!VERIFICATION_STATES.includes(body[k])) errors[k] = `must be one of ${VERIFICATION_STATES.join(', ')}`;
+  const reasons = {};
+  if (body.reasons !== undefined && !plain(body.reasons)) errors.reasons = 'must be an object';
+  else for (const [k, v] of Object.entries(body.reasons || {})) {
+    if (!VERIFICATION[k]) errors[`reasons.${k}`] = 'is not accepted by this endpoint';
+    else reasons[k] = reasonOf(v, errors, `reasons.${k}`);
+  }
   fail(errors);
   return async (tx) => {
     const m = await member(tx, ctx);
     await takeVersion(tx, ctx, 'verification');
     const data = { verification: Object.fromEntries(Object.keys(VERIFICATION).map((k) => [k, body[k]])) };
-    if (Object.entries(VERIFICATION).every(([k, column]) => m.map[column] === body[k])) return { result: 'unchanged', data };
+    let changed = Object.entries(VERIFICATION).some(([k, column]) => m.map[column] !== body[k]);
+    // eslint-disable-next-line no-await-in-loop
+    for (const [k, kind] of Object.entries(VERIFICATION_DOCUMENT)) changed = (await writeDocumentState(tx, ctx, m.id, kind, body[k], reasons[k])) || changed;
+    if (!changed) return { result: 'unchanged', data };
     await update(tx, 'sync_member_map', 'id', m.map.id, Object.fromEntries(Object.entries(VERIFICATION).map(([k, column]) => [column, body[k]])));
     return { data };
   };
@@ -742,11 +788,249 @@ function prepareUserDelete(ctx) {
     await tx.query("UPDATE user_info SET user_status = 'Deleted', status = 0, deleted = 0, online_status = 0 WHERE user_id = ?", [ctx.centralId]);
     await tx.query("UPDATE auth_user SET account_status = 'deleted' WHERE auth_ID = ?", [ctx.centralId]);
     await tx.query("UPDATE sync_member_map SET site_status = 'deleted', site_hidden = 1 WHERE id = ?", [map.id]);
+    await closeRequests(tx, ctx);
+    return { data };
+  };
+}
+
+/** A deleted member: the delete request is approved, nothing of the member waits for a review, no story stays public. */
+async function closeRequests(tx, ctx) {
+  const mapped = (kind) => tx.query('SELECT central_record_id AS id FROM sync_record_map WHERE site_id = ? AND kind = ?', [ctx.site.site_id, kind]);
+  const u = await first(tx, 'SELECT user_full_name, user_email, user_phone_no, country_code, user_whatsapp_no, whats_app_c_code FROM user_info WHERE user_id = ?', [ctx.centralId]);
+  const s = (v) => (v === null || v === undefined ? '' : String(v));
+  // the same archive values the approval on this website stores
+  if (u && (await deleteReview())) {
+    await tx.query(
+      `UPDATE user_delete_request SET user_name = ?, user_mailid = ?, user_phone_number = ?, user_whatsapp_number = ?, states = 1, review_status = 'approved', reviewed_by = ?, reviewed_at = NOW()
+        WHERE user_id = ? AND states = 0 AND (review_status IS NULL OR review_status <> 'rejected')`,
+      [u.user_full_name, u.user_email, `${s(u.country_code)} ${s(u.user_phone_no)}`, `${s(u.whats_app_c_code)} ${s(u.user_whatsapp_no)}`, reviewer(ctx.site), ctx.centralId]
+    );
+  }
+  /* eslint-disable no-await-in-loop */
+  for (const p of await tx.query(
+    `SELECT p.id, p.user_profile_images AS file FROM user_profile_images p JOIN sync_record_map r ON r.central_record_id = p.id AND r.kind = 'photo'
+      WHERE r.site_id = ? AND p.user_ID = ? AND p.status = 'pending'`,
+    [ctx.site.site_id, ctx.centralId]
+  )) {
+    await tx.query('DELETE FROM user_profile_images WHERE id = ?', [p.id]);
+    ctx.obsolete.push(['', p.file], [watermark.ORIGINALS, p.file]);
+  }
+  for (const doc of Object.values(DOCUMENTS)) await tx.query(`DELETE FROM ${doc.table} WHERE user_ID = ? AND COALESCE(ID_image, '') = '' AND status = 0 AND review_status IS NULL`, [ctx.centralId]);
+  for (const [kind, c] of Object.entries(CHANGES)) {
+    const ids = (await mapped(`change-${kind}`)).map((r) => r.id);
+    if (ids.length) await tx.query(`DELETE FROM ${c.table} WHERE user_id = ? AND change_states = 0 AND id IN (${ids.map(() => '?').join(', ')})`, [ctx.centralId, ...ids]);
+  }
+  const shown = (await mapped('story')).map((r) => r.id);
+  if (shown.length) await tx.query(`UPDATE ${stories.TABLE} SET status = 0 WHERE login_id = ? AND id IN (${shown.map(() => '?').join(', ')})`, [ctx.centralId, ...shown]);
+  /* eslint-enable no-await-in-loop */
+}
+
+// ------------------------------------------------------------------ requests that wait for a review
+
+const deleteReview = () => columnsExist('user_delete_request', ['review_status', 'review_note', 'reviewed_by', 'reviewed_at']);
+const REQUEST_STATES = ['pending', 'approved', 'rejected'];
+/** A missing optional column on this server: repeated later, nothing the child website can correct. */
+const needsUpdate = (file) => Object.assign(new Error(`database/migrations/${file} is missing`), { code: `run ${file}` });
+
+/** 'YYYY-MM-DD hh:mm:ss' of an ISO date, or null. */
+function dateOf(v, errors, name) {
+  if (blank(v)) return null;
+  const d = new Date(typeof v === 'string' ? v : NaN);
+  if (Number.isNaN(d.getTime()) || d.getTime() > Date.now() + 24 * 3600000) {
+    errors[name] = 'must be a date and time (ISO 8601)';
+    return null;
+  }
+  return sqlDate(d);
+}
+const onlyFields = (body, allowed, errors) => {
+  for (const k of Object.keys(body)) if (!allowed.includes(k)) errors[k] = 'is not accepted by this endpoint';
+};
+const checkRecordId = (id) => {
+  if (!RECORD_ID.test(String(id))) throw invalid({ requestId: 'is not a valid id' });
+};
+
+/** PUT /users/:userId/delete-requests/:requestId. The accepted request is DELETE /users/:userId. */
+function prepareDeleteRequest(ctx, body) {
+  const errors = {};
+  checkRecordId(ctx.recordId);
+  onlyFields(body, ['status', 'cause', 'reason', 'requestedAt'], errors);
+  if (!['pending', 'rejected'].includes(body.status)) errors.status = 'must be "pending" or "rejected"; an accepted request is DELETE /users/{userId}';
+  if (!blank(body.cause) && (typeof body.cause !== 'string' || body.cause.length > 2000)) errors.cause = 'must be text of at most 2000 characters';
+  const reason = reasonOf(body.reason, errors);
+  const at = dateOf(body.requestedAt, errors, 'requestedAt');
+  fail(errors);
+  return async (tx) => {
+    if (!(await deleteReview())) throw needsUpdate('20261220_delete_request_review.sql');
+    const m = await member(tx, ctx);
+    await takeVersion(tx, ctx, `delete:${ctx.recordId}`);
+    const map = await recordOf(tx, ctx.site, 'delete', ctx.recordId);
+    const row = map && (await first(tx, 'SELECT request_id, user_id, CAST(states AS UNSIGNED) AS states, user_cause, review_status, review_note, reviewed_by FROM user_delete_request WHERE request_id = ? FOR UPDATE', [map.central_record_id]));
+    if (row && String(row.user_id) !== m.id) throw new Refusal(409, 'REQUEST_ID_IN_USE', 'This request id belongs to another user of your website.');
+    const rejected = body.status === 'rejected';
+    const data = { requestId: ctx.recordId, status: body.status };
+    const now = row && (Number(row.states) === 1 ? 'approved' : row.review_status === 'rejected' ? 'rejected' : 'pending');
+    const cause = blank(body.cause) ? null : clean(body.cause);
+    const review = rejected ? REVIEW(ctx.site, { approved: false, reason }) : [null, null, null];
+    if (row && now === body.status && (row.user_cause || null) === cause && (row.review_note || null) === review[1]) return { result: 'unchanged', data };
+    if (row && now !== body.status && reviewedHere(row)) throw LOCAL();
+    const values = { user_cause: cause, states: 0, review_status: review[0], review_note: review[1], reviewed_by: review[2], reviewed_at: rejected ? php.phpDate('Y-m-d H:i:s') : null, ...(at ? { created_At: at } : {}) };
+    if (row) await update(tx, 'user_delete_request', 'request_id', row.request_id, values);
+    else await mapRecord(tx, ctx.site, 'delete', ctx.recordId, (await insert(tx, 'user_delete_request', { user_id: m.id, ...values })).insertId, null, null);
+    return { data };
+  };
+}
+
+const CHANGES = {
+  email: { table: 'email_id_update', from: 'old_email_id', to: 'new_email_id', check: 'auth_email' },
+  mobile: { table: 'mobile_no_update', from: 'old_mobile_no', to: 'new_mobile_no', check: 'auth_phone_no', code: true },
+  whatsapp: { table: 'whatsapp_no_update', from: 'old_whatsapp_no', to: 'new_whatsapp_no', check: 'user_whatsapp_no', code: true },
+  gender: { table: 'gender_update', from: 'old_gender', to: 'new_gender', check: 'user_gender' },
+};
+
+/**
+ * PUT /users/:userId/change-requests/:requestId
+ * The request and its decision only. The new value itself comes with PATCH /users/:userId/account after the
+ * approval, so a waiting or rejected request never changes the profile.
+ */
+function prepareChangeRequest(ctx, body) {
+  const errors = {};
+  checkRecordId(ctx.recordId);
+  const kind = Object.prototype.hasOwnProperty.call(CHANGES, String(body.kind)) ? CHANGES[body.kind] : null;
+  onlyFields(body, ['kind', 'status', 'previous', 'requested', 'reason', 'requestedAt', ...(kind && kind.code ? ['countryCode'] : [])], errors);
+  if (!kind) errors.kind = `must be one of ${Object.keys(CHANGES).join(', ')}`;
+  if (!REQUEST_STATES.includes(body.status)) errors.status = `must be one of ${REQUEST_STATES.join(', ')}`;
+  let requested = null;
+  if (kind) requested = checkColumns({ [kind.check]: body.requested }, { [kind.check]: ACCOUNT[kind.check] }, 'requested:', errors)[kind.check];
+  const wrong = Object.keys(errors).find((k) => k.startsWith('requested:'));
+  if (wrong) {
+    errors.requested = errors[wrong];
+    delete errors[wrong];
+  } else if (kind && blank(requested)) errors.requested = 'is required';
+  if (!blank(body.previous) && (typeof body.previous !== 'string' || body.previous.length > 100)) errors.previous = 'must be text of at most 100 characters';
+  if (!blank(body.countryCode) && !/^\+?\d{1,4}$/.test(String(body.countryCode))) errors.countryCode = 'must be 1 to 4 digits';
+  const reason = reasonOf(body.reason, errors);
+  const at = dateOf(body.requestedAt, errors, 'requestedAt');
+  fail(errors);
+  return async (tx) => {
+    const m = await member(tx, ctx);
+    const group = `change-${body.kind}`;
+    await takeVersion(tx, ctx, `chg-${body.kind[0]}:${ctx.recordId}`); // data_group has 60 characters
+    const map = await recordOf(tx, ctx.site, group, ctx.recordId);
+    const row = map && (await first(tx, `SELECT id, user_id, CAST(change_states AS UNSIGNED) AS done, review_status, review_note, reviewed_by FROM ${kind.table} WHERE id = ? FOR UPDATE`, [map.central_record_id]));
+    if (row && String(row.user_id) !== m.id) throw new Refusal(409, 'REQUEST_ID_IN_USE', 'This request id belongs to another user of your website.');
+    const data = { requestId: ctx.recordId, kind: body.kind, status: body.status };
+    const now = row && (!Number(row.done) ? 'pending' : row.review_status === 'rejected' ? 'rejected' : 'approved');
+    const review = body.status === 'pending' ? [null, null, null] : REVIEW(ctx.site, { approved: body.status === 'approved', reason });
+    if (row && now === body.status && (row.review_note || null) === review[1]) return { result: 'unchanged', data };
+    if (row && now !== body.status && reviewedHere(row)) throw LOCAL();
+    const values = {
+      [kind.from]: blank(body.previous) ? '' : clean(body.previous), [kind.to]: String(requested), change_states: body.status === 'pending' ? 0 : 1,
+      review_status: review[0], review_note: review[1], reviewed_by: review[2], reviewed_at: body.status === 'pending' ? null : php.phpDate('Y-m-d H:i:s'),
+      ...(kind.code ? { c_code: blank(body.countryCode) ? null : String(body.countryCode).replace(/^\+/, '') } : {}), ...(at ? { created_At: at } : {}),
+    };
+    if (row) await update(tx, kind.table, 'id', row.id, values);
+    else await mapRecord(tx, ctx.site, group, ctx.recordId, (await insert(tx, kind.table, { user_id: m.id, ...values })).insertId, null, null);
+    return { data };
+  };
+}
+
+// ------------------------------------------------------------------ success stories
+
+/**
+ * PUT /users/:userId/success-stories/:storyId
+ * The whole story with its photo and state; a repeated request changes nothing. Only status "approved" together
+ * with "published" shows it on the website. A story a ChoiceMarriage admin decided on keeps that decision.
+ */
+async function prepareStory(ctx, body, files) {
+  const errors = {};
+  if (!RECORD_ID.test(String(ctx.recordId))) throw invalid({ storyId: 'is not a valid id' });
+  onlyFields(body, ['status', 'published', 'reason', 'submittedAt', 'partnerUserId', 'story'], errors);
+  if (!REQUEST_STATES.includes(body.status)) errors.status = `must be one of ${REQUEST_STATES.join(', ')}`;
+  if (body.published !== undefined && typeof body.published !== 'boolean') errors.published = 'must be true or false';
+  if (body.published === true && body.status !== 'approved') errors.published = 'can only be true for an approved story';
+  if (!blank(body.partnerUserId) && !USER_ID.test(String(body.partnerUserId))) errors.partnerUserId = 'is not a valid user id';
+  const reason = reasonOf(body.reason, errors);
+  const at = dateOf(body.submittedAt, errors, 'submittedAt');
+  const input = plain(body.story) ? body.story : {};
+  if (!plain(body.story)) errors.story = 'is required';
+  const texts = ['login_name', 'partner_name', ...stories.TEXT_FIELDS];
+  for (const k of Object.keys(input)) if (![...texts, 'marriage_date', 'ring_exchange_date'].includes(k)) errors[`story.${k}`] = 'is not accepted by this endpoint';
+  const story = {};
+  for (const k of texts) {
+    const max = k.endsWith('_name') ? stories.NAME_MAX : stories.TEXT_MAX;
+    if (!blank(input[k]) && (typeof input[k] !== 'string' || input[k].length > max)) errors[`story.${k}`] = `must be text of at most ${max} characters`;
+    else story[k] = stories.cleanText(input[k], max);
+  }
+  for (const k of ['login_name', 'partner_name']) if (!story[k] && !errors[`story.${k}`]) errors[`story.${k}`] = 'is required';
+  for (const k of ['marriage_date', 'ring_exchange_date']) {
+    story[k] = stories.validDate(input[k]);
+    if (!blank(input[k]) && !story[k]) errors[`story.${k}`] = 'must be a date (YYYY-MM-DD)';
+  }
+  fail(errors);
+  const photo = files.length ? await checkFile(files[0]) : null;
+
+  return async (tx) => {
+    if (!(await stories.reviewReady())) throw needsUpdate('20261220_success_story_review.sql');
+    const { site, recordId: storyId } = ctx;
+    const m = await member(tx, ctx);
+    await takeVersion(tx, ctx, `story:${storyId}`);
+    const map = await recordOf(tx, site, 'story', storyId);
+    const row = map && (await first(tx, `SELECT *, CAST(status AS UNSIGNED) AS shown FROM ${stories.TABLE} WHERE id = ? FOR UPDATE`, [map.central_record_id]));
+    if (row && String(row.login_id) !== m.id) throw new Refusal(409, 'STORY_ID_IN_USE', 'This storyId belongs to another user of your website.');
+    const partner = blank(body.partnerUserId) ? null : await first(tx, 'SELECT central_member_id AS id FROM sync_member_map WHERE site_id = ? AND source_member_id = ?', [site.site_id, String(body.partnerUserId)]);
+    const next = { ...story, partner_id: partner ? partner.id : null };
+    const kept = Boolean(row) && reviewedHere(row);
+    if (!kept) {
+      const review = body.status === 'pending' ? [null, null, null] : REVIEW(site, { approved: body.status === 'approved', reason });
+      Object.assign(next, { status: body.published === true ? 1 : 0, review_status: review[0], review_note: review[1], reviewed_by: review[2] });
+    }
+    let name = map ? map.file_name : null;
+    let sha = map ? map.file_sha256 : null;
+    if (photo && (!row || photo.sha256 !== sha)) {
+      if (row && row.wedding_photo && row.wedding_photo === name) ctx.obsolete.push([stories.PHOTO_FOLDER, name]);
+      name = `${php.uniqid()}${crypto.randomBytes(4).toString('hex')}.${photo.type}`;
+      sha = photo.sha256;
+      await store(ctx, stories.PHOTO_FOLDER, name, photo.buffer);
+      next.wedding_photo = name;
+    }
+    const same = (k) => {
+      const old = k === 'status' ? row.shown : row[k] instanceof Date ? php.phpDate('Y-m-d', row[k]) : row[k];
+      return String(old ?? '').slice(0, k.endsWith('_date') ? 10 : undefined) === String(next[k] ?? '');
+    };
+    const data = { storyId, status: kept ? row.review_status || 'pending' : body.status, published: kept ? Number(row.shown) === 1 : body.published === true };
+    if (row && Object.keys(next).every(same)) return { result: 'unchanged', data };
+    if (!kept) next.reviewed_at = body.status === 'pending' ? null : php.phpDate('Y-m-d H:i:s');
+    let id = row && row.id;
+    if (row) await update(tx, stories.TABLE, 'id', id, next);
+    else id = (await insert(tx, stories.TABLE, { ...next, login_id: m.id, created_At: at || stories.nowText() })).insertId;
+    await mapRecord(tx, site, 'story', storyId, id, name, sha);
+    return { http: row ? 200 : 201, data, note: kept ? 'The decision of the ChoiceMarriage administrator was kept.' : null };
+  };
+}
+
+/** DELETE /users/:userId/success-stories/:storyId */
+function prepareStoryDelete(ctx) {
+  if (!RECORD_ID.test(String(ctx.recordId))) throw invalid({ storyId: 'is not a valid id' });
+  return async (tx) => {
+    const m = await member(tx, ctx);
+    const map = await recordOf(tx, ctx.site, 'story', ctx.recordId);
+    const row = map && (await first(tx, `SELECT id, login_id, wedding_photo FROM ${stories.TABLE} WHERE id = ? FOR UPDATE`, [map.central_record_id]));
+    if (row && String(row.login_id) !== m.id) throw new Refusal(404, 'STORY_NOT_FOUND', 'This story was not sent for this user.');
+    await takeVersion(tx, ctx, `story:${ctx.recordId}`); // a late, older request must not bring it back
+    const data = { storyId: ctx.recordId, status: 'deleted' };
+    if (map) await tx.query("DELETE FROM sync_record_map WHERE site_id = ? AND kind = 'story' AND source_record_id = ?", [ctx.site.site_id, ctx.recordId]);
+    if (!row) return { result: 'unchanged', data };
+    await tx.query(`DELETE FROM ${stories.TABLE} WHERE id = ?`, [row.id]);
+    if (map.file_name && map.file_name === row.wedding_photo) ctx.obsolete.push([stories.PHOTO_FOLDER, map.file_name]);
     return { data };
   };
 }
 
 const PREPARE = {
+  DELETE_REQUEST: prepareDeleteRequest,
+  CHANGE_REQUEST: prepareChangeRequest,
+  SUCCESS_STORY: prepareStory,
+  SUCCESS_STORY_DELETE: prepareStoryDelete,
   PHOTO_DELETE: preparePhotoDelete,
   ACCOUNT_STATUS: prepareStatus,
   USER_DELETE: prepareUserDelete,

@@ -69,6 +69,18 @@ const REQUIRED = [
     feature: 'the integration API for child websites (INTEGRATION_API_ENABLED)',
     only: () => require('./environment').integration.enabled,
   },
+  {
+    table: 'success_story_by_user',
+    column: 'review_status',
+    migration: 'database/migrations/20261220_success_story_review.sql',
+    feature: 'rejecting success stories, and the success stories of child websites',
+  },
+  {
+    table: 'user_delete_request',
+    column: 'review_status',
+    migration: 'database/migrations/20261220_delete_request_review.sql',
+    feature: 'rejecting delete requests, and the delete requests of child websites',
+  },
 ];
 
 /** @returns {Promise<Array<{table:string,column:string|null,migration:string,feature:string}>>} missing items */

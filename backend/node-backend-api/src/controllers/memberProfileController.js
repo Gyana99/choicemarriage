@@ -16,6 +16,7 @@ const membership = require('../services/membershipService');
 const { send } = require('../utils/response');
 const { opt } = require('../helpers/input');
 const php = require('../utils/php');
+const { columnsExist } = require('../helpers/optionalColumns');
 
 const MEMBER_ID = /^[A-Za-z0-9_@-]{1,64}$/; // generated ids can hold "@" (chr(64))
 
@@ -64,11 +65,12 @@ function parseJson(text) {
 
 /** Uploaded documents of one kind (status 1 = approved by an admin, 0 = waiting / rejected). */
 async function documents(table, userId) {
+  const review = await columnsExist(table, ['review_status']);
   const rows = await db.query(
-    `SELECT id, ID_image AS file, CAST(status AS UNSIGNED) AS status FROM ${table} WHERE user_ID = ? ORDER BY id DESC`,
+    `SELECT id, ID_image AS file, CAST(status AS UNSIGNED) AS status${review ? ', review_status' : ''} FROM ${table} WHERE user_ID = ? ORDER BY id DESC`,
     [userId]
   );
-  return rows.map((r) => ({ id: r.id, file: r.file, approved: Number(r.status) === 1 }));
+  return rows.map((r) => ({ id: r.id, file: r.file, approved: Number(r.status) === 1, rejected: Number(r.status) !== 1 && r.review_status === 'rejected' }));
 }
 
 async function memberProfile(req, res) {

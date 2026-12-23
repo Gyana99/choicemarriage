@@ -191,8 +191,11 @@ function kindOf(input) {
   return Object.prototype.hasOwnProperty.call(KINDS, key) ? [key, KINDS[key]] : [null, null];
 }
 
+/** "site:patarabibaha" -> "patarabibaha": decided by the team of that website. */
+const reviewerName = (v) => (v ? String(v).replace(/^site:/, '') : null);
+
 function shape(kind, r) {
-  const out = { ...r, profile_exists: Boolean(Number(r.profile_exists)) };
+  const out = { ...r, profile_exists: Boolean(Number(r.profile_exists)), reviewed_by: reviewerName(r.reviewed_by) };
   if (kind.group === 'photo') out.is_profile = Boolean(Number(r.is_profile));
   if (kind.group === 'user') out.completed = Number(r.completed) === 1;
   return out;
@@ -294,9 +297,10 @@ async function reject(req, res) {
   const userCol = kind.group === 'change' ? 'user_id' : 'user_ID';
 
   const out = await run(res, async (tx) => {
-    const rows = await tx.query(`SELECT x.id, x.${userCol} AS user_id, ${statusSql(kind, f)} AS status FROM ${kind.table} x WHERE x.id = ? FOR UPDATE`, [id]);
+    const rows = await tx.query(`SELECT x.id, x.${userCol} AS user_id, ${statusSql(kind, f)} AS status${kind.group === 'doc' ? ', x.ID_image AS file' : ''} FROM ${kind.table} x WHERE x.id = ? FOR UPDATE`, [id]);
     if (!rows.length) throw new Refused('This request no longer exists. The list has been refreshed.');
     const r = rows[0];
+    if (kind.group === 'doc' && !r.file) throw new Refused('There is no file to review for this record.');
     if (r.status === 'rejected') throw new Refused('This request is already rejected.');
     if (r.status === 'approved') {
       throw new Refused(kind.group === 'change' ? 'This request has already been approved (the new value is in use).' : `This ${kind.name.toLowerCase()} is already approved.`);

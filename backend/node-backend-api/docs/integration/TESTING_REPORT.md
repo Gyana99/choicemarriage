@@ -6,30 +6,28 @@ Date: 23 December 2026. Local computer, Node.js 20.20, MariaDB 10.4.32. Nothing 
 
 | Test | Result |
 |---|---|
-| `tests/integration/integration-api.test.js`: the 17 activities, health, bulk and status calls, security and admin API over HTTP | 62 of 62 passed |
-| `tests/integration/integration-docs.test.js`: every documented sample, the error codes and the example client | 25 of 25 passed |
-| `tests/integration/central-integration.test.js` in the `patrabibaha` repository: child website and ChoiceMarriage end to end | 19 of 19 passed |
-| `tests/unit` | 50 of 50 passed |
-| All other integration tests | 378 of 378 passed |
-| Two running backends with production builds of the Angular apps, see below | 55 of 55 checks passed |
-| Production builds of all four Angular apps | Succeeded; no key and no integration address in them |
-| Rollback and repeat of `20261228` and `20261226`, and of `20261227` on the child website | Worked on test databases |
-| The cURL samples of the first 13 activities against a running server (earlier version) | 13 of 13 applied |
-| Admin pages in a browser: Child Websites (three tabs, add form), User Approval, member page | Shown correctly, no console errors |
-| Existing integration tests, before and after this change | No regression, see below |
+| ChoiceMarriage backend: all unit and integration tests, with the 21 activities and every documented sample | 524 of 524 passed |
+| PataraBibaha backend: all unit and integration tests | 450 of 450 passed |
+| of these, `central-integration.test.js`: both backends as separate processes with two databases | 22 of 22 passed |
+| Live scripts against two running servers, see below | 79 of 79 checks passed |
+| Production builds of all four Angular apps | Succeeded; no key, integration address or synchronization text in the admin bundles |
+| All eleven approval pages of both admin panels in a browser | Nothing about the synchronization shown |
+| Rollback and repeat of `20261228`, `20261226` and `20261227` (earlier version) | Worked on test databases |
 
 ## Both websites running
 
-Separate instances with empty test databases, on ports 3100 and 3101 (backends), 52602 and 52603 (admins), 4300 and 50318 (websites), because the usual ports were in use. All data was made up.
+Separate instances with test databases, on ports 3100 and 3101 (backends), 52602 and 52603 (admins). All data was made up.
 
-- **15 activities:** registration, approval, personal, family, education and partner preferences, photo approval, photo deletion, document status, e-mail and gender approval, deactivation and activation, deletion.
-- **Privacy:** a waiting photo or e-mail change is not sent, raw documents and passwords are never sent, a member without consent is not sent.
-- **Visibility on ChoiceMarriage:** recommended, recently joined, caste, free and online lists, the queries of quick, caste and advanced search, profile details, and the photo from the ChoiceMarriage address.
-- **Failures:** ChoiceMarriage stopped and started again, manual retry, wrong key, another website's member, the same original ID on two websites, an old event after a newer one.
-- **Independence:** a paid plan on the child website changes nothing here, and the synchronization changes no plan there.
-- **In a browser:** Child Websites with the caste and status filters, Central Synchronization, and the registration form with the consent box.
+| Script | Checks | Covers |
+|---|---|---|
+| Members | 27 | Registration, approval, profile sections, photos, deactivation, deletion, privacy |
+| Approval modules | 25 | Every approval page, approve and reject separately, in both databases; ChoiceMarriage stopped and started, automatic retry after 58 seconds; every event repeated without a duplicate |
+| Safety | 19 | Lists, independent membership, wrong key, another website's member, old event after a newer one, no secret in the logs |
+| Search | 8 | Quick, caste and advanced search, photo from the ChoiceMarriage address, hidden and shown again |
 
-This found two errors, both corrected: deactivated members were still in the **Online** and **Spotlight** lists and on their profile page, and `CORS_ALLOW_LOCALHOST` had no effect on the child website.
+In the browser, a salary slip was verified and a gender change was rejected with a reason on the PataraBibaha admin; both appeared on the ChoiceMarriage admin without any action there. An empty reason was refused.
+
+The search script first gave 6 of 8, because the test member had not chosen a main picture yet. After choosing it, 8 of 8 passed.
 
 ## What the tests cover
 
@@ -41,6 +39,7 @@ This found two errors, both corrected: deactivated members were still in the **O
 - **Files:** type by content, size, one file, path characters in ids, private files closed to visitors and other members.
 - **Login:** user ID, e-mail and mobile; changed password; password set on ChoiceMarriage stays; rejected members cannot sign in.
 - **Membership:** plan tables are the same before and after an account update and refused profile updates; the free plan is given once, without contact views.
+- **Requests and stories:** change and delete requests with approval and rejection, success stories submitted, edited, published, hidden, rejected and deleted, with their photo.
 - **Lifecycle:** photo deletion, deactivation and activation, deletion, no return after deletion.
 - **Bulk and status:** up to 50 events with a result for each, pages of members and events, only the own website's.
 - **Search:** pending and rejected members are in none of seven search calls.

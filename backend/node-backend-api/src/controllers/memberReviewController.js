@@ -102,8 +102,9 @@ async function reviewDocument(req, res) {
   const approve = action === 'approve';
 
   const out = await run(res, async (tx) => {
-    const rows = await tx.query(`SELECT id, user_ID, CAST(status AS UNSIGNED) AS status FROM ${kind.table} WHERE id = ? FOR UPDATE`, [docId]);
+    const rows = await tx.query(`SELECT id, user_ID, ID_image, CAST(status AS UNSIGNED) AS status FROM ${kind.table} WHERE id = ? FOR UPDATE`, [docId]);
     if (!rows.length) throw new Refused('This document no longer exists. The list has been refreshed.');
+    if (!rows[0].ID_image) throw new Refused('There is no file to review for this record.');
     const current = Number(rows[0].status) === 1;
     if (approve && current) throw new Refused(`${kind.name} is already verified.`);
     if (!approve && !current) throw new Refused(`${kind.name} is already waiting for review (not verified).`);

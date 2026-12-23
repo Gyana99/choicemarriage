@@ -11,6 +11,8 @@
  *   node scripts/central-sync-site.js domain <site-id> <domain>    informational only
  *   node scripts/central-sync-site.js enable|disable <site-id>     whole website on / off
  *   node scripts/central-sync-site.js sync-on|sync-off <site-id>   accept events or not
+ *   node scripts/central-sync-site.js failed <site-id>             the latest refused, conflicting or failed events
+ *   node scripts/central-sync-site.js member <site-id> <user-id>   the latest events of one member
  *
  * add and rotate print the API key ONCE; only its SHA-256 is stored. Put it in that website's
  * CENTRAL_API_KEY. Nothing else needs changing for a new website.
@@ -59,6 +61,17 @@ async function main() {
     case 'sync-on':
     case 'sync-off':
       return set('UPDATE sync_site SET sync_enabled = ? WHERE site_id = ?', [cmd === 'sync-on' ? 1 : 0, siteId]);
+    case 'failed':
+    case 'member': {
+      const rows = await db.query(
+        `SELECT event_id, event_type, source_member_id, source_record_id, result, http_status, error_code, message, attempts, received_at FROM sync_inbox
+          WHERE site_id = ? AND ${cmd === 'failed' ? "result NOT IN ('applied', 'unchanged', 'stale')" : 'source_member_id = ?'} ORDER BY received_at DESC LIMIT 100`,
+        cmd === 'failed' ? [siteId] : [siteId, words[0] || '']
+      );
+      if (rows.length) console.table(rows);
+      else console.log('nothing found');
+      return;
+    }
     default:
       console.log('Usage: see the comment at the top of scripts/central-sync-site.js');
       process.exitCode = 1;

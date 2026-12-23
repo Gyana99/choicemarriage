@@ -39,7 +39,7 @@ afterAll(async () => {
 });
 
 test.each(ENDPOINTS.map((e) => [e.title, e]))('%s: the sample works as documented', async (title, e) => {
-  const r = request(app)[e.method.toLowerCase()](`/v1/integration${e.path.replace(':userId', USER).replace(':photoId', '502')}`)
+  const r = request(app)[e.method.toLowerCase()](`/v1/integration${e.path.replace(':userId', USER).replace(':photoId', '502').replace(':recordId', (e.response && (e.response.requestId || e.response.storyId)) || '')}`)
     .set('X-Sync-Site', site).set('Authorization', `Bearer ${key}`).set('X-Event-Id', crypto.randomUUID()).set('X-Record-Version', String((version += 1)));
   let res;
   if (e.file) {

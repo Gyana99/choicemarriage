@@ -8,6 +8,7 @@
  */
 const { SECTIONS, ACCOUNT } = require('../src/services/integration/fields');
 const { INTEGRATION, SUPPORT } = require('../src/routes/integration');
+const stories = require('../src/services/successStoryService');
 
 const BASE = 'https://www.choicemarriage.com/node-api/v1/integration';
 const USER = 'GB1A2B3456';
@@ -136,12 +137,12 @@ const E = {
   HOROSCOPE_UPLOAD: documentUpload('10. Horoscope upload', 'use_horoscope_upload', 'horoscope', '601'),
   HOROSCOPE_APPROVAL: documentApproval('11. Horoscope approval or rejection', 'use_horoscope_upload', '601'),
   VERIFICATION_UPDATE: {
-    title: '17. Verification status', table: 'sync_member_map', columns: ['id_proof_status', 'salary_slip_status', 'horoscope_status'],
+    title: '17. Verification status', table: 'sync_member_map, use_id_upload, use_payment_slip_upload, use_horoscope_upload', columns: ['id_proof_status', 'salary_slip_status', 'horoscope_status', 'status', 'review_status', 'review_note', 'reviewed_by', 'reviewed_at'],
     what: 'Tells ChoiceMarriage which documents your website has verified, **without sending the documents**. This is the normal way; the document uploads 6 to 11 are closed unless ChoiceMarriage opens them (`INTEGRATION_ACCEPT_DOCUMENTS`). Always send all three states.',
-    fields: Object.fromEntries(['idProof', 'salarySlip', 'horoscope'].map((k) => [k, ['required', '`none`, `pending`, `approved` or `rejected`.']])),
+    fields: { ...Object.fromEntries(['idProof', 'salarySlip', 'horoscope'].map((k) => [k, ['required', '`none`, `pending`, `approved` or `rejected`.']])), reasons: ['optional', '`{ "idProof": "The photo is not readable" }`: why a document was rejected, at most 500 characters each.'] },
     json: { idProof: 'approved', salarySlip: 'pending', horoscope: 'none' },
     response: { verification: { idProof: 'approved', salarySlip: 'pending', horoscope: 'none' } },
-    mapping: 'Stored as sent. Shown to the ChoiceMarriage admin under Child Websites → Synchronized members.', errors: ['ACTIVITY_NOT_ALLOWED'],
+    mapping: 'A row without a file in the document table (`approved`: `status` = 1; `rejected`: `status` = 0, `review_status` = rejected), so the usual admin pages show the state. A document the member uploaded on ChoiceMarriage, or one reviewed there, is not touched. A file you sent earlier is deleted when its state is no longer `approved`.', errors: ['ACTIVITY_NOT_ALLOWED'],
   },
   ACCOUNT_UPDATE: {
     title: '12. Account information update', table: 'auth_user, user_info', columns: ['auth_user.auth_email = user_info.user_email', 'auth_user.auth_phone_no = user_info.user_phone_no', 'user_info.country_code', 'user_info.user_whatsapp_no', 'user_info.whats_app_c_code', 'user_info.user_gender'],
@@ -177,7 +178,48 @@ const E = {
     title: '16. Profile deletion', table: 'user_info, auth_user', columns: ['user_info.user_status', 'user_info.status', 'user_info.deleted', 'auth_user.account_status'],
     what: 'Send it after your website accepted the delete request. The member disappears from ChoiceMarriage at once and cannot sign in. Later events for this user get `USER_REMOVED`. '
       + 'The rows are kept for the ChoiceMarriage admin, who can remove them for good. No request body.',
-    fields: {}, response: { userStatus: 'deleted' }, mapping: '`user_status` = Deleted, `status` = 0, `deleted` = 0, `account_status` = deleted.', errors: [],
+    fields: {}, response: { userStatus: 'deleted' }, mapping: '`user_status` = Deleted, `status` = 0, `deleted` = 0, `account_status` = deleted. A waiting delete request becomes approved, waiting photos and requests you sent are removed, and your stories of this member are no longer shown.', errors: [],
+  },
+  DELETE_REQUEST: {
+    title: '18. Delete request', table: 'user_delete_request', columns: ['user_id', 'user_cause', 'states', 'review_status', 'review_note', 'reviewed_by', 'reviewed_at', 'created_At'],
+    what: 'Reports that a member asked for the deletion of the profile, or that your admin rejected the request. The profile stays as it is. When your admin accepts the request, send the profile deletion (16) instead.',
+    fields: {
+      status: ['required', '`pending` or `rejected`.'], cause: ['optional', 'What the member wrote, at most 2000 characters.'],
+      reason: ['optional', 'Why the request was rejected, at most 500 characters.'], requestedAt: ['optional', 'When the member asked, ISO 8601.'],
+    },
+    json: { status: 'pending', cause: 'I found my partner.', requestedAt: '2026-12-20T10:15:00Z' }, response: { requestId: '71', status: 'pending' },
+    mapping: '`states` = 0. `rejected`: `review_status` = rejected.', errors: ['REQUEST_ID_IN_USE', 'REVIEWED_ON_CHOICEMARRIAGE'],
+  },
+  CHANGE_REQUEST: {
+    title: '19. Account change request', table: 'email_id_update, mobile_no_update, whatsapp_no_update, gender_update', columns: ['user_id', 'old_… and new_… value', 'c_code', 'change_states', 'review_status', 'review_note', 'reviewed_by', 'reviewed_at', 'created_At'],
+    what: 'Reports a request to change the e-mail address, mobile number, WhatsApp number or gender, and its decision. It never changes the profile: after an approval send the account information update (12) first.',
+    fields: {
+      kind: ['required', '`email`, `mobile`, `whatsapp` or `gender`.'], status: ['required', '`pending`, `approved` or `rejected`.'], requested: ['required', 'The new value, with the same rules as in 12.'],
+      previous: ['optional', 'The value before.'], countryCode: ['optional', 'Only for `mobile` and `whatsapp`.'], reason: REVIEW_FIELDS.reason, requestedAt: ['optional', 'ISO 8601.'],
+    },
+    json: { kind: 'email', status: 'pending', previous: 'asha@example.com', requested: 'asha.new@example.com', requestedAt: '2026-12-20T10:15:00Z' }, response: { requestId: '81', kind: 'email', status: 'pending' },
+    mapping: '`change_states` = 0 while pending, otherwise 1 with `review_status`.', errors: ['REQUEST_ID_IN_USE', 'REVIEWED_ON_CHOICEMARRIAGE'],
+  },
+  SUCCESS_STORY: {
+    title: '20. Success story', table: 'success_story_by_user', columns: ['login_id', 'partner_id', 'login_name', 'partner_name', 'marriage_date', 'ring_exchange_date', 'the texts', 'wedding_photo', 'status', 'review_status', 'review_note', 'reviewed_by', 'reviewed_at', 'created_At'],
+    what: 'Creates or replaces a story of one of your members, with its state. Only a story that is `approved` and `published` is shown on ChoiceMarriage. '
+      + 'Send JSON without a photo, otherwise multipart/form-data with the JSON text in `payload` and the picture in `photo`. Without a picture the earlier one stays. A decision made by a ChoiceMarriage admin is kept.',
+    fields: {
+      status: ['required', '`pending`, `approved` or `rejected`.'], published: ['optional', '`true` shows an approved story on the website.'], reason: REVIEW_FIELDS.reason,
+      submittedAt: ['optional', 'ISO 8601.'], partnerUserId: ['optional', 'The user ID of the partner on your website. Linked only when you registered the partner too.'],
+      'story.login_name, partner_name': ['required', 'At most 100 characters.'], 'story.marriage_date, ring_exchange_date': ['optional', 'YYYY-MM-DD.'],
+      [stories.TEXT_FIELDS.map((f, i) => (i ? f : `story.${f}`)).join(', ')]: ['optional', `At most ${stories.TEXT_MAX} characters each.`],
+      photo: ['optional', 'JPG, PNG, GIF, WEBP or BMP, at most 5 MB.'],
+    },
+    json: { status: 'approved', published: true, submittedAt: '2026-12-20T10:15:00Z', story: { login_name: 'Asha Patra', partner_name: 'Ravi Das', marriage_date: '2026-11-20', [stories.TEXT_FIELDS[0]]: 'We met here and are happy.' } },
+    multipart: true, file: { field: 'photo', name: 'wedding.jpg', type: 'image/jpeg' },
+    response: { storyId: '91', status: 'approved', published: true }, http: 201,
+    mapping: '`status` = 1 only when published; `review_status` holds the decision.', errors: ['STORY_ID_IN_USE', 'FILE_TYPE_NOT_ALLOWED', 'FILE_TOO_LARGE'],
+  },
+  SUCCESS_STORY_DELETE: {
+    title: '21. Success story deletion', table: 'success_story_by_user', columns: ['the story row'],
+    what: 'Removes one story you sent, with its picture. Answers `unchanged` when it is not there. No request body.',
+    fields: {}, response: { storyId: '91', status: 'deleted' }, mapping: 'The row is deleted.', errors: ['STORY_NOT_FOUND'],
   },
 };
 
@@ -221,6 +263,7 @@ const ERRORS = {
   USER_NOT_REGISTERED: [404, 'Your website never registered this user ID.', 'Send the registration first.'],
   PHOTO_NOT_FOUND: [404, 'This photo was not uploaded for this user.', 'Send the photo first.'],
   DOCUMENT_NOT_FOUND: [404, 'This document was not uploaded, or was replaced.', 'Send the current document first.'],
+  STORY_NOT_FOUND: [404, 'This story was not sent for this user.', 'Nothing.'],
   EVENT_NOT_FOUND: [404, 'Your website never sent this event.', 'Send the event.'],
   UNKNOWN_ENDPOINT: [404, 'There is no such URL.', 'Fix the request.'],
   METHOD_NOT_ALLOWED: [405, 'Wrong HTTP method.', 'Fix the request.'],
@@ -235,6 +278,8 @@ const ERRORS = {
   DUPLICATE_FILE: [409, 'The same photo already exists under another photoId.', 'Do not repeat.'],
   PHOTO_ID_IN_USE: [409, 'The photoId belongs to another user of your website.', 'Fix the photoId.'],
   DOCUMENT_ID_IN_USE: [409, 'The documentId belongs to another user of your website.', 'Fix the documentId.'],
+  REQUEST_ID_IN_USE: [409, 'The request id belongs to another user of your website.', 'Fix the id.'],
+  STORY_ID_IN_USE: [409, 'The story id belongs to another user of your website.', 'Fix the id.'],
   LOCAL_DOCUMENT_EXISTS: [409, 'The member uploaded this document on ChoiceMarriage.', 'Do not repeat.'],
   PASSWORD_CHANGED_ON_CHOICEMARRIAGE: [409, 'The member set a password on ChoiceMarriage.', 'Do not repeat.'],
   USER_REMOVED: [410, 'The member was deleted on ChoiceMarriage.', 'Stop sending events for this user.'],

@@ -25,6 +25,10 @@ const INTEGRATION = [
   ['patch', '/users/:userId/credentials', 'CREDENTIAL_UPDATE', 'json'],
   ['delete', '/users/:userId/photos/:photoId', 'PHOTO_DELETE', 'none'],
   ['patch', '/users/:userId/status', 'ACCOUNT_STATUS', 'json'],
+  ['put', '/users/:userId/delete-requests/:recordId', 'DELETE_REQUEST', 'json'],
+  ['put', '/users/:userId/change-requests/:recordId', 'CHANGE_REQUEST', 'json'],
+  ['put', '/users/:userId/success-stories/:recordId', 'SUCCESS_STORY', 'both', () => c.files('photo', 1)],
+  ['delete', '/users/:userId/success-stories/:recordId', 'SUCCESS_STORY_DELETE', 'none'],
   ['delete', '/users/:userId', 'USER_DELETE', 'none'],
 ];
 

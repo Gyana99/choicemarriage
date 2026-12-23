@@ -30,9 +30,10 @@ export class ShowkundaliComponent implements OnInit {
   fatchImage() {
     var query = `SELECT ID_image FROM use_horoscope_upload WHERE user_ID = '${this.data.id}' AND status = 1`;
     this.ApiParameterScript.fetchDataFormQuery(query).subscribe((res: any) => {
-
-      if (res.status && res['data'].length > 0) {
-          this.imagecontener = res['data'];
+      // a verified horoscope can be stored without its file
+      const files = res.status ? (res['data'] || []).filter((d: any) => d?.ID_image) : [];
+      if (files.length > 0) {
+          this.imagecontener = files;
       }else{
         this.imagecontener = [];
         this.showadmindata = true;

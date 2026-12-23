@@ -14,7 +14,7 @@ The child website keeps working when ChoiceMarriage is not reachable, because th
 
 ## 1. Get the credentials
 
-A Super Admin of ChoiceMarriage opens **Settings → Child Websites → Add website** and gives you the website code and the API key. The key is shown once. Store both in the server's `.env`:
+The ChoiceMarriage server administrator runs `node scripts/central-sync-site.js add <website code> "<name>"` and gives you the website code and the API key. The key is shown once. Store both in the server's `.env`:
 
 ```ini
 CHOICEMARRIAGE_API_URL=https://www.choicemarriage.com/node-api/v1/integration

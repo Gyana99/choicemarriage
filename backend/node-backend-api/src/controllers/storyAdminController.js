@@ -96,7 +96,7 @@ function shape(r, withText = false) {
     approval_status: r.approval_status,
     published: Number(r.published) === 1,
     review_note: r.review_note || null,
-    reviewed_by: r.reviewed_by || null,
+    reviewed_by: r.reviewed_by ? String(r.reviewed_by).replace(/^site:/, '') : null,
     reviewed_at: r.reviewed_at || null,
   };
   if (withText) for (const f of svc.TEXT_FIELDS) out[f] = r[f] || '';
@@ -258,11 +258,11 @@ async function reviewStory(req, res) {
     } else if (action === 'publish') {
       if (published) throw new Refused('This story is already published.');
       if (review && s.approval_status !== 'approved') throw new Refused('Only an approved story can be published. Approve it first.');
-      await tx.query(`UPDATE ${TABLE} SET status = 1 WHERE id = ?`, [storyId]);
+      await tx.query(`UPDATE ${TABLE} SET status = 1${review ? ', reviewed_by = ?, reviewed_at = NOW()' : ''} WHERE id = ?`, review ? [who, storyId] : [storyId]);
     } else {
       if (!published) throw new Refused('This story is not published.');
       // a story published before the migration keeps its approval when it is taken down
-      await tx.query(`UPDATE ${TABLE} SET status = 0${review ? ", review_status = COALESCE(review_status, 'approved')" : ''} WHERE id = ?`, [storyId]);
+      await tx.query(`UPDATE ${TABLE} SET status = 0${review ? ", review_status = COALESCE(review_status, 'approved'), reviewed_by = ?, reviewed_at = NOW()" : ''} WHERE id = ?`, review ? [who, storyId] : [storyId]);
     }
     // approved story (and whether it is shown) is shared with the central platform
     if (action !== 'reject' && s.login_id) {

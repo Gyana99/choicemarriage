@@ -611,6 +611,143 @@
       "response": []
     },
     {
+      "name": "18. Delete request",
+      "request": {
+        "method": "PUT",
+        "description": "Reports that a member asked for the deletion of the profile, or that your admin rejected the request. The profile stays as it is. When your admin accepts the request, send the profile deletion (16) instead.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/delete-requests/71",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"pending\",\n  \"cause\": \"I found my partner.\",\n  \"requestedAt\": \"2026-12-20T10:15:00Z\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "19. Account change request",
+      "request": {
+        "method": "PUT",
+        "description": "Reports a request to change the e-mail address, mobile number, WhatsApp number or gender, and its decision. It never changes the profile: after an approval send the account information update (12) first.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/change-requests/81",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"email\",\n  \"status\": \"pending\",\n  \"previous\": \"asha@example.com\",\n  \"requested\": \"asha.new@example.com\",\n  \"requestedAt\": \"2026-12-20T10:15:00Z\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "20. Success story",
+      "request": {
+        "method": "PUT",
+        "description": "Creates or replaces a story of one of your members, with its state. Only a story that is `approved` and `published` is shown on ChoiceMarriage. Send JSON without a photo, otherwise multipart/form-data with the JSON text in `payload` and the picture in `photo`. Without a picture the earlier one stays. A decision made by a ChoiceMarriage admin is kept.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/success-stories/91",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "payload",
+              "value": "{\"status\":\"approved\",\"published\":true,\"submittedAt\":\"2026-12-20T10:15:00Z\",\"story\":{\"login_name\":\"Asha Patra\",\"partner_name\":\"Ravi Das\",\"marriage_date\":\"2026-11-20\",\"how_we_met\":\"We met here and are happy.\"}}",
+              "type": "text"
+            },
+            {
+              "key": "photo",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "21. Success story deletion",
+      "request": {
+        "method": "DELETE",
+        "description": "Removes one story you sent, with its picture. Answers `unchanged` when it is not there. No request body.",
+        "header": [
+          {
+            "key": "X-Sync-Site",
+            "value": "{{siteId}}"
+          },
+          {
+            "key": "X-Event-Id",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "X-Record-Version",
+            "value": "{{$timestamp}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/success-stories/91"
+      },
+      "response": []
+    },
+    {
       "name": "16. Profile deletion",
       "request": {
         "method": "DELETE",

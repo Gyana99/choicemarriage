@@ -14,6 +14,10 @@ The child websites and ChoiceMarriage have the same table and column names, so a
 | Salary slip | `use_payment_slip_upload` |
 | Horoscope file | `use_horoscope_upload` |
 | Account update | `auth_user`, `user_info` |
+| Verification status | `sync_member_map`, and a row **without a file** in `use_id_upload`, `use_payment_slip_upload`, `use_horoscope_upload` |
+| Delete request | `user_delete_request` |
+| Account change request | `email_id_update`, `mobile_no_update`, `whatsapp_no_update`, `gender_update` |
+| Success story, story deletion | `success_story_by_user`, photo in `storage/successstory/` |
 | Password update | `auth_user.auth_password` |
 | Photo deletion | `user_profile_images` (row and file removed), `user_info.user_profile_image` |
 | Activation, deactivation | `user_info.status`; `sync_member_map.site_status` |
@@ -28,7 +32,7 @@ The default plan is ChoiceMarriage's own (`membership_plan.membership_plan_defau
 | `user_info.user_id` | `sync_member_map.source_member_id` |
 | | `sync_member_map.central_member_id` = `auth_user.auth_ID` = `user_info.user_id` = `user_ID` of the other tables. It is the original ID when free, otherwise a new one. |
 | Website | `sync_member_map.site_id`, and the domain in `user_info.data_come_from` |
-| `user_profile_images.id`, `use_id_upload.id`, `use_payment_slip_upload.id`, `use_horoscope_upload.id` | `sync_record_map.source_record_id`; the local id is `central_record_id` |
+| `user_profile_images.id`, `use_id_upload.id`, `use_payment_slip_upload.id`, `use_horoscope_upload.id`, `success_story_by_user.id`, `user_delete_request.request_id`, `id` of the four change tables | `sync_record_map.source_record_id` with its `kind`; the local id is `central_record_id` |
 
 Auto-increment ids are always the ones ChoiceMarriage creates.
 
@@ -58,8 +62,15 @@ Auto-increment ids are always the ones ChoiceMarriage creates.
 | ID proof, salary slip, horoscope | (upload) | `status` = 0, `review_status` = NULL |
 | | `approved` | `status` = 1, `review_status` = `approved` |
 | | `rejected` | `status` = 0, `review_status` = `rejected` |
+| Delete request | `pending` | `states` = 0, `review_status` = NULL |
+| | `rejected` | `states` = 0, `review_status` = `rejected`, reason in `review_note` |
+| | (deletion) | `states` = 1, `review_status` = `approved` |
+| Account change request | `pending` | `change_states` = 0 |
+| | `approved`, `rejected` | `change_states` = 1, `review_status` |
+| Success story | `pending`, `rejected` | `status` = 0, `review_status` |
+| | `approved` | `review_status` = `approved`; `status` = 1 only with `published` |
 
-The raw files arrive only with `INTEGRATION_ACCEPT_DOCUMENTS=true`. Normally only the status of each document is stored: `sync_member_map.id_proof_status`, `salary_slip_status` and `horoscope_status`, each `none`, `pending`, `approved` or `rejected`.
+The raw files arrive only with `INTEGRATION_ACCEPT_DOCUMENTS=true`. Normally only the status of each document is stored, in the document tables with an empty `ID_image`, so that the approval pages and the member page show it, and in `sync_member_map.id_proof_status`, `salary_slip_status` and `horoscope_status`, each `none`, `pending`, `approved` or `rejected`.
 
 `Rejected` is a new value in the existing column `user_info.user_status`. Every search needs `Approved`, so pending and rejected members are never shown. A rejected member cannot sign in.
 
@@ -77,14 +88,14 @@ All are created or extended by `20261226_integration_api.sql`; `20261228_integra
 | `sync_inbox` | Every event with its result: duplicate protection and sync history. Holds a checksum of the request, not its content |
 | `sync_member_state` | Last applied version per member and kind of data |
 
-No existing table gets a new column, and nothing is renamed.
+These two files add nothing to the existing tables. The delete requests and success stories need the review columns (`review_status`, `review_note`, `reviewed_by`, `reviewed_at`) of `20261220_delete_request_review.sql` and `20261220_success_story_review.sql`; without them those events wait and are repeated.
 
 ## Who wins when both sides change something
 
 | Data | Rule |
 |---|---|
 | Profile, account | The latest event of the child website is stored. Changes made on ChoiceMarriage stay local and can be overwritten by a later event for the same column. |
-| Photo or document decision | A decision by a ChoiceMarriage admin stays until a new file arrives. |
+| Photo, document, story or request decision | A decision by a ChoiceMarriage admin stays until a new file arrives. |
 | Document uploaded on ChoiceMarriage | Never replaced by the child website. |
 | Password | A password set on ChoiceMarriage is never replaced. |
 | Approved, suspended or deleted on ChoiceMarriage | Not changed by the child website. `active` from the website never publishes a member whom a ChoiceMarriage admin has unpublished. |

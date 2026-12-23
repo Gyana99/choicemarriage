@@ -12,6 +12,8 @@ const path = require('path');
 process.env.CRYPTO_PASSPHRASE = process.env.CRYPTO_PASSPHRASE || 'placeholder';
 const { BASE, USER, ENDPOINTS, SUPPORT_ENDPOINTS, COMMON, ERRORS, SECTIONS, ACCOUNT } = require('./integration-api-spec');
 
+const stories = require('../src/services/successStoryService');
+
 const dir = path.join(__dirname, '..', 'docs', 'integration');
 fs.mkdirSync(dir, { recursive: true });
 const write = (name, text) => {
@@ -21,8 +23,9 @@ const write = (name, text) => {
 const json = (v) => JSON.stringify(v, null, 2);
 const EVENT = '6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01';
 const VERSION = '1797761700000';
-const photoOf = (e) => (e.path.includes(':photoId') ? '502' : null);
-const urlOf = (e) => `${BASE}${e.path.replace(':userId', USER).replace(':photoId', '502')}`;
+/** The id in the URL of a sample: a photo, a request or a story. */
+const recordOf = (e) => (e.path.includes(':photoId') ? '502' : e.path.includes(':recordId') ? e.response.requestId || e.response.storyId : null);
+const urlOf = (e) => `${BASE}${e.path.replace(':userId', USER).replace(/:(photoId|recordId)/, recordOf(e))}`;
 const multipart = (e) => Boolean(e.file);
 const ack = (e) => ({ success: true, result: 'applied', userId: USER, ...e.response, eventId: EVENT, activity: e.activity });
 const parts = (e) => (e.json ? { payload: JSON.stringify(e.json) } : e.form);
@@ -51,18 +54,18 @@ function curl(e) {
   const head = [`curl -X ${e.method} '${urlOf(e)}'`, `-H 'X-Sync-Site: gopalabibaha'`, `-H "Authorization: Bearer $CHOICEMARRIAGE_API_KEY"`, `-H 'X-Event-Id: ${EVENT}'`, `-H 'X-Record-Version: ${VERSION}'`];
   if (!multipart(e) && !e.json) return head.join(' \\\n  ');
   if (!multipart(e)) return [...head, `-H 'Content-Type: application/json'`, `-d '${JSON.stringify(e.json)}'`].join(' \\\n  ');
-  const p = e.json ? [`-F 'payload=<registration.json'`] : Object.entries(e.form).map(([k, v]) => `-F '${k}=${v}'`);
+  const p = e.json ? [`-F 'payload=<${e.path.includes(':userId') ? 'story' : 'registration'}.json'`] : Object.entries(e.form).map(([k, v]) => `-F '${k}=${v}'`);
   return [...head, ...p, `-F '${e.file.field}=@${e.file.name};type=${e.file.type}'`].join(' \\\n  ');
 }
 
 function axios(e) {
-  const url = `\`${e.path.replace(':userId', '${encodeURIComponent(userId)}').replace(':photoId', '${photoId}')}\``;
-  const ids = photoOf(e) ? "const photoId = '502';\n" : '';
+  const url = `\`${e.path.replace(':userId', '${encodeURIComponent(userId)}').replace(/:(photoId|recordId)/, '${$1}')}\``;
+  const ids = recordOf(e) ? `const ${/:(photoId|recordId)/.exec(e.path)[1]} = '${recordOf(e)}';\n` : '';
   if (!multipart(e)) {
     return `const userId = '${USER}';\n${ids}const { data } = await api.request({\n  method: '${e.method}',\n  url: ${url},\n  headers: { 'X-Event-Id': event.id, 'X-Record-Version': event.version },\n${e.json ? `  data: ${json(e.json).replace(/\n/g, '\n  ')},\n` : ''}});`;
   }
-  const add = e.json ? "form.append('payload', JSON.stringify(registration)); // the JSON above" : Object.entries(e.form).map(([k, v]) => `form.append('${k}', '${v}');`).join('\n');
-  return `const form = new FormData();\n${add}\nform.append('${e.file.field}', fs.createReadStream('${e.file.name}'), { filename: '${e.file.name}', contentType: '${e.file.type}' });\n${e.json ? '' : `const userId = '${USER}';\n`}const { data } = await api.request({\n  method: '${e.method}',\n  url: ${e.json ? `'${e.path}'` : url},\n  headers: { ...form.getHeaders(), 'X-Event-Id': event.id, 'X-Record-Version': event.version },\n  data: form,\n});`;
+  const add = e.json ? `form.append('payload', JSON.stringify(${e.path.includes(':userId') ? 'story' : 'registration'})); // the JSON above` : Object.entries(e.form).map(([k, v]) => `form.append('${k}', '${v}');`).join('\n');
+  return `const form = new FormData();\n${add}\nform.append('${e.file.field}', fs.createReadStream('${e.file.name}'), { filename: '${e.file.name}', contentType: '${e.file.type}' });\n${e.path.includes(':userId') ? `const userId = '${USER}';\n${ids}` : ''}const { data } = await api.request({\n  method: '${e.method}',\n  url: ${e.path.includes(':userId') ? url : `'${e.path}'`},\n  headers: { ...form.getHeaders(), 'X-Event-Id': event.id, 'X-Record-Version': event.version },\n  data: form,\n});`;
 }
 
 const errorRows = (codes) => codes.map((c) => `| ${ERRORS[c][0]} | \`${c}\` | ${ERRORS[c][1]} | ${ERRORS[c][2]} |`).join('\n');
@@ -149,7 +152,7 @@ Every request needs these headers. Calls are allowed from servers only and over 
 | Header | Value |
 |---|---|
 | \`X-Sync-Site\` | Your website code, for example \`gopalabibaha\` |
-| \`Authorization\` | \`Bearer <API key>\`. ChoiceMarriage creates the key in Admin → Settings → Child Websites and shows it once. |
+| \`Authorization\` | \`Bearer <API key>\`. ChoiceMarriage creates the key on its server with \`node scripts/central-sync-site.js add\` and shows it once. |
 | \`X-Event-Id\` | A new UUID for every event. Use the same UUID when you send the same event again. |
 | \`X-Record-Version\` | A whole number that grows with every change of the record, for example the time of the change in milliseconds. |
 | \`Content-Type\` | \`application/json\`, or \`multipart/form-data\` for files |
@@ -267,6 +270,23 @@ const SCHEMAS = {
   ACCOUNT_STATUS: { type: 'object', additionalProperties: false, required: ['status'], properties: { status: { type: 'string', enum: ['active', 'inactive'] }, reason: { type: 'string', maxLength: 250 } } },
   CREDENTIAL_UPDATE: { type: 'object', additionalProperties: false, required: ['auth_password'], properties: { auth_password: md5 } },
 };
+const when = { type: 'string', format: 'date-time' };
+const documentState = { type: 'string', enum: ['none', 'pending', 'approved', 'rejected'] };
+const requestState = { type: 'string', enum: ['pending', 'approved', 'rejected'] };
+const DOCUMENTS = ['idProof', 'salarySlip', 'horoscope'];
+SCHEMAS.VERIFICATION_UPDATE = { type: 'object', additionalProperties: false, required: DOCUMENTS, properties: { ...Object.fromEntries(DOCUMENTS.map((k) => [k, documentState])), reasons: { type: 'object', additionalProperties: false, properties: Object.fromEntries(DOCUMENTS.map((k) => [k, reviewed.reason])) } } };
+SCHEMAS.DELETE_REQUEST = { type: 'object', additionalProperties: false, required: ['status'], properties: { status: { type: 'string', enum: ['pending', 'rejected'] }, cause: { type: 'string', maxLength: 2000 }, reason: reviewed.reason, requestedAt: when } };
+SCHEMAS.CHANGE_REQUEST = { type: 'object', additionalProperties: false, required: ['kind', 'status', 'requested'], properties: { kind: { type: 'string', enum: ['email', 'mobile', 'whatsapp', 'gender'] }, status: requestState, previous: { type: 'string', maxLength: 100 }, requested: text, countryCode: text, reason: reviewed.reason, requestedAt: when } };
+SCHEMAS.SUCCESS_STORY = {
+  type: 'object', additionalProperties: false, required: ['status', 'story'],
+  properties: {
+    status: requestState, published: { type: 'boolean' }, reason: reviewed.reason, submittedAt: when, partnerUserId: text,
+    story: {
+      type: 'object', additionalProperties: false, required: ['login_name', 'partner_name'],
+      properties: { ...Object.fromEntries(['login_name', 'partner_name'].map((k) => [k, { type: 'string', maxLength: stories.NAME_MAX }])), ...Object.fromEntries(['marriage_date', 'ring_exchange_date'].map((k) => [k, { type: 'string', format: 'date' }])), ...Object.fromEntries(stories.TEXT_FIELDS.map((k) => [k, { type: 'string', maxLength: stories.TEXT_MAX }])) },
+    },
+  },
+};
 const DOC_APPROVAL = { type: 'object', additionalProperties: false, required: ['documentId', 'status'], properties: { documentId: text, ...reviewed } };
 const file = { type: 'string', format: 'binary' };
 
@@ -275,6 +295,8 @@ function requestBody(e) {
   if (e.json) content['application/json'] = { schema: SCHEMAS[e.activity] || DOC_APPROVAL, example: e.activity === 'USER_REGISTER' ? { ...e.json, photos: undefined } : e.json };
   if (e.activity === 'USER_REGISTER') {
     content['multipart/form-data'] = { schema: { type: 'object', required: ['payload'], properties: { payload: { type: 'string', description: 'The registration as JSON text' }, photos: { type: 'array', maxItems: 6, items: file } } } };
+  } else if (e.json && multipart(e)) {
+    content['multipart/form-data'] = { schema: { type: 'object', required: ['payload'], properties: { payload: { type: 'string', description: 'The data as JSON text' }, [e.file.field]: file } } };
   } else if (multipart(e)) {
     const doc = 'documentId' in e.form;
     content['multipart/form-data'] = { schema: { type: 'object', required: [...Object.keys(e.form), 'file'], properties: { ...Object.fromEntries(Object.keys(e.form).map((k) => [k, { ...text, example: e.form[k] }])), file, ...(doc ? { documentConsent: { type: 'string', enum: ['true'] }, consentAcceptedAt: { type: 'string', format: 'date-time' } } : {}) } } };
@@ -289,7 +311,7 @@ for (const e of ENDPOINTS) {
   paths[p] = paths[p] || {};
   paths[p][e.method.toLowerCase()] = {
     operationId: e.activity, summary: e.title.replace(/^\d+\. /, ''), description: `${e.what}\n\nTables: ${e.table}. ${e.mapping}`,
-    parameters: [...['EventId', 'RecordVersion'].map((n) => ({ $ref: `#/components/parameters/${n}` })), ...[...e.path.matchAll(/:(\w+)/g)].map((m) => ({ name: m[1], in: 'path', required: true, schema: text, example: m[1] === 'userId' ? USER : '502' }))],
+    parameters: [...['EventId', 'RecordVersion'].map((n) => ({ $ref: `#/components/parameters/${n}` })), ...[...e.path.matchAll(/:(\w+)/g)].map((m) => ({ name: m[1], in: 'path', required: true, schema: text, example: m[1] === 'userId' ? USER : recordOf(e) }))],
     ...(e.payload === 'none' ? {} : { requestBody: requestBody(e) }),
     responses: {
       [e.http]: { description: 'Acknowledged', content: { 'application/json': { schema: { $ref: '#/components/schemas/Ack' }, example: ack(e) } } },
@@ -339,7 +361,7 @@ write('postman_collection.json', `${json({
     request: {
       method: e.method, description: e.what,
       header: [{ key: 'X-Sync-Site', value: '{{siteId}}' }, { key: 'X-Event-Id', value: '{{$guid}}' }, { key: 'X-Record-Version', value: '{{$timestamp}}' }, ...(multipart(e) ? [] : [{ key: 'Content-Type', value: 'application/json' }])],
-      url: `{{baseUrl}}${e.path.replace(':userId', '{{userId}}').replace(':photoId', '502')}`,
+      url: `{{baseUrl}}${e.path.replace(':userId', '{{userId}}').replace(/:(photoId|recordId)/, recordOf(e))}`,
       body: multipart(e)
         ? { mode: 'formdata', formdata: [...Object.entries(parts(e)).map(([key, value]) => ({ key, value: key === 'payload' ? value.replace(`"userId":"${USER}"`, '"userId":"{{userId}}"') : value, type: 'text' })), { key: e.file.field, type: 'file', src: [] }] }
         : e.json ? { mode: 'raw', raw: json(e.json), options: { raw: { language: 'json' } } } : undefined,

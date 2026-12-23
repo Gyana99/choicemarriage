@@ -184,7 +184,7 @@ async function member(req, res) {
     membership.summary(id),
     historyOf(id, payments),
     db.query(
-      'SELECT id, ID_image, CAST(status AS UNSIGNED) AS status FROM use_payment_slip_upload WHERE user_ID = ? ORDER BY id DESC LIMIT 1',
+      "SELECT id, ID_image, CAST(status AS UNSIGNED) AS status FROM use_payment_slip_upload WHERE user_ID = ? AND ID_image <> '' ORDER BY id DESC LIMIT 1",
       [id]
     ),
     db.query(
@@ -398,7 +398,7 @@ async function activate(req, res) {
       if (payments) {
         let slipId = null;
         if (pay.linkSlip) {
-          const slip = await tx.query('SELECT id FROM use_payment_slip_upload WHERE user_ID = ? ORDER BY id DESC LIMIT 1', [id]);
+          const slip = await tx.query("SELECT id FROM use_payment_slip_upload WHERE user_ID = ? AND ID_image <> '' ORDER BY id DESC LIMIT 1", [id]);
           slipId = slip.length ? slip[0].id : null;
         }
         await tx.query(

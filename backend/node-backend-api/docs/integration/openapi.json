@@ -2852,7 +2852,7 @@
       "patch": {
         "operationId": "VERIFICATION_UPDATE",
         "summary": "Verification status",
-        "description": "Tells ChoiceMarriage which documents your website has verified, **without sending the documents**. This is the normal way; the document uploads 6 to 11 are closed unless ChoiceMarriage opens them (`INTEGRATION_ACCEPT_DOCUMENTS`). Always send all three states.\n\nTables: sync_member_map. Stored as sent. Shown to the ChoiceMarriage admin under Child Websites → Synchronized members.",
+        "description": "Tells ChoiceMarriage which documents your website has verified, **without sending the documents**. This is the normal way; the document uploads 6 to 11 are closed unless ChoiceMarriage opens them (`INTEGRATION_ACCEPT_DOCUMENTS`). Always send all three states.\n\nTables: sync_member_map, use_id_upload, use_payment_slip_upload, use_horoscope_upload. A row without a file in the document table (`approved`: `status` = 1; `rejected`: `status` = 0, `review_status` = rejected), so the usual admin pages show the state. A document the member uploaded on ChoiceMarriage, or one reviewed there, is not touched. A file you sent earlier is deleted when its state is no longer `approved`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/EventId"
@@ -2878,23 +2878,55 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
-                  "documentId",
-                  "status"
+                  "idProof",
+                  "salarySlip",
+                  "horoscope"
                 ],
                 "properties": {
-                  "documentId": {
-                    "type": "string"
-                  },
-                  "status": {
+                  "idProof": {
                     "type": "string",
                     "enum": [
+                      "none",
+                      "pending",
                       "approved",
                       "rejected"
                     ]
                   },
-                  "reason": {
+                  "salarySlip": {
                     "type": "string",
-                    "maxLength": 500
+                    "enum": [
+                      "none",
+                      "pending",
+                      "approved",
+                      "rejected"
+                    ]
+                  },
+                  "horoscope": {
+                    "type": "string",
+                    "enum": [
+                      "none",
+                      "pending",
+                      "approved",
+                      "rejected"
+                    ]
+                  },
+                  "reasons": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "idProof": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "salarySlip": {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "horoscope": {
+                        "type": "string",
+                        "maxLength": 500
+                      }
+                    }
                   }
                 }
               },
@@ -3637,11 +3669,787 @@
         }
       }
     },
+    "/users/{userId}/delete-requests/{recordId}": {
+      "put": {
+        "operationId": "DELETE_REQUEST",
+        "summary": "Delete request",
+        "description": "Reports that a member asked for the deletion of the profile, or that your admin rejected the request. The profile stays as it is. When your admin accepts the request, send the profile deletion (16) instead.\n\nTables: user_delete_request. `states` = 0. `rejected`: `review_status` = rejected.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          },
+          {
+            "name": "recordId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "71"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "rejected"
+                    ]
+                  },
+                  "cause": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "requestedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              },
+              "example": {
+                "status": "pending",
+                "cause": "I found my partner.",
+                "requestedAt": "2026-12-20T10:15:00Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "requestId": "71",
+                  "status": "pending",
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "DELETE_REQUEST"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REQUEST_ID_IN_USE, REVIEWED_ON_CHOICEMARRIAGE, STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/change-requests/{recordId}": {
+      "put": {
+        "operationId": "CHANGE_REQUEST",
+        "summary": "Account change request",
+        "description": "Reports a request to change the e-mail address, mobile number, WhatsApp number or gender, and its decision. It never changes the profile: after an approval send the account information update (12) first.\n\nTables: email_id_update, mobile_no_update, whatsapp_no_update, gender_update. `change_states` = 0 while pending, otherwise 1 with `review_status`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          },
+          {
+            "name": "recordId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "81"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "status",
+                  "requested"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "email",
+                      "mobile",
+                      "whatsapp",
+                      "gender"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "approved",
+                      "rejected"
+                    ]
+                  },
+                  "previous": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "requested": {
+                    "type": "string"
+                  },
+                  "countryCode": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "requestedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              },
+              "example": {
+                "kind": "email",
+                "status": "pending",
+                "previous": "asha@example.com",
+                "requested": "asha.new@example.com",
+                "requestedAt": "2026-12-20T10:15:00Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "requestId": "81",
+                  "kind": "email",
+                  "status": "pending",
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "CHANGE_REQUEST"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REQUEST_ID_IN_USE, REVIEWED_ON_CHOICEMARRIAGE, STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/success-stories/{recordId}": {
+      "put": {
+        "operationId": "SUCCESS_STORY",
+        "summary": "Success story",
+        "description": "Creates or replaces a story of one of your members, with its state. Only a story that is `approved` and `published` is shown on ChoiceMarriage. Send JSON without a photo, otherwise multipart/form-data with the JSON text in `payload` and the picture in `photo`. Without a picture the earlier one stays. A decision made by a ChoiceMarriage admin is kept.\n\nTables: success_story_by_user. `status` = 1 only when published; `review_status` holds the decision.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          },
+          {
+            "name": "recordId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "91"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "story"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "approved",
+                      "rejected"
+                    ]
+                  },
+                  "published": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "submittedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "partnerUserId": {
+                    "type": "string"
+                  },
+                  "story": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "login_name",
+                      "partner_name"
+                    ],
+                    "properties": {
+                      "login_name": {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      "partner_name": {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      "marriage_date": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "ring_exchange_date": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "how_we_met": {
+                        "type": "string",
+                        "maxLength": 5000
+                      },
+                      "the_proposal": {
+                        "type": "string",
+                        "maxLength": 5000
+                      },
+                      "our_wedding_day": {
+                        "type": "string",
+                        "maxLength": 5000
+                      },
+                      "life_after_marriage": {
+                        "type": "string",
+                        "maxLength": 5000
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "status": "approved",
+                "published": true,
+                "submittedAt": "2026-12-20T10:15:00Z",
+                "story": {
+                  "login_name": "Asha Patra",
+                  "partner_name": "Ravi Das",
+                  "marriage_date": "2026-11-20",
+                  "how_we_met": "We met here and are happy."
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "payload"
+                ],
+                "properties": {
+                  "payload": {
+                    "type": "string",
+                    "description": "The data as JSON text"
+                  },
+                  "photo": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nothing new: `unchanged` or `duplicate`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "storyId": "91",
+                  "status": "approved",
+                  "published": true,
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "SUCCESS_STORY"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STORY_ID_IN_USE, STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "FILE_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "FILE_TYPE_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "SUCCESS_STORY_DELETE",
+        "summary": "Success story deletion",
+        "description": "Removes one story you sent, with its picture. Answers `unchanged` when it is not there. No request body.\n\nTables: success_story_by_user. The row is deleted.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventId"
+          },
+          {
+            "$ref": "#/components/parameters/RecordVersion"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "GB1A2B3456"
+          },
+          {
+            "name": "recordId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "91"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "success": true,
+                  "result": "applied",
+                  "userId": "GB1A2B3456",
+                  "storyId": "91",
+                  "status": "deleted",
+                  "eventId": "6f1c1b9e-6d0c-4f0e-9a53-2f3c0f7c1a01",
+                  "activity": "SUCCESS_STORY_DELETE"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_EVENT_ID, INVALID_RECORD_VERSION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "STORY_NOT_FOUND, USER_NOT_REGISTERED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STALE_VERSION, EVENT_ID_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "USER_REMOVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "TEMPORARY_FAILURE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users/{userId}": {
       "delete": {
         "operationId": "USER_DELETE",
         "summary": "Profile deletion",
-        "description": "Send it after your website accepted the delete request. The member disappears from ChoiceMarriage at once and cannot sign in. Later events for this user get `USER_REMOVED`. The rows are kept for the ChoiceMarriage admin, who can remove them for good. No request body.\n\nTables: user_info, auth_user. `user_status` = Deleted, `status` = 0, `deleted` = 0, `account_status` = deleted.",
+        "description": "Send it after your website accepted the delete request. The member disappears from ChoiceMarriage at once and cannot sign in. Later events for this user get `USER_REMOVED`. The rows are kept for the ChoiceMarriage admin, who can remove them for good. No request body.\n\nTables: user_info, auth_user. `user_status` = Deleted, `status` = 0, `deleted` = 0, `account_status` = deleted. A waiting delete request becomes approved, waiting photos and requests you sent are removed, and your stories of this member are no longer shown.",
         "parameters": [
           {
             "$ref": "#/components/parameters/EventId"
@@ -4263,6 +5071,7 @@
                   "USER_NOT_REGISTERED",
                   "PHOTO_NOT_FOUND",
                   "DOCUMENT_NOT_FOUND",
+                  "STORY_NOT_FOUND",
                   "EVENT_NOT_FOUND",
                   "UNKNOWN_ENDPOINT",
                   "METHOD_NOT_ALLOWED",
@@ -4277,6 +5086,8 @@
                   "DUPLICATE_FILE",
                   "PHOTO_ID_IN_USE",
                   "DOCUMENT_ID_IN_USE",
+                  "REQUEST_ID_IN_USE",
+                  "STORY_ID_IN_USE",
                   "LOCAL_DOCUMENT_EXISTS",
                   "PASSWORD_CHANGED_ON_CHOICEMARRIAGE",
                   "USER_REMOVED",

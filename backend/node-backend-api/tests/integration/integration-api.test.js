@@ -100,7 +100,8 @@ afterAll(async () => {
   for (const id of new Set(ids)) {
     for (const [t, c] of [['auth_user', 'auth_ID'], ...['user_info', 'user_horoscope', 'user_plan_deatils', 'plan_details', 'edited_plan_details'].map((x) => [x, 'user_id']),
       ...['user_religion', 'user_locations', 'user_family', 'user_physical_details', 'user_about', 'user_diet_hobbies', 'user_education_occupations', 'user_partnerpreference',
-        'user_profile_images', 'use_id_upload', 'use_payment_slip_upload', 'use_horoscope_upload'].map((x) => [x, 'user_ID'])]) await db.query(`DELETE FROM ${t} WHERE ${c} = ?`, [id]);
+        'user_profile_images', 'use_id_upload', 'use_payment_slip_upload', 'use_horoscope_upload'].map((x) => [x, 'user_ID']),
+      ...['user_delete_request', 'email_id_update', 'mobile_no_update', 'whatsapp_no_update', 'gender_update'].map((x) => [x, 'user_id']), ['success_story_by_user', 'login_id']]) await db.query(`DELETE FROM ${t} WHERE ${c} = ?`, [id]);
   }
   for (const t of ['sync_member_state', 'sync_inbox', 'sync_record_map', 'sync_member_map', 'sync_site']) await db.query(`DELETE FROM ${t} WHERE site_id IN (?, ?)`, sites);
   await db.query('DELETE FROM admin_activity_log WHERE admin_user_id LIKE ?', [`${tag}%`]);
@@ -125,11 +126,11 @@ describe('access', () => {
     for (const v of ['0', '-1', 'x', '1.5']) expect((await call('put', '/users/X/profile', { v }).send(body)).body.error.code).toBe('INVALID_RECORD_VERSION');
   });
   test('all endpoints exist; other methods get 405, other paths 404', async () => {
-    expect(INTEGRATION).toHaveLength(17);
+    expect(INTEGRATION).toHaveLength(21);
     for (const [method, path] of INTEGRATION) {
-      const p = path.replace(':userId', 'nobody1').replace(':photoId', '1');
+      const p = path.replace(':userId', 'nobody1').replace(/:(photoId|recordId)/, '1');
       expect((await call(method, p).send({})).body.error.code).not.toBe('UNKNOWN_ENDPOINT');
-      expect((await call(method === 'put' ? 'post' : 'put', p)).status).toBe(405);
+      expect((await call(method === 'post' ? 'put' : 'post', p)).status).toBe(405);
     }
     expect((await call('get', '/nothing')).status).toBe(404);
   });
@@ -558,6 +559,104 @@ describe('13. password update and login', () => {
   });
 });
 
+describe('document states, requests and stories that wait for a review', () => {
+  const states = (idProof, reasons) => ({ idProof, salarySlip: 'none', horoscope: 'none', ...(reasons ? { reasons } : {}) });
+  test('a document state never replaces a document of ChoiceMarriage; without a file nobody can review it here', async () => {
+    const m = await register('Q1');
+    const send = (body) => call('patch', `/users/${m.id}/verification`).send(body);
+    const doc = () => one('SELECT id, ID_image, CAST(status AS UNSIGNED) AS s, review_status AS r, review_note AS n, reviewed_by AS b FROM use_id_upload WHERE user_ID = ?', [m.central]);
+    await send(states('rejected', { idProof: 'Name does not match' }));
+    expect(await doc()).toMatchObject({ s: 0, r: 'rejected', n: 'Name does not match', b: `site:${SITE.a}`, ID_image: null });
+    expect(await admin('/admin/reviewDocument', { kind: 'idProof', docId: (await doc()).id, action: 'approve' })).toMatchObject({ success: false, message: 'There is no file to review for this record.' });
+    expect((await admin('/admin/approvals', { kind: 'idProof', status: 'rejected', search: m.central })).rows).toEqual([expect.objectContaining({ review_note: 'Name does not match', reviewed_by: SITE.a })]);
+    await send(states('none'));
+    expect(await doc()).toBeUndefined();
+    // the member's own upload on ChoiceMarriage
+    await db.query("INSERT INTO use_id_upload (user_ID, ID_image) VALUES (?, 'own.jpg')", [m.central]);
+    for (const s of ['approved', 'none']) await send(states(s));
+    expect(await doc()).toMatchObject({ ID_image: 'own.jpg', s: 0, r: null });
+    expect((await send(states('rejected', { idProof: 5 }))).body.error.code).toBe('VALIDATION_FAILED');
+    expect((await send({ ...states('rejected'), reasons: { other: 'x' } })).body.error.code).toBe('VALIDATION_FAILED');
+  });
+
+  test('delete request: order, repetition, validation, tenant', async () => {
+    const m = await register('Q2');
+    await approve(m.id);
+    const put = (rid, body, o) => call('put', `/users/${m.id}/delete-requests/${rid}`, o).send(body);
+    const rows = () => db.query('SELECT CAST(states AS UNSIGNED) AS s, review_status AS r, user_cause AS w FROM user_delete_request WHERE user_id = ?', [m.central]);
+    const v = (version += 10);
+    const event = crypto.randomUUID();
+    expect((await put(7, { status: 'pending', cause: 'x' }, { v, event })).body.result).toBe('applied');
+    expect((await put(7, { status: 'pending', cause: 'x' }, { v, event })).body.result).toBe('duplicate');
+    expect((await put(7, { status: 'rejected', cause: 'x', reason: 'Not now' })).body.result).toBe('applied');
+    expect((await put(7, { status: 'pending', cause: 'x' }, { v: v - 1 })).body.error.code).toBe('STALE_VERSION');
+    expect(await rows()).toEqual([{ s: 0, r: 'rejected', w: 'x' }]);
+    for (const bad of [{}, { status: 'approved' }, { status: 'pending', other: 1 }, { status: 'pending', requestedAt: 'soon' }]) expect((await put(7, bad)).body.error.code).toBe('VALIDATION_FAILED');
+    expect((await put(7, { status: 'pending' }, { site: 'b' })).body.error.code).toBe('USER_NOT_REGISTERED');
+    const other = await register('Q3');
+    expect((await call('put', `/users/${other.id}/delete-requests/7`).send({ status: 'pending' })).body.error.code).toBe('REQUEST_ID_IN_USE');
+    expect((await one('SELECT user_status AS u FROM user_info WHERE user_id = ?', [m.central])).u).toBe('Approved');
+  });
+
+  test('account change request: never touches the profile', async () => {
+    const m = await register('Q4');
+    const put = (body, o) => call('put', `/users/${m.id}/change-requests/9`, o).send(body);
+    const before = await one('SELECT user_email, user_gender, user_phone_no FROM user_info WHERE user_id = ?', [m.central]);
+    for (const status of ['pending', 'rejected', 'approved']) expect((await put({ kind: 'email', status, requested: 'other@example.test' })).body).toMatchObject({ result: 'applied', status });
+    // the same number of another kind is another request
+    expect((await put({ kind: 'gender', status: 'pending', previous: 'Female', requested: 'Male' })).body.result).toBe('applied');
+    expect(await one('SELECT user_email, user_gender, user_phone_no FROM user_info WHERE user_id = ?', [m.central])).toEqual(before);
+    for (const [bad, field] of [[{ kind: 'name', status: 'pending', requested: 'x' }, 'kind'], [{ kind: 'email', status: 'pending', requested: 'no mail' }, 'requested'], [{ kind: 'email', status: 'pending' }, 'requested'], [{ kind: 'gender', status: 'pending', requested: 'Male', countryCode: '91' }, 'countryCode']]) {
+      const e = (await put(bad)).body.error;
+      expect([e.code, Object.keys(e.fields)]).toEqual(['VALIDATION_FAILED', [field]]);
+    }
+    expect((await put({ kind: 'email', status: 'pending', requested: 'a@example.test' }, { site: 'b' })).body.error.code).toBe('USER_NOT_REGISTERED');
+  });
+
+  test('success story: only approved and published is public; ownership; the decision of ChoiceMarriage stays', async () => {
+    const m = await register('Q5');
+    await approve(m.id);
+    const put = (body, o) => call('put', `/users/${m.id}/success-stories/4`, o).send(body);
+    const story = { login_name: 'Asha', partner_name: 'Ravi', marriage_date: '2026-11-20', how_we_met: '<b>Here</b>' };
+    const row = () => one('SELECT id, CAST(status AS UNSIGNED) AS s, review_status AS r, wedding_photo AS f, how_we_met AS t FROM success_story_by_user WHERE login_id = ?', [m.central]);
+    const withPhoto = (await image(90)).toString('base64');
+    const res = await call('put', `/users/${m.id}/success-stories/4`).field('payload', JSON.stringify({ status: 'pending', story })).attach('photo', Buffer.from(withPhoto, 'base64'), 'w.jpg');
+    expect([res.status, res.body.published]).toEqual([201, false]);
+    const first = await row();
+    expect(first).toMatchObject({ s: 0, r: null, f: expect.stringMatching(/\.jpe?g$/) });
+    expect((await put({ status: 'pending', story })).body.result).toBe('unchanged'); // without a photo the earlier one stays
+    expect((await put({ status: 'pending', published: true, story })).body.error.code).toBe('VALIDATION_FAILED');
+    expect((await put({ status: 'approved', published: true, story })).body).toMatchObject({ result: 'applied', published: true });
+    expect(await row()).toMatchObject({ id: first.id, s: 1, r: 'approved', f: first.f });
+    expect((await put({ status: 'approved', story }, { site: 'b' })).body.error.code).toBe('USER_NOT_REGISTERED');
+    const other = await register('Q6');
+    expect((await call('put', `/users/${other.id}/success-stories/4`).send({ status: 'pending', story })).body.error.code).toBe('STORY_ID_IN_USE');
+    expect((await call('delete', `/users/${other.id}/success-stories/4`)).body.error.code).toBe('STORY_NOT_FOUND');
+    expect(await admin('/admin/successStories/review', { storyId: first.id, action: 'unpublish' })).toMatchObject({ success: true });
+    expect((await put({ status: 'approved', published: true, story: { ...story, how_we_met: 'New text' } })).body).toMatchObject({ result: 'applied', published: false });
+    expect(await row()).toMatchObject({ s: 0, t: 'New text' });
+    const v = (version += 10);
+    expect((await call('delete', `/users/${m.id}/success-stories/4`, { v })).body.result).toBe('applied');
+    expect((await put({ status: 'approved', published: true, story }, { v: v - 1 })).body.error.code).toBe('STALE_VERSION');
+    expect(await row()).toBeUndefined();
+    expect((await call('delete', `/users/${m.id}/success-stories/4`)).body.result).toBe('unchanged');
+  });
+
+  test('a deletion closes what was open: request approved, waiting photo and requests removed, story hidden', async () => {
+    const m = await register('Q7');
+    await approve(m.id);
+    await call('post', `/users/${m.id}/photos`).field('photoId', `${tag}7`).attach('file', await image(77), 'p.jpg');
+    await call('put', `/users/${m.id}/delete-requests/77`).send({ status: 'pending', cause: 'Married' });
+    await call('put', `/users/${m.id}/change-requests/77`).send({ kind: 'gender', status: 'pending', requested: 'Male' });
+    await call('put', `/users/${m.id}/success-stories/77`).send({ status: 'approved', published: true, story: { login_name: 'A', partner_name: 'B' } });
+    expect((await call('delete', `/users/${m.id}`)).body.result).toBe('applied');
+    expect(await one('SELECT CAST(states AS UNSIGNED) AS s, review_status AS r FROM user_delete_request WHERE user_id = ?', [m.central])).toEqual({ s: 1, r: 'approved' });
+    expect(await db.query('SELECT 1 FROM user_profile_images WHERE user_ID = ? UNION SELECT 1 FROM gender_update WHERE user_id = ?', [m.central, m.central])).toEqual([]);
+    expect(await one('SELECT CAST(status AS UNSIGNED) AS s FROM success_story_by_user WHERE login_id = ?', [m.central])).toEqual({ s: 0 });
+    expect((await call('put', `/users/${m.id}/success-stories/77`).send({ status: 'approved', published: true, story: { login_name: 'A', partner_name: 'B' } })).body.error.code).toBe('USER_REMOVED');
+  });
+});
+
 describe('verification status, defaults and health', () => {
   const states = (idProof, salarySlip, horoscope) => ({ idProof, salarySlip, horoscope });
   test('only the status is stored; order, validation and ownership are kept', async () => {
@@ -572,7 +671,8 @@ describe('verification status, defaults and health', () => {
     for (const bad of [{}, { idProof: 'approved' }, states('yes', 'none', 'none'), { ...states('none', 'none', 'none'), file: 'x' }]) expect((await send(bad)).body.error.code).toBe('VALIDATION_FAILED');
     expect((await send(states('none', 'none', 'none'), { site: 'b' })).body.error.code).toBe('USER_NOT_REGISTERED');
     expect(await stored()).toEqual({ i: 'approved', s: 'pending', h: 'none' });
-    for (const t of ['use_id_upload', 'use_payment_slip_upload', 'use_horoscope_upload']) expect(await db.query(`SELECT 1 FROM ${t} WHERE user_ID = ?`, [m.central])).toEqual([]);
+    const rows = async (t) => db.query(`SELECT CAST(status AS UNSIGNED) AS s, ID_image FROM ${t} WHERE user_ID = ?`, [m.central]);
+    expect([await rows('use_id_upload'), await rows('use_payment_slip_upload'), await rows('use_horoscope_upload')]).toEqual([[{ s: 1, ID_image: null }], [{ s: 0, ID_image: null }], []]);
     expect((await call('get', `/users/${m.id}`)).body.user.verification).toEqual(states('approved', 'pending', 'none'));
     const list = await admin('/admin/integration/members', { search: m.id, status: 'pending', caste: 'Patara' });
     expect(list.rows).toEqual([expect.objectContaining({ caste: 'Patara', visibility: 'active', approvals: expect.objectContaining({ idProof: 'approved', salarySlip: 'pending', horoscope: null }) })]);

@@ -257,7 +257,7 @@ function contactState(row) {
 }
 
 async function kundaliAvailable(member) {
-  const rows = await db.query('SELECT 1 FROM use_horoscope_upload WHERE user_ID = ? AND status = 1 LIMIT 1', [member]);
+  const rows = await db.query("SELECT 1 FROM use_horoscope_upload WHERE user_ID = ? AND status = 1 AND ID_image <> '' LIMIT 1", [member]);
   return rows.length > 0;
 }
 

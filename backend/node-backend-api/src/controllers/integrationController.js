@@ -17,7 +17,7 @@ const queries = require('../services/integration/queries');
 
 /** Activities a batch may contain: everything that needs no file. */
 const BATCH = new Set(['USER_REGISTER', 'PROFILE_UPDATE', 'INITIAL_APPROVAL', 'PHOTO_APPROVAL', 'PHOTO_DELETE', 'ID_PROOF_APPROVAL', 'SALARY_SLIP_APPROVAL', 'HOROSCOPE_APPROVAL',
-  'VERIFICATION_UPDATE', 'ACCOUNT_UPDATE', 'CREDENTIAL_UPDATE', 'ACCOUNT_STATUS', 'USER_DELETE']);
+  'VERIFICATION_UPDATE', 'ACCOUNT_UPDATE', 'CREDENTIAL_UPDATE', 'ACCOUNT_STATUS', 'USER_DELETE', 'DELETE_REQUEST', 'CHANGE_REQUEST', 'SUCCESS_STORY_DELETE']);
 
 const problem = (res, http, code, message, extra = {}) => send(res, { success: false, result: 'refused', error: { code, message }, ...extra }, http);
 const skip = () => config.isTest && process.env.RATE_LIMIT_IN_TESTS !== 'true';
@@ -110,14 +110,14 @@ function endpoint(activity, payload = 'json') {
       if (!/^application\/json/i.test(String(req.get('Content-Type') || ''))) return problem(res, 415, 'JSON_REQUIRED', 'Send the request as application/json.');
       body = req.rawJson;
     }
-    if (!isObject(body)) return problem(res, 400, 'INVALID_JSON', payload === 'both' ? 'The registration data is not a valid JSON object (multipart: form field "payload").' : 'The request body is not a valid JSON object.');
+    if (!isObject(body)) return problem(res, 400, 'INVALID_JSON', payload === 'both' ? 'The data is not a valid JSON object (multipart: form field "payload").' : 'The request body is not a valid JSON object.');
     const out = await service.handle({
       site: req.childSite,
       activity,
       eventId: req.get('X-Event-Id'),
       version: req.get('X-Record-Version'),
       userId: req.params.userId,
-      recordId: req.params.photoId || null,
+      recordId: req.params.photoId || req.params.recordId || null,
       body,
       files: req.files || [],
     });
@@ -141,7 +141,7 @@ async function batch(req, res) {
     // eslint-disable-next-line no-await-in-loop
     const out = await service.handle({
       site: req.childSite, activity: event.activity, eventId: event.eventId, version: event.version,
-      userId: event.activity === 'USER_REGISTER' ? undefined : event.userId, recordId: event.photoId === undefined ? null : String(event.photoId), body: event.body || {}, files: [],
+      userId: event.activity === 'USER_REGISTER' ? undefined : event.userId, recordId: event.photoId === undefined ? (event.recordId === undefined ? null : String(event.recordId)) : String(event.photoId), body: event.body || {}, files: [],
     });
     results.push({ http: out.http, ...out.body });
   }
