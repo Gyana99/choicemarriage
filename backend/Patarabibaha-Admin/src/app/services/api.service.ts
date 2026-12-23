@@ -128,11 +128,6 @@ export class ApiService {
     return this.http.post(this.appservices.getApipath() + 'admin/memberProfile', { id }, { headers: this.headers });
   }
 
-  /** Child websites (integration API): sites, sites/save, sites/key, sites/status, members, lookup, history. */
-  public integration(action: string, body: any = {}) {
-    return this.http.post(this.appservices.getApipath() + 'admin/integration/' + action, body, { headers: this.headers });
-  }
-
   /** Photo review: approve | reject | setProfile | delete (one transaction, refused when already done). */
   public reviewPhoto(photoId: number, action: 'approve' | 'reject' | 'setProfile' | 'delete') {
     return this.http.post(this.appservices.getApipath() + 'admin/reviewPhoto', { photoId, action }, { headers: this.headers });
@@ -223,16 +218,6 @@ export class ApiService {
 
   public approvalDetail(kind: string, id: number) {
     return this.http.post(this.appservices.getApipath() + 'admin/approvals/detail', { kind, id }, { headers: this.headers });
-  }
-
-  /** Central sync state of approval records: { items: { "<table>:<id>": event } } (only events this website recorded). */
-  public centralSyncStatus(items: { table: string; id: string | number }[]) {
-    return this.http.post(this.appservices.getApipath() + 'admin/centralSync/status', { items }, { headers: this.headers });
-  }
-
-  /** Sends failed central sync events again. */
-  public centralSyncRetry(id: number) {
-    return this.http.post(this.appservices.getApipath() + 'admin/centralSync/retry', { id }, { headers: this.headers });
   }
 
   /** Rejects one pending request with a reason (the member may see the reason). */

@@ -290,17 +290,17 @@
             </header>
             <ul class="mp-docs" *ngIf="v.documents.length; else noDocs">
               <li *ngFor="let d of v.documents">
-                <a class="mp-docs__thumb" [href]="d.url" target="_blank" rel="noopener" [title]="'Open ' + d.title">
+                <a class="mp-docs__thumb" *ngIf="d.file" [href]="d.url" target="_blank" rel="noopener" [title]="'Open ' + d.title">
                   <i *ngIf="d.isPdf" class="fa-solid fa-file-pdf"></i>
                   <img *ngIf="!d.isPdf" [src]="d.url" [alt]="d.title" loading="lazy" (error)="onImageError($event)" />
                 </a>
                 <div class="mp-docs__text">
                   <b><i [class]="d.icon"></i>{{ d.title }}</b>
-                  <span class="mp-badge mp-badge--sm" [ngClass]="d.approved ? 'tone-green' : 'tone-amber'">
-                    {{ d.approved ? 'Verified' : 'Pending Review' }}
+                  <span class="mp-badge mp-badge--sm" [ngClass]="d.approved ? 'tone-green' : d.rejected ? 'tone-red' : 'tone-amber'">
+                    {{ d.approved ? 'Verified' : d.rejected ? 'Rejected' : 'Pending Review' }}
                   </span>
                 </div>
-                <div class="mp-docs__actions">
+                <div class="mp-docs__actions" *ngIf="d.file">
                   <a [href]="d.url" target="_blank" rel="noopener" title="View"><i class="fa-regular fa-eye"></i></a>
                   <a [href]="d.url" [attr.download]="d.file" target="_blank" rel="noopener" title="Download"><i class="fa-solid fa-download"></i></a>
                   <button type="button" *ngIf="!d.approved" class="is-ok" (click)="reviewDocument(d, 'approve')" title="Verify this document"

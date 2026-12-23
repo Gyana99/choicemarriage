@@ -118,8 +118,6 @@ export class ApprovalQueueComponent implements OnInit, OnChanges, OnDestroy {
     this.subs.unsubscribe();
     this.listSub?.unsubscribe();
     this.detailSub?.unsubscribe();
-    this.syncSub?.unsubscribe();
-    this.originSub?.unsubscribe();
     this.modalRef?.close();
   }
 
@@ -161,8 +159,6 @@ export class ApprovalQueueComponent implements OnInit, OnChanges, OnDestroy {
           this.selected.forEach((id) => {
             if (!this.rows.some((r) => r.id === id)) this.selected.delete(id);
           });
-          this.loadSync();
-          this.loadOrigins();
         },
         error: (err) => {
           this.loading = false;
@@ -175,81 +171,6 @@ export class ApprovalQueueComponent implements OnInit, OnChanges, OnDestroy {
               : 'The list could not be loaded. Please try again.';
         },
       });
-  }
-
-  // ------------------------------------------------------------------ child websites
-
-  /** Website and original id of the members on this page that a child website registered, by profile id. */
-  origins: Record<string, { siteName: string; originalUserId: string }> = {};
-  private originSub?: Subscription;
-
-  private loadOrigins(): void {
-    this.originSub?.unsubscribe();
-    const ids = Array.from(new Set(this.rows.map((r) => r.user_id).filter(Boolean)));
-    this.origins = {};
-    if (!ids.length) return;
-    this.originSub = this.api.integration('lookup', { ids }).subscribe({
-      next: (res: any) => (this.origins = res?.items || {}),
-      // the approval list stays usable without it
-      error: () => (this.origins = {}),
-    });
-  }
-
-  // ------------------------------------------------------------------ central sync state
-
-  /** Sync state of the approved rows on this page, by syncKey(); empty when the sync is off. */
-  sync: Record<string, CentralSyncView> = {};
-  retryingSync: number | null = null;
-  private syncSub?: Subscription;
-
-  syncKey(r: ApprovalRow): string {
-    // user approvals are recorded by profile id, the others by their request / file id
-    return `${this.cfg.syncTable}:${this.cfg.group === 'user' ? r.user_id : r.id}`;
-  }
-
-  syncOf(r: ApprovalRow): CentralSyncView | null {
-    return r.status === 'approved' && this.cfg.syncTable ? this.sync[this.syncKey(r)] || null : null;
-  }
-
-  private loadSync(): void {
-    this.syncSub?.unsubscribe();
-    const approved = this.rows.filter((r) => r.status === 'approved');
-    if (!this.cfg.syncTable || !approved.length) {
-      this.sync = {};
-      return;
-    }
-    const items = approved.map((r) => ({ table: this.cfg.syncTable as string, id: this.cfg.group === 'user' ? r.user_id : r.id }));
-    this.syncSub = this.api.centralSyncStatus(items).subscribe({
-      next: (res: any) => (this.sync = res?.success && res.enabled ? res.items || {} : {}),
-      // the approval list stays usable when the sync state cannot be read
-      error: () => (this.sync = {}),
-    });
-  }
-
-  syncLabel(v: CentralSyncView): string {
-    return v.state === 'synchronized' ? 'Synchronized' : v.state === 'failed' ? 'Sync failed' : 'Sync pending';
-  }
-
-  syncTitle(v: CentralSyncView): string {
-    if (v.state === 'synchronized') return `Sent to the central platform${v.sentAt ? ' on ' + v.sentAt : ''}.`;
-    if (v.state === 'failed') return `Not synchronized: ${v.error || 'unknown error'}`;
-    return v.error ? `Waiting to be sent (${v.attempts} attempt(s)): ${v.error}` : 'Waiting to be sent to the central platform.';
-  }
-
-  retrySync(v: CentralSyncView): void {
-    if (this.retryingSync !== null) return;
-    this.retryingSync = v.id;
-    this.api.centralSyncRetry(v.id).subscribe({
-      next: (res: any) => {
-        this.retryingSync = null;
-        this.alert.toast(res?.success ? 'success' : 'warning', res?.message || 'The sync could not be retried.');
-        this.loadSync();
-      },
-      error: () => {
-        this.retryingSync = null;
-        this.alert.toast('error', 'The sync could not be retried. Please try again.');
-      },
-    });
   }
 
   onSearch(v: string): void {
@@ -780,15 +701,4 @@ export class ApprovalQueueComponent implements OnInit, OnChanges, OnDestroy {
   private esc(v: any): string {
     return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as any)[c]);
   }
-}
-
-/** One central sync event as /admin/centralSync/status returns it. */
-interface CentralSyncView {
-  id: number;
-  type: string;
-  state: 'synchronized' | 'pending' | 'failed';
-  status: string;
-  attempts: number;
-  error: string | null;
-  sentAt: string | null;
 }

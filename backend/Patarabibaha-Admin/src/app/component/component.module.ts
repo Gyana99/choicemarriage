@@ -31,7 +31,6 @@ import { ExpirememberComponent } from './expiremember/expiremember.component';
 import { SalesreportComponent } from './salesreport/salesreport.component';
 import { WatermarkComponent } from './watermark/watermark.component';
 import { WebsiteBrandingComponent } from './website-branding/website-branding.component';
-import { ChildWebsitesComponent } from './child-websites/child-websites.component';
 import { ImageCropperModule } from 'ngx-image-cropper';
 import { CreateUserComponent } from './create-user/create-user.component';
 import { SharedModule } from '../shared/shared.module';
@@ -94,7 +93,6 @@ import { PlanAssignComponent } from './plan-assign/plan-assign.component';
     SalesreportComponent ,
     WatermarkComponent,
     WebsiteBrandingComponent,
-    ChildWebsitesComponent,
     CreateUserComponent,
     GraphDataViewComponent,
     DesignationComponent,

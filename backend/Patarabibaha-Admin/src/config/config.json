@@ -455,10 +455,6 @@
         {
           "routerLink": "/website-branding",
           "text": "Website Branding"
-        },
-        {
-          "routerLink": "/child-websites",
-          "text": "Child Websites"
         }
       ]
     },

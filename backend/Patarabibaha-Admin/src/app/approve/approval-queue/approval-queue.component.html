@@ -196,9 +196,6 @@
                 <div>
                   <span class="ap-member__name" [class.is-missing]="!r.name">{{ r.name || 'Name not available' }}</span>
                   <small class="ap-muted">{{ r.gender || '—' }}<ng-container *ngIf="ageOf(r)"> · {{ ageOf(r) }}</ng-container></small>
-                  <small class="ap-muted aq-origin" *ngIf="origins[r.user_id] as o" title="Registered on this website, with this original ID">
-                    <i class="fa-solid fa-sitemap"></i> {{ o.siteName }} · {{ o.originalUserId }}
-                  </small>
                 </div>
               </div>
             </td>
@@ -229,10 +226,11 @@
             </td>
 
             <td data-label="Document" *ngIf="cfg.group === 'doc'">
-              <button type="button" class="aq-thumb" *ngIf="!brokenFiles.has(fileUrl(r)); else missingThumb" (click)="view(r)" title="Preview the document">
+              <span class="ap-muted" *ngIf="!r.file; else docThumb">—</span>
+              <ng-template #docThumb><button type="button" class="aq-thumb" *ngIf="!brokenFiles.has(fileUrl(r)); else missingThumb" (click)="view(r)" title="Preview the document">
                 <img *ngIf="!isPdf(r)" [src]="fileUrl(r)" (error)="onFileError(fileUrl(r))" alt="Document" loading="lazy" width="48" height="48" />
                 <span *ngIf="isPdf(r)" class="aq-pdf-icon"><i class="fa-solid fa-file-pdf"></i></span>
-              </button>
+              </button></ng-template>
             </td>
             <ng-template #missingThumb>
               <span class="aq-missing aq-missing--sm" title="The file was not found on the server"><i class="fa-solid fa-file-circle-exclamation"></i>Not found</span>
@@ -256,20 +254,11 @@
             <td data-label="Status">
               <span class="ap-badge" [ngClass]="'is-' + r.status"><i class="fa-solid" [ngClass]="statusIcon(r.status)"></i>{{ statusLabel(r.status) }}</span>
               <small class="ap-reason d-block" *ngIf="r.status === 'rejected' && r.review_note" [title]="r.review_note">{{ r.review_note }}</small>
-              <span class="ap-sync d-flex" *ngIf="syncOf(r) as v">
-                <span class="ap-acc" [ngClass]="'sync-' + v.state" [title]="syncTitle(v)">
-                  <i class="fa-solid" [ngClass]="v.state === 'synchronized' ? 'fa-cloud-arrow-up' : v.state === 'failed' ? 'fa-triangle-exclamation' : 'fa-clock'"></i>
-                  {{ syncLabel(v) }}
-                </span>
-                <button type="button" class="ap-sync-retry" *ngIf="v.state === 'failed'" (click)="retrySync(v)" [disabled]="retryingSync !== null" [title]="'Send to the central platform again. ' + syncTitle(v)">
-                  <i class="fa-solid fa-rotate-right" [class.fa-spin]="retryingSync === v.id"></i> Retry
-                </button>
-              </span>
             </td>
             <td data-label="Action" class="col-actions">
               <div class="ap-actions">
                 <button type="button" class="ap-icon-btn" (click)="view(r)" title="View details" aria-label="View details"><i class="fa-solid fa-eye"></i></button>
-                <ng-container *ngIf="r.status === 'pending'">
+                <ng-container *ngIf="r.status === 'pending' && (cfg.group !== 'doc' || r.file)">
                   <button type="button" class="ap-btn ap-btn--sm ap-btn--success" (click)="approve(r)" [disabled]="busyId !== null">
                     <i class="fa-solid" [ngClass]="busyId === r.id ? 'fa-spinner fa-spin' : 'fa-check'"></i><span>{{ cfg.group === 'doc' ? 'Verify' : 'Approve' }}</span>
                   </button>
@@ -281,7 +270,7 @@
                 <button type="button" class="ap-btn ap-btn--sm ap-btn--success" *ngIf="(cfg.group === 'photo' || cfg.group === 'user') && r.status === 'rejected'" (click)="approve(r)" [disabled]="busyId !== null" title="Approve after all">
                   <i class="fa-solid fa-check"></i><span>Approve</span>
                 </button>
-                <button type="button" class="ap-btn ap-btn--sm ap-btn--ghost" *ngIf="cfg.group === 'doc' && r.status === 'rejected'" (click)="approve(r)" [disabled]="busyId !== null" title="Verify this document after all">
+                <button type="button" class="ap-btn ap-btn--sm ap-btn--ghost" *ngIf="cfg.group === 'doc' && r.file && r.status === 'rejected'" (click)="approve(r)" [disabled]="busyId !== null" title="Verify this document after all">
                   <i class="fa-solid fa-check"></i><span>Verify</span>
                 </button>
                 <span class="ap-muted ap-done" *ngIf="r.status !== 'pending' && cfg.group !== 'photo' && cfg.group !== 'doc'">
@@ -442,7 +431,7 @@
       <button type="button" class="ap-btn ap-btn--ghost" *ngIf="r.profile_exists" (click)="openProfile(r)"><i class="fa-solid fa-user"></i> Open profile</button>
       <button type="button" class="ap-btn ap-btn--ghost" *ngIf="cfg.group === 'photo' && r.profile_exists" (click)="managePhotos(r)"><i class="fa-solid fa-images"></i> All photos</button>
       <span class="ap-spacer"></span>
-      <ng-container *ngIf="r.status === 'pending'">
+      <ng-container *ngIf="r.status === 'pending' && (cfg.group !== 'doc' || r.file)">
         <button type="button" class="ap-btn ap-btn--danger-outline" *ngIf="cfg.group !== 'user'" (click)="reject(r)" [disabled]="busyId !== null || detailLoading" [class.is-off]="!features.reject">
           <i class="fa-solid fa-xmark"></i> Reject
         </button>

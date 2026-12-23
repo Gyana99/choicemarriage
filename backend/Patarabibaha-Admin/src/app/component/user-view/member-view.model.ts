@@ -52,6 +52,7 @@ export interface MemberDocument {
   file: string;
   isPdf: boolean;
   approved: boolean;
+  rejected: boolean;
   approveRoute: string;
 }
 
@@ -488,6 +489,7 @@ export function buildMemberView(res: any, urls: ViewUrls): MemberView {
       file: d.file,
       isPdf: /\.pdf$/i.test(String(d.file || '')),
       approved: !!d.approved,
+      rejected: !!d.rejected,
       approveRoute,
     }));
   const documents = [
