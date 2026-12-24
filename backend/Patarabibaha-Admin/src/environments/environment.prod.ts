@@ -29,6 +29,6 @@ export const environment = {
   production: true,
   fontendUrl:"https://admin.choicemarriage.com/",
   baseApiURL:'https://www.choicemarriage.com/node-api/',
-  filePath:"https://www.choicemarriage.com/node-api/",   // + "storage/..." → served by the Node API
+  filePath:"https://www.choicemarriage.com/",   // + "storage/..." → served by the Node API
   application_url:"https://www.choicemarriage.com/"
 };

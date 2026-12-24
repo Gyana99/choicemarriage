@@ -120,7 +120,7 @@ CORS_ORIGINS=https://www.choicemarriage.com,https://choicemarriage.com,https://a
 INTEGRATION_API_ENABLED=true
 INTEGRATION_REQUIRE_HTTPS=true
 INTEGRATION_RATE_PER_MINUTE=300
-INTEGRATION_ACCEPT_DOCUMENTS=false
+INTEGRATION_ACCEPT_DOCUMENTS=true
 INTEGRATION_ACCEPT_PASSWORDS=false
 
 MEMBER_SYNC_ENABLED=false
@@ -131,6 +131,7 @@ CENTRAL_RECEIVER_ENABLED=false
 - `JWT_SECRET`: a new random value, for example from `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
 - `CRYPTO_PASSPHRASE`: the value both Angular apps use.
 - The three `SYNC` settings stay `false`, so ChoiceMarriage sends nothing to any other website.
+- `INTEGRATION_ACCEPT_DOCUMENTS=true` receives the verified ID proof, salary slip and horoscope files. The child website needs `CENTRAL_SYNC_SEND_DOCUMENTS=true`, and the member must allow it. Before you switch it on, make sure `/storage/idproof/`, `/storage/paymentslip/` and `/storage/horoscope/` do not open without a login ([Files](#5-files)). With `false` only the status arrives.
 - Add the `MAIL_*` settings of your mail server. **Forgot password** needs them, and every synchronized member depends on it: passwords are not sent, so they set one here.
 
 Then click **Run NPM Install** and **Restart**. Over SSH, a restart is:

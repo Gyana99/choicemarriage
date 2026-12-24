@@ -74,7 +74,7 @@ flowchart LR
 Nothing here has been run on the live server.
 
 1. **Back up** both databases, both storage folders and both API folders. Check that each SQL file ends with `-- Dump completed`.
-2. **ChoiceMarriage backend:** upload it and add `INTEGRATION_API_ENABLED=true`, `INTEGRATION_REQUIRE_HTTPS=true`, `INTEGRATION_ACCEPT_DOCUMENTS=false` and `INTEGRATION_ACCEPT_PASSWORDS=false` to its `.env`. Do not restart yet.
+2. **ChoiceMarriage backend:** upload it and add `INTEGRATION_API_ENABLED=true`, `INTEGRATION_REQUIRE_HTTPS=true`, `INTEGRATION_ACCEPT_DOCUMENTS=true` and `INTEGRATION_ACCEPT_PASSWORDS=false` to its `.env`. Do not restart yet.
 3. **Migrations** in phpMyAdmin, each database its own files:
 
    | Server | MariaDB | MySQL 8 |
